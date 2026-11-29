@@ -27,7 +27,7 @@ function replay(el, cls){
   const off = e => { if(e.target !== el) return; el.classList.remove(cls); el.removeEventListener('animationend', off); };
   el.addEventListener('animationend', off);
 }
-const EASE = 'cubic-bezier(.2,.8,.2,1)', EASE_EXIT = 'cubic-bezier(.4,0,1,1)', MOVE = 'cubic-bezier(.16,1,.3,1)';
+const EASE = 'cubic-bezier(.2,.8,.2,1)', EASE_EXIT = 'cubic-bezier(.4,0,1,1)', MOVE = 'cubic-bezier(.22,1,.36,1)';
 /* 장 넘기기 (2026-11-18): 내용이 통째로 바뀌는 곳(달력의 달, 그날 시트의 날)은 옛 장과 새 장이 함께 지나간다 - 옛 장의
    사본이 제자리에서 진행 반대쪽으로 빠지며 흐려지고 (0.2초), 새 장이 진행 쪽에서 들어와 앉는다 (0.3초, MOVE). 둘이 엇갈려
    지나가서 '다음 장으로 간다' 가 읽힌다. 거리는 칸마다 (목록 · 칸 48, 이름 16). 사본은 같은 부모(위치가 있는 상자) 안에 떠서
@@ -296,7 +296,7 @@ $('#tp').addEventListener('click', e => {
 document.addEventListener('focusin', e => { if(e.target.matches && e.target.matches('input[data-tf]')) tpOpen(e.target); });
 document.addEventListener('click', e => { if(e.target.matches && e.target.matches('input[data-tf]')) tpOpen(e.target); });
 document.addEventListener('mousedown', e => {
-  if(tpShown() && !e.target.closest('#tp') && e.target !== TP.input) tpClose();
+  if(tpShown() && !(e.target.closest && e.target.closest('#tp')) && e.target !== TP.input) tpClose();
 });
 /* 칸의 시각을 d 분 옮긴다. 비어 있으면 지금 다음 정시에서 시작한다 */
 function tfStep(el, d){
@@ -490,9 +490,11 @@ function render(o){
     render._notice = o.notice;
     strip(o.notice, { action: '확인', onClick: () => strip('') });
   }
-  $('#date').textContent = fullE(o.today);
+  dateBand(o.today);
   relight();
-  if(view === 'today') drawToday();
+  if(view === 'today') drawToday(); else dialPaint();
+  if(!render._risen){ render._risen = true; if(!CAPTURE && SHOT_MIN == null) rise(); }
+  PEG.paint(render._risen === 1 ? 0 : 450); render._risen = 1;
   if(view === 'cal') drawCal();
   if(view === 'all') drawAll();
   if(view === 'set') fillSettings();
@@ -516,14 +518,11 @@ function tickClock(){
   if(el._v === v) return;
   const was = el._v;
   el._v = v; clockTo(el, v, was);
-  sunTo();
   if(was && STATE && view === 'today' && !DRAG && !document.hidden) drawToday();
+  else if(was && STATE) dialPaint();
 }
 /* 시계 숫자 굴림: 바뀐 자리의 숫자만 위로 한 칸 (옛 숫자는 data-o 로 새 숫자 위 칸에 붙는다). 움직임을 껐으면 그냥 바꾼다 */
-function clockTo(el, v, was){
-  if(!was || calm() || document.hidden || was.length !== v.length){ el.textContent = v; return; }
-  el.innerHTML = [...v].map((c, k) => c === was[k] ? c : '<span class="dg"><i data-o="' + was[k] + '">' + c + '</i></span>').join('');
-}
+function clockTo(el, v, was){ CLOCK.set(v, !was || calm()); }
 /* 머리말 옆의 수 (E1): 바뀐 자리의 숫자만 시계처럼 굴러간다 - 줄면 위에서 내려오고, 늘면 아래에서 올라온다.
    keep 이면 0 일 때도 말은 남긴다 (다가올 날의 '다음 주' 처럼 지금 보는 곳을 알리는 말) */
 function countTo(el, w, n, keep){
@@ -535,25 +534,22 @@ function countTo(el, w, n, keep){
     : [...v].map((c, k) => c === was[k] ? c : '<span class="dg' + (up ? '' : ' dn') + '"><i data-o="' + was[k] + '">' + c + '</i></span>').join('');
   el.innerHTML = w + ' <b>' + b + '</b>';
 }
-/* 해시계 하늘: 머리 뒤 하늘의 가장 밝은 곳이 아침 브리핑 → 하루 끝 사이를 왼쪽에서 오른쪽으로 옮겨 간다.
-   10분 단위로만 옮긴다 (뿌리 변수를 쓰면 화면 전체 스타일을 다시 센다). 하루 끝 한 시간 전부터는 옅게 따뜻한 빛 */
-let _sun = '';
-function sunTo(){
-  if(!STATE) return;
-  const a = mins((STATE.settings && STATE.settings.brief_time) || '08:30'), b = dayEnd(), n = Math.floor(nowMin() / 10) * 10;
-  const p = Math.max(0, Math.min(1, (n - a) / Math.max(60, b - a)));
-  const x = (6 + 88 * p).toFixed(1) + '%', c = n >= b - 60 ? 'var(--sun-eve)' : 'var(--sun-day)';
-  if(_sun === x + c) return;
-  _sun = x + c;
-  document.documentElement.style.setProperty('--sun-x', x);
-  document.documentElement.style.setProperty('--sun', c);
-}
 tickClock();
 setInterval(tickClock, 5000);
 /* 문장 칸의 왼끝 = 시계 묶음 끝 + 24. 묶음 폭은 글꼴이 들어온 뒤에 한 번 잰다 (시각 · 날짜는 고정폭이라 그 뒤로 변하지 않는다) */
 const clkW = () => document.documentElement.style.setProperty('--clk-w', $('.clk').getBoundingClientRect().width + 'px');
 clkW();
-if(document.fonts) document.fonts.ready.then(clkW);
+if(document.fonts) document.fonts.ready.then(() => { clkW(); CLOCK.refit(); const k = $('#date')._k; if(k){ $('#date')._k = null; dateBand(k); } });
+/* 시계 칸의 날짜: '11.23 월' - 숫자는 광학 자간, 요일은 한 글자 (한글을 덜어 길이가 늘 같다) */
+function dateBand(k){
+  const el = $('#date');
+  if(el._k === k) return;
+  el._k = k;
+  const d = dObj(k);
+  el.setAttribute('aria-label', mdw(k));
+  el.innerHTML = '<span class="dn2">' + (d.getMonth() + 1) + '.' + pad2(d.getDate()) + '</span><span class="wd">' + WD[(d.getDay() + 6) % 7] + '</span>';
+  optRun(el.querySelector('.dn2'), '500 13px Paperlogy', 2.1, .2);
+}
 
 let lastLoad = 0;                   /* 마지막으로 새로 읽은 때 (ms) */
 /* 받은 개요를 그린다. 지난번과 글자 하나까지 같으면 그리지 않는다 (45초마다 새로 읽을 때 대개는 그대로다) */
@@ -565,7 +561,6 @@ function take(o){
   lastSeen = seen;
   render(o);
   updNotice(o.update);
-  sunTo();
   morningDoor();
   if(!load._first){
     load._first = true;
@@ -628,19 +623,25 @@ function openM(id){
   if(!el.classList.contains('sheet')) $('#veil').classList.add('on');
   el.classList.add('on');
   roHide(); slideClose(true);
+  if(el.classList.contains('sheet')) PEG.paint(450);
+  sheetKey();
 }
+/* 새 항목 종이가 열려 있는 동안 + 단추는 눌린 채로 (고른 화면의 단추와 같은 말) */
+function sheetKey(){ $('#k-add').classList.toggle('on', !!$('#m-add.on')); }
 function closeM(id){
   if(id === '#m-update') updSeen();
   if(id === '#m-day') slideClose(true);
   $(id).classList.remove('on');
   if(!$$('.modal.on:not(.sheet)').length) $('#veil').classList.remove('on');
+  PEG.paint(450);
+  sheetKey();
 }
 function closeAll(){
   if($('#m-update').classList.contains('on')) updSeen();
   $('#veil').classList.remove('on');
   $$('.modal').forEach(m => m.classList.remove('on'));
 }
-const closeSheets = () => $$('.modal.sheet.on').forEach(m => m.classList.remove('on'));
+const closeSheets = () => { $$('.modal.sheet.on').forEach(m => m.classList.remove('on')); sheetKey(); };
 $('#veil').onclick = () => $$('.modal.on:not(.sheet)').forEach(m => closeM('#' + m.id));
 $$('[data-close]').forEach(b => b.onclick = e => closeM('#' + e.target.closest('.modal').id));
 document.addEventListener('keydown', e => {
@@ -888,7 +889,7 @@ $('#t-late').addEventListener('click', e => {
   if(e.target.closest('.all')){ const rest = triRest(); TRI = null; drawToday(); moveAll(rest, STATE.today); return; }
   if(TRI) return; triStart('am', amPool());
 });
-document.addEventListener('mousedown', e => { if(ctxShown() && !e.target.closest('#ctx')) ctxClose(); });
+document.addEventListener('mousedown', e => { if(ctxShown() && !(e.target.closest && e.target.closest('#ctx'))) ctxClose(); });
 document.addEventListener('scroll', ctxClose, true);
 addEventListener('resize', ctxClose);
 addEventListener('blur', ctxClose);
@@ -1978,12 +1979,14 @@ const addDay = (k, n) => { const d = dObj(k); d.setDate(d.getDate() + n); return
 const WDE = ['SUN','MON','TUE','WED','THU','FRI','SAT'];
 const MON = ['JAN','FEB','MAR','APR','MAY','JUN','JUL','AUG','SEP','OCT','NOV','DEC'];
 const MONTH = ['January','February','March','April','May','June','July','August','September','October','November','December'];
-const wdE = k => WDE[dObj(k).getDay()];
+const WDK = ['일','월','화','수','목','금','토'];
+const wdE = k => WDK[dObj(k).getDay()];
 /* WED 28 (요일 · 날) - 줄의 왼쪽 열. 날은 두 자리로 맞춰 요일 끝이 한 선에 선다 */
 /* 날짜표 [날 | 요일] - 날이 먼저 (style.css 의 날짜표) */
-const lblOf = k => ({a:String(dObj(k).getDate()), b:wdE(k)});
-const fullE = k => { const d = dObj(k); return WDE[d.getDay()] + ' ' + d.getDate() + ' ' + MON[d.getMonth()]; };
-const shortE = k => { const d = dObj(k); return d.getDate() + ' ' + MON[d.getMonth()]; };
+const lblOf = k => ({a:String(dObj(k).getDate()), b:WD[(dObj(k).getDay() + 6) % 7]});
+const fullE = k => mdw(k);
+const dayKo = k => { const d = dObj(k); return d.getDate() + ' ' + WD[(d.getDay() + 6) % 7]; };
+const shortE = k => { const d = dObj(k); return (d.getMonth() + 1) + '월 ' + d.getDate() + '일'; };
 
 /* ══════════ 지금 ══════════ */
 const nowMin = () => SHOT_MIN != null ? SHOT_MIN : (STATE && STATE.now ? mins(STATE.now) : new Date().getHours() * 60 + new Date().getMinutes());
@@ -2009,7 +2012,8 @@ function rowEl(i, opt){
   el.innerHTML =
     '<span class="tm"><span>' + esc(lab.a) + '</span><span>' + esc(lab.b) + '</span></span>' +
     (opt.noDot ? '<span class="dot nd"></span>' : '<span class="dot" role="checkbox" tabindex="-1" aria-checked="' + (i.done ? 'true' : 'false') + '" aria-label="' + (i.done ? '끝냄 취소' : '끝냄') + '"></span>') +
-    '<div class="nm"><div class="n1">' + (opt.ti && i.time ? '<span class="ti">' + esc(i.time) + '</span>' : '') + '<span class="nt">' + esc(i.title) + '</span></div>' +
+    '<div class="nm"><div class="n1">' + (opt.ti && i.time ? '<span class="ti">' + esc(i.time) + '</span>' : '') + '<span class="nt">' + esc(i.title) + '</span>' +
+      (i.kind === 'routine' && i.rule_text && i.period !== 'day' ? '<svg class="rp" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.1" role="img" aria-label="' + esc(i.rule_text) + '"><title>' + esc(i.rule_text) + '</title><path d="M9.6 4.6A4 4 0 0 0 2.3 4M2.4 7.4A4 4 0 0 0 9.7 8M2.3 1.6V4h2.4M9.7 10.4V8H7.3"/></svg>' : '') + '</div>' +
     (opt.meta ? '<div class="meta">' + opt.meta + '</div>' : '') + '</div>';
   if(SLIDE.k && SLIDE.k === keyOf(i) && !/lens/.test(opt.cls || '') && !i.ghost){ el.classList.add('slid'); el.insertAdjacentHTML('beforeend', exHTML(i)); slideMark(el); }
   el._it = i;
@@ -2060,7 +2064,7 @@ function rowKey(e, el, i){
   if(k === 'ArrowDown' || k === 'ArrowUp'){
     const rs = $$('#v-' + view + ' .r[tabindex="0"]').filter(r => r.offsetParent && r._it && !r._it.ghost);
     const n = rs.indexOf(el) + (k === 'ArrowDown' ? 1 : -1);
-    if(rs[n]){ rs[n].focus({preventScroll:!!rs[n].closest('.drum')}); if(rs[n].closest('.drum')) drumShow(rs[n]); else rs[n].scrollIntoView({block:'nearest'}); }
+    if(rs[n]){ rs[n].focus({preventScroll:!!rs[n].closest('.drum, #up, #any-list')}); if(rs[n].closest('.drum')) drumShow(rs[n]); else if(rs[n].closest('#up')) upBelt().reveal(rs[n]); else if(rs[n].closest('#any-list')) anyBelt().reveal(rs[n]); else rs[n].scrollIntoView({block:'nearest'}); }
     return true;
   }
   if(k === 'Enter'){ startEdit(i); return true; }
@@ -2085,9 +2089,12 @@ function toggleDone(i, el){
   const to = !i.done;
   if(to){
     HOLD = {key:keyOf(i), until:Date.now() + 600};
-    if(el) el.classList.add('done', 'pop');          /* 서버의 답을 기다리지 않고 동그라미부터 찬다 */
-    /* 시간의 자 밖의 줄(언제든 · 다가올 날 · 그날 전체)은 물결이 퍼진 뒤 접힌다. 자의 줄은 제 시각에 끝낸 채로 남는다 */
-    if(el && !el.closest('.drum') && !calm()) setTimeout(() => el.classList.add('fold'), 300);
+    SUNDIAL.smile();
+    if(el){
+      el.classList.add('done', 'pop');                /* 서버의 답을 기다리지 않고 동그라미부터 찬다 */
+      const d = el.querySelector('.dot');
+      if(d){ d.setAttribute('aria-checked', 'true'); d.setAttribute('aria-label', '끝냄 취소'); }
+    }
     setTimeout(repaint, 640);
   }
   LAST_TOG = {k:keyOf(i), at:Date.now(), to, p:setDone(i, to)};
@@ -2101,9 +2108,14 @@ function toggleDone(i, el){
    지금 선은 지난 일과 남은 일 사이 - 그 사이에 틈이 있으면 틈 안의 제 자리(분 비례)에 서고, 아니면 렌즈의 윗변이다.
    지난 날에 남은 일은 맨 위에 날짜를 달고. 아침 · 저녁 문과 대신 말(언제든 n 남음)은 지금 선 자리에 렌즈로 선다.
    휠 한 칸에 한 줄, 3초 손을 놓으면 처음 자리로 돌아온다. */
-/* 줄 36 · 렌즈 72 (줄 둘). 모두 36 격자 - 오른쪽 카드의 줄과 같은 선에 선다 (CSS 의 --rh) */
-const RH = 36, WH = 72;
-let OFFT = 0, _wAcc = 0, _wBack = 0, DRUM_ROWS = {min:0, max:0};
+/* 줄 36 · 렌즈 자리 96 (오늘 판에서 한 단 솟은 렌즈 84 + 위아래 6). CSS 의 --rh · --lensh 와 같다.
+   DPAD: 오늘 판 안의 위 · 아래 여백 (첫 줄의 가운데가 판 윗선에서 28 - 세 판의 첫 줄이 한 선에 선다).
+   TPAD: 언제든 쟁반의 위 + 아래 여백. GUT: 판 사이 틈 (창 바깥 여백과 같은 16) */
+const RH = 36, WH = 96, DPAD = 10, TPAD = 20, GUT = 16;
+/* 오늘 판도 띠 (2026-11-30): 자리는 내용 좌표에 한 번 놓고, 굴림은 띠(drumBelt)가 translate 로만 - 휠마다 줄을 다시 짓지 않는다.
+   DRUM_USER: 손(휠 · 끌기)이 굴려 둔 동안 참. 손이 판을 떠나고 1.5초 뒤 지금 자리(drawDrum._home)로 돌아온다 */
+let DRUM_USER = false, _wBack = 0;
+const DRUM_RT = 12, DRUM_RB = 32;
 
 /* 오늘의 모형: 지나온 것 · 렌즈 · 남은 것 · 시각 없는 것 */
 function todayModel(o, gh){
@@ -2123,8 +2135,12 @@ function todayModel(o, gh){
     /* 2.10: 예전에는 다가올 날의 첫 일을 '다음 일' 로 올렸는데, 다가올 날에는 매일 도는 루틴이 없어 내일 아침의 루틴을 건너뛰고
        며칠 뒤의 마감을 '다음' 이라 했다. 렌즈는 오늘에 머물고, 다음 일은 다가올 날 판에서 렌즈의 메아리(.nx)로 보인다 */
     const none = !o.todays.length && !o.overdue.length && !(o.upcoming || []).length && !(o.floating || []).length && !(o.routines || []).length;
-    const left = unt.filter(i => !i.ghost && !doneNow(i)).length + (o.floating || []).length;   /* 언제든 판 머리의 '남은 n' 과 같은 수 */
-    alt = {id:'', title:none ? '적어 둔 일 없음' : left ? '언제든 ' + left + ' 남음' : '오늘 남은 일 없음', _alt:true, _inert:true, _none:none};
+    /* 2026-11-29 (사용자: '말로 하지 말고, 끝냈을 땐 끝냈다는 느낌'): 시각 있는 오늘 일을 다 끝냈으면 렌즈는 끝낸 동그라미(청록 구덩이)와
+       'n / n' 하나. 그 밖(아직 늦은 일이 남았거나 오늘 정한 일이 없다)에는 렌즈를 두지 않는다 - 늦은 일은 목록에서 장밋빛으로 이미 보인다 */
+    const tt = tod.filter(i => i.time && !i.ghost), lateN = pastLate.filter(i => !i.ghost && !doneNow(i)).length;
+    const fin = !none && tt.length > 0 && !lateN && tt.every(doneNow);
+    alt = fin ? {id:'', title:tt.length + ' / ' + tt.length, _alt:true, _inert:true, _fin:true}
+              : {id:'', title:'', _alt:true, _inert:true, _void:true};
   }
   const past = pastDone.concat(pastLate), tc = triCur();
   if(tc){ const k = keyOf(tc.i); return {past:past.filter(x => keyOf(x) !== k), fut, unt, lens:Object.assign({}, tc.i, {_tri:TRI.mode}), alt:true}; }
@@ -2153,7 +2169,7 @@ function pmPool(){
 function triStart(mode, list){
   if(!list.length) return;
   TRI = {mode, ks:list.map(keyOf), n:list.length};
-  OFFT = 0; LENS_OPEN = null;
+  DRUM_USER = false; LENS_OPEN = null;
   drawToday();
 }
 function triCur(){
@@ -2173,7 +2189,7 @@ function morningDoor(){
   if(CAPTURE || TRI || !STATE || SHOT_NODOOR || lsGet('ls.morn') === STATE.today) return;
   lsSet('ls.morn', STATE.today);
   /* 아침 펼침: 하루를 여는 한 번 - 카드 셋이 80ms 씩 차례로 떠오른다 */
-  if(view === 'today') ['#v-today .pane.L .card', '#v-today .pane.R .card', '#any'].forEach((q, k) => {
+  if(view === 'today') ['#v-today .pane.L', '#v-today .pane.R'].forEach((q, k) => {
     const el = $(q); if(el){ el.style.animationDelay = k * 80 + 'ms'; replay(el, 'deal'); } });
   if(view === 'today' && amPool().length) triStart('am', amPool());
 }
@@ -2187,9 +2203,10 @@ function lensActs(i){
     const nb = laterDate(i), tm = tomorrowOf(i);
     const o = i._tri === 'am' ? [B('today', '오늘'), B('nb', esc(fmtDay(nb)))]
       : [B('nb', esc(fmtDay(nb)))].concat(nb !== tm ? [B('tom', esc(fmtDay(tm)))] : []);
-    return '<span class="la ch">' + o.join('') + B('done', '끝냄') + '</span>';
+    const tc = triCur(), rest = triRest().length > 1 ? B('all', '모두 오늘로') : '';
+    return '<span class="la ch">' + (tc ? '<span class="cnt">' + tc.at + ' / ' + TRI.n + '</span>' : '') + o.join('') + B('done', '끝냄') + rest + '</span>';
   }
-  if(i._alt || i._inert || i.done || i.ghost || !i.id) return '';
+  if(i._alt || i._inert || doneNow(i) || i.ghost || !i.id) return '';
   if(LENS_OPEN === keyOf(i)){
     const g = gapAfter(i), nb = laterDate(i), tm = tomorrowOf(i);
     return '<span class="la ch">' + (g ? B('gap', g, ' data-t="' + g + '"') : '') + (nb !== tm ? B('tom', esc(fmtDay(tm))) : '') + B('nb', esc(fmtDay(nb))) + '</span>';
@@ -2223,7 +2240,7 @@ $('#drum').addEventListener('click', e => {
   e.stopPropagation();
   lensAct(b.dataset.la, b.closest('.r')._it, b.dataset.t);
 }, true);
-document.addEventListener('mousedown', e => { if(LENS_OPEN && !e.target.closest('.la, [data-la]')){ LENS_OPEN = null; drawToday(); } });
+document.addEventListener('mousedown', e => { if(LENS_OPEN && !(e.target.closest && e.target.closest('.la, [data-la]'))){ LENS_OPEN = null; drawToday(); } });
 /* 문이 열려 있는 동안의 키 (보이지 않는다): T 오늘 · → 다음 영업일 · Shift → 내일 · Space 끝냄 · Esc 그만 */
 document.addEventListener('keydown', e => {
   /* 렌즈 · 문의 키는 오늘 화면에서만 - 설정 · 달력에서 누른 Space 가 보이지 않는 일을 끝내지 않게 */
@@ -2266,7 +2283,7 @@ function rulerModel(m){
   };
   const putNow = t => {
     nowSet = true;
-    if(special){
+    if(special && !special._void){
       gapTo(nowM, false);
       L.push({i:special, y, h:WH, lens:true, lab:special._alt || (special._tri && special.date !== today) ? (special.date ? lblOf(special.date) : {a:'', b:''}) : {a:'', b:special.time || ''}});
       yNow = y; y += WH; prevEnd = nowM;
@@ -2292,97 +2309,144 @@ function gapEl(e){
   return el;
 }
 
-function drawDrum(m){
+/* 줄의 꼴 비교: 차례와 끝내는 순간의 물결(pop)은 꼴이 아니다 */
+const clsKey = el => [...el.classList].filter(c => c !== 'pop').sort().join(' ');
+function drawDrum(m, anyN){
   const box = $('#drum');
-  const H = box.clientHeight;
   const R = rulerModel(m), lz = R.L.find(e => e.lens);
-  /* 처음 자리: 지금 선이 위에서 두세 줄 아래에 서되(지나온 일 둘 · 셋이 보이게), 렌즈는 한 줄 여유를 두고 늘 다 보인다.
-     위 · 아래 끝을 넘지 않는다 (지나온 일이 없으면 렌즈가 맨 위에) */
-  const Y0 = H >= 3 * RH + WH + 3 * RH ? 3 * RH : 2 * RH;
-  const max = Math.max(0, R.total - H);
-  const top0 = Math.max(0, Math.min(max, Math.max(R.yNow - Y0, lz ? lz.y + lz.h + RH - H : 0)));
-  DRUM_ROWS = {min:-Math.ceil(top0 / RH), max:Math.ceil((max - top0) / RH)};
-  OFFT = Math.max(DRUM_ROWS.min, Math.min(DRUM_ROWS.max, OFFT));
-  const OFF = Math.max(0, Math.min(max, top0 + OFFT * RH));
+  /* 높이: 카드 안(머리 자리 48 · 위 여백 8 을 뺀 것)에 오늘 목록과 언제든이 다 들면 둘 다 내용만큼 - 언제든은 목록 바로 뒤에 선다.
+     넘치면 언제든이 정한 줄 수(끌어서 바꾼다)만큼 아래에 서고 오늘 목록은 남은 높이에서 휠로 굴린다. 높이가 바뀌면 미끄러진다 (CSS) */
+  /* 높이 (2026-11 해시계 판): 오늘 판은 열의 남은 높이를 늘 다 쓴다 - 판의 크기가 일의 수 따라 뛰지 않는다. 언제든 쟁반은 아래에,
+     내용만큼. 오늘 목록이 넘치면 쟁반은 정한 줄 수(틈을 끌어서 바꾼다)만큼만 서고 오늘 목록은 휠로 한 줄씩 굴린다. 높이는 미끄러진다 (CSS) */
+  const Hc = $('#v-today .pane.L').clientHeight;
+  /* 쟁반은 일의 수와 상관없이 정한 줄 수만큼 (기본 다섯 - 틈을 끌어 바꾼다). 넘치는 일은 쟁반 안에서 한 줄씩 굴린다 */
+  const shelfH = TPAD + shelfN() * RH;
+  const H = Math.max(WH + RH, Hc - shelfH - GUT - 2 * DPAD);
+  const fits = R.total <= H, Hv = fits ? H : H - DRUM_RB - DRUM_RT;   /* 넘치면 위 · 아래 굴대만큼은 온전히 보이지 않는다 */
+  $('#v-today').style.setProperty('--shelf', shelfH + 'px');
+  const seam = $('#seam');
+  seam.hidden = false;
+  seam.style.top = (Hc - shelfH - GUT) + 'px';
+  if(drawDrum._sh !== shelfH){ drawDrum._sh = shelfH; PEG.paint(460); }
+  /* 처음 자리: 지금이 위에서 두세 줄 아래에 서되(지나온 일 둘 · 셋이 보이게), 렌즈는 한 줄 여유를 두고 늘 다 보인다 */
+  const Y0 = Hv >= 3 * RH + WH + 3 * RH ? 3 * RH : 2 * RH;
+  /* 넘치면 내용을 위 굴대(12)만큼 내려 놓는다 - 띠가 맨 위에 있을 때 첫 줄이 굴대에 눌리지 않는다 */
+  const PADT = fits ? 0 : DRUM_RT;
+  const max = fits ? 0 : Math.max(0, R.total + PADT + 4 - (H - DRUM_RB));
+  const top0 = fits ? 0 : Math.max(0, Math.min(max, Math.max(R.yNow - Y0, lz ? lz.y + PADT + lz.h + RH - (H - DRUM_RB) : 0)));
 
+  /* 자리는 transform 하나로만 옮긴다 - 배치를 다시 재지 않고 합성 한 겹에서 미끄러진다 (2026-11 재설계: top 을 옮기던 것을 바꿨다) */
+  /* 굴대가 줄을 누를 때(scale)의 기준은 그 줄의 윗변 - 자리를 transform 으로 놓았으니 기준점도 그 자리로 옮긴다 */
+  const place = (el, y, h, z) => { el._y = y; el.style.transform = 'translate3d(0,' + y + 'px,0)'; el.style.transformOrigin = '0 ' + y + 'px'; el.style.height = h + 'px'; el.style.zIndex = z; };
   const keep = new Map();
   [...box.querySelectorAll('.r:not(.gone), .gp:not(.gone)')].forEach(el => keep.set(el.dataset.k, el));
-  const seen = new Set(), fresh = [];
+  const seen = new Set(), fresh = [], later = [];
   R.L.forEach(e => {
     let el, k;
     if(e.gap){ el = gapEl(e); k = 'g@' + e.b; }
     else {
       const i = e.i;
       k = keyOf(i) + (e.lens && i._alt ? '#alt' : '') + (i._tri ? '#tri' : '');
-      let meta = '';
-      if(e.lens){
-        if(i._eve && i._est) meta = '<span class="mb">약 ' + durWord(i._est) + '</span>';
-        else if(i._alt && !i._inert) meta = '<span class="ma">다음 일</span>';
-        else if(i.rule_text && i.period !== 'day') meta = '<span class="mb">' + esc(i.rule_text) + '</span>';
-        else if(i.start) meta = '<span class="mb">' + esc(shortE(i.start) + ' – ' + shortE(i.date)) + '</span>';
-      }
-      el = rowEl(i, {lab:e.lab, cls:e.lens ? 'lens' + (i._alt ? ' alt' : '') + (i._eve ? ' eve' : '') : '', meta, inert:!!i._inert, noDot:!!i._inert});
-      if(e.lens) el.insertAdjacentHTML('beforeend', lensActs(i));
-      /* 렌즈의 시각 = 미루기 (갈 곳은 그 자리 오른쪽에 펼친다) */
-      if(e.lens && i.time && !(i._eve || i._tri || i._alt || i._inert || i.done || i.ghost || !i.id)){
+      el = rowEl(i, {lab:e.lab, cls:e.lens ? 'lens' + (i._alt ? ' alt' : '') + (i._fin ? ' fin' : '') + (i._eve ? ' eve' : '') : '', inert:!!i._inert, noDot:!!i._inert && !i._fin});
+      if(e.lens){ el.insertAdjacentHTML('beforeend', lensActs(i)); el.insertAdjacentHTML('beforeend', lensBarHTML(i, R)); }
+      if(e.lens) optRun(el.querySelector('.tm span:last-child'), '500 16px Paperlogy', 2.9, .3);
+      /* 렌즈의 시각 = 미루기 (갈 곳은 그 자리에 펼친다) */
+      if(e.lens && i.time && !(i._eve || i._tri || i._alt || i._inert || doneNow(i) || i.ghost || !i.id)){
         const t = el.querySelector('.tm');
         t.dataset.la = 'open'; t.title = '미루기'; t.setAttribute('role', 'button'); t.setAttribute('aria-label', '미루기 · ' + i.time);
         if(LENS_OPEN === keyOf(i)) el.classList.add('open');
       }
     }
     el.dataset.k = k;
-    el.style.cssText = 'top:' + (e.y - OFF) + 'px; height:' + e.h + 'px; z-index:' + (e.lens ? 3 : 2);
-    const old = keep.get(k);
-    if(e.lens && old && old.classList.contains('w2') && old._it && old._it.title === e.i.title) el.classList.add('w2');
-    if(old && old.outerHTML !== el.outerHTML){
-      /* 같은 줄이면 자리만 옮긴다 (CSS 가 미끄러지게 한다) - 통째로 갈면 움직임이 끊긴다 */
-      if(old.innerHTML === el.innerHTML && old.className === el.className){ old.style.cssText = el.style.cssText; old._it = el._it; fresh.push(old); }
-      else { el.style.transition = 'none'; old.replaceWith(el); fresh.push(el); }
-    } else if(old){ old._it = el._it; fresh.push(old); }
-    else { el.classList.add('in'); box.appendChild(el); fresh.push(el); }
+    const y = e.y + PADT, z = e.lens ? 3 : 2, old = keep.get(k);
+    if(old && old.innerHTML === el.innerHTML && clsKey(old) === clsKey(el)){
+      /* 같은 줄이면 자리만 옮긴다 (CSS 가 미끄러지게 한다) */
+      old._it = el._it; place(old, y, e.h, z); if(e.lens) lensFill(old);
+    } else if(old){
+      /* 같은 일인데 꼴이 바뀌었다 (렌즈 → 끝낸 줄 등): 옛 줄은 제자리에서 흐려지고, 새 줄은 옛 자리에서 떠올라 제 자리로 미끄러진다 -
+         통째로 갈아 끼우면 그 순간 움직임이 끊긴다 */
+      place(el, old._y != null ? old._y : y, e.h, z);
+      el.classList.add('in'); el.style.transition = 'none';
+      old.after(el);
+      old.classList.add('gone'); old.dataset.k = '';
+      setTimeout(() => old.remove(), 320);
+      later.push([el, y, e.h, z]);
+    } else { place(el, y, e.h, z); el.classList.add('in'); box.appendChild(el); fresh.push(el); }
+    if(e.lens && keep.get(k) !== el) lensFill(el);
     seen.add(k);
   });
   keep.forEach((el, k) => {
     if(seen.has(k)) return;
     if(calm()) return el.remove();
     el.classList.add('gone');
-    setTimeout(() => el.remove(), 260);
+    setTimeout(() => el.remove(), 320);
   });
-  const lr = box.querySelector('.r.lens:not(.gone)'), lzt = lr && lr.querySelector('.nt');
-  if(lzt) lr.classList.toggle('w2', lzt.offsetHeight > 30);
-  requestAnimationFrame(() => fresh.forEach(el => { el.classList.remove('in'); el.style.transition = ''; }));
-  /* 렌즈의 바탕과 지금 선 */
-  let lb = box.querySelector('.lensbg'), nl = box.querySelector('.nowl');
-  if(!lb){ lb = document.createElement('i'); lb.className = 'lensbg'; box.prepend(lb); }
-  if(!nl){ nl = document.createElement('i'); nl.className = 'nowl'; box.appendChild(nl); }
-  lb.style.cssText = lz ? 'top:' + (lz.y - OFF) + 'px' : 'display:none';
-  /* 렌즈의 윗변에 붙은 지금 선은 줄 끝에서 끝까지 (예전 그대로), 틈 안의 지금 선은 동그라미 열부터 */
-  nl.style.top = (R.yNow - OFF - 1).toFixed(1) + 'px';
-  nl.classList.toggle('free', !lz || Math.abs(R.yNow - lz.y) > .5);
-  box.classList.toggle('rolled', OFFT !== 0);
-  fuseTick();
+  /* 렌즈의 바탕 (뒤집힌 띠) */
+  let lb = box.querySelector('.lensbg');
+  const ly = lz ? lz.y + PADT + LM : 0;
+  if(!lb){ lb = document.createElement('i'); lb.className = 'lensbg'; box.prepend(lb); if(lz) lb.style.transform = 'translate3d(0,' + ly + 'px,0)'; }
+  if(lz){ lb.style.transform = 'translate3d(0,' + ly + 'px,0)'; lb.style.transformOrigin = '0 ' + ly + 'px'; lb._y = ly; }
+  lb.style.opacity = lz ? '' : '0';
+  /* 새로 든 줄은 한 번에 스타일을 확정한 뒤(강제 배치 한 번) 흐림을 걷는다 - 다음 장면을 기다리면 처음 자리를 건너뛸 수 있다 */
+  if(fresh.length || later.length){
+    void box.offsetWidth;
+    fresh.forEach(el => el.classList.remove('in'));
+    later.forEach(([el, y, h, z]) => { el.style.transition = ''; el.classList.remove('in'); place(el, y, h, z); });
+  }
+  box.classList.toggle('over', !fits);
+  drumCard().classList.toggle('belt', !fits);
+  /* 띠: 줄마다 멈출 자리 (휠 한 칸 = 한 줄), 처음 그릴 때는 곧바로, 그 뒤로는 지금 자리가 바뀌면 미끄러져 */
+  drawDrum._total = R.total + PADT + 4; drawDrum._home = top0;
+  drawDrum._stops = R.L.map(e => e.y + PADT - DRUM_RT).concat([top0]);
+  const B = drumBelt();
+  B.measure();
+  if(!drawDrum._init || calm()){ drawDrum._init = true; B.jump(DRUM_USER ? B.tgt : top0); }
+  else if(!DRUM_USER) B.to(top0);
+}
+const drumBelt = () => drawDrum._B || (drawDrum._B = Belt($('#drum'), {
+  leaves:':scope > .r:not(.gone), :scope > .gp:not(.gone), :scope > .lensbg', pos:el => el._y == null ? null : el._y,
+  end:() => drawDrum._total || 0, stopsFn:() => drawDrum._stops || [], rt:DRUM_RT, rb:DRUM_RB, noDrag:'.r, .gp',
+  onMove:user => { if(!user) return; DRUM_USER = true; ruleTo(null); slideClose(true); clearTimeout(_wBack); if(!drumCard().matches(':hover')) drumBack(); }}));
+
+/* ══════════ 렌즈의 홈 막대 (남은 시간) ══════════
+   렌즈 면에 판 가는 홈 하나, 지금부터 다음 일까지 남은 만큼만 청록으로 차 있다 - 시간이 갈수록 청록이 오른끝(일의 시각)으로 준다.
+   해시계의 청록 호와 같은 말이라 따로 배울 것이 없다. 홈의 처음은 앞의 일이 끝난 때 (없으면 하루를 여는 때 - 브리핑 시각),
+   홈 아래 옅은 눈금 하나가 한 시간. 채운 길이는 줄의 --rem 하나로 (분마다 줄을 다시 짓지 않는다) */
+const LM = 6;
+function lensT0(i, R){
+  const t = mins(i.time);
+  let t0 = null;
+  /* 앞의 일이 끝난 때 - 이미 끝낸 일, 또는 다 지나간 일만 (늦은 채 남은 일의 '끝' 은 아직 오지 않았다) */
+  const nm = nowMin();
+  R.L.forEach(e => {
+    if(!e.i || e.lens || !e.i.time || e.i.date !== STATE.today || mins(e.i.time) >= t) return;
+    const end = mins(e.i.time) + (durOf(e.i) || 30);
+    if(doneNow(e.i) || end <= nm) t0 = Math.max(t0 || 0, Math.min(end, nm));
+  });
+  if(t0 == null || t0 >= t) t0 = Math.min(t - 30, mins((STATE.settings && STATE.settings.brief_time) || '08:30'));
+  return Math.min(t0, t - 15);
+}
+function lensBarHTML(i, R){
+  if(!i.time || i.date !== STATE.today || i._alt || i._tri || i._eve || i._inert || doneNow(i) || i.ghost || !i.id || LENS_OPEN === keyOf(i)) return '';
+  const t = mins(i.time), t0 = lensT0(i, R);
+  let ticks = '';
+  for(let h = Math.ceil(t0 / 60) * 60; h < t; h += 60) ticks += '<b style="left:' + ((h - t0) / (t - t0) * 100).toFixed(2) + '%"></b>';
+  return '<span class="lbar" data-a="' + t0 + '" data-b="' + t + '"><i class="rem"></i>' + ticks + '</span>';
+}
+function lensFill(el){
+  const b = el.querySelector('.lbar');
+  if(!b) return;
+  const a = +b.dataset.a, z = +b.dataset.b, f = Math.max(0, Math.min(1, (z - nowMin()) / Math.max(1, z - a)));
+  el.style.setProperty('--rem', f.toFixed(4));
 }
 /* 판 밖의 줄에 초점이 가면 (↑ ↓) 그 줄이 보이게 굴린다 */
-function drumShow(el){
-  const t = parseFloat(el.style.top), h = el.offsetHeight, H = $('#drum').clientHeight;
-  const d = t < 0 ? Math.floor(t / RH) : t + h > H ? Math.ceil((t + h - H) / RH) : 0;
-  if(d){ OFFT += d; clearTimeout(_wBack); drawToday(); }
-}
-$('#drum').addEventListener('wheel', e => {
-  e.preventDefault();
-  _wAcc += e.deltaY;
-  let st = 0;
-  while(_wAcc >= 100){ st++; _wAcc -= 100; }
-  while(_wAcc <= -100){ st--; _wAcc += 100; }
-  if(st){ ruleTo(null); slideClose(true); OFFT = Math.max(DRUM_ROWS.min, Math.min(DRUM_ROWS.max, OFFT + st)); drawToday(); }
-  clearTimeout(_wBack);
-  if(!drumCard().matches(':hover')) drumBack();
-}, {passive:false});
+function drumShow(el){ drumBelt().reveal(el); }
+/* 오늘 판의 휠 · 끌기는 띠(drumBelt)가 받는다 */
 /* 굴려 둔 오늘 판은 손이 판(카드) 위에 있는 동안 그 자리 - 읽는 중에 끌고 가지 않는다. 손이 떠나고 1.5초 뒤에 지금으로
    (2026-11-18: 휠을 멈추고 3.2초면 손이 아직 위에 있어도 돌아갔다) */
 const drumCard = () => $('#drum').closest('.card');
-function drumBack(){ clearTimeout(_wBack); _wBack = setTimeout(() => { _wAcc = 0; if(OFFT){ OFFT = 0; drawToday(); } }, 1500); }
-drumCard().addEventListener('mouseleave', () => { if(OFFT) drumBack(); });
+function drumBack(){ clearTimeout(_wBack); _wBack = setTimeout(() => { if(DRUM_USER){ DRUM_USER = false; drumBelt().to(drawDrum._home || 0); } }, 1500); }
+drumCard().addEventListener('mouseleave', () => { if(DRUM_USER) drumBack(); });
 drumCard().addEventListener('mouseenter', () => clearTimeout(_wBack));
 
 /* ══════════ 선반 (언제든 · 메모) ══════════ */
@@ -2391,32 +2455,81 @@ function fillList(box, list, opt){
   list.forEach(i => f.appendChild(rowEl(i, opt && opt(i))));
   patchKids(box, f);
 }
-/* 새로 지은 줄을 목록에 옮긴다 - 글자 하나까지 같은 줄은 그대로 둔다 (포커스 · 움직임이 끊기지 않게) */
+/* 새로 지은 줄을 목록에 옮긴다 (2026-11 재설계: 열쇠로 맞춘다). 같은 열쇠(data-k · 날 묶음은 그 날)의 같은 꼴은 옛 요소를 그대로 쓴다 -
+   포커스 · 손의 자 · 끝내는 물결이 끊기지 않는다. 그리고 셋 다 미끄러진다:
+     자리를 옮긴 줄    옛 자리에서 새 자리로 (FLIP, transform 만)
+     빠진 줄 · 빠진 날  그 자리에서 높이 0 으로 접힌다 (아래가 따라 올라온다)
+     새로 든 줄         높이 0 에서 펼쳐진다 (셋까지)
+   날 묶음(.dg)은 이름표가 같으면 묶음째 두고 안의 줄만 맞춘다 */
+const nodeKey = x => x.dataset ? (x.dataset.k || (x.classList.contains('dg') ? 'd@' + x.dataset.drop : '')) : '';
 function patchKids(node, frag){
-  /* 손의 자(.ruler)는 줄이 아니다 - 세지 않고 그 자리에 둔다 */
   const ru = node.querySelector(':scope > .ruler');
-  const ks = new Set([...node.querySelectorAll('.r[data-k]')].map(x => x.dataset.k));
-  const b = [...frag.childNodes], a = [...node.children].filter(x => x !== ru);
-  if(a.length !== b.length) node.replaceChildren(...(ru ? [ru] : []), ...b);
-  else a.forEach((x, k) => { if(x.outerHTML !== b[k].outerHTML) node.replaceChild(b[k], x); else x._it = b[k]._it; });
-  /* 새로 든 줄 (이전에 없던 열쇠): 높이 0 에서 펼쳐진다 - 아래 줄이 뚝 밀리지 않고 미끄러져 내려간다 */
-  if(!ks.size || calm() || !node.offsetParent) return;
-  const nw = [...node.querySelectorAll('.r[data-k]')].filter(x => !ks.has(x.dataset.k));
-  if(nw.length && nw.length <= 3) nw.forEach(x => x.animate([{height:'0px', opacity:0}, {height:x.offsetHeight + 'px', opacity:1}], {duration:240, easing:MOVE}));
+  const live = !calm() && !!node.offsetParent;
+  /* 접히는 중인 줄은 끝날 때 스스로 빠진다 - 그사이 다시 그려도 그 자리에 둔다 (지우면 접기가 끊긴다) */
+  const outs = [...node.children].filter(x => x.classList.contains('out'));
+  const olds = [...node.children].filter(x => x !== ru && !outs.includes(x));
+  const byK = new Map();
+  olds.forEach(x => { const k = nodeKey(x); if(k) byK.set(k, x); });
+  const tops = new Map();
+  if(live) olds.forEach(x => tops.set(x, x.offsetTop));
+  const next = [], fresh = [];
+  [...frag.childNodes].forEach((n, idx) => {
+    const k = nodeKey(n);
+    const o = k ? byK.get(k) : (olds[idx] && !nodeKey(olds[idx]) && olds[idx].outerHTML === n.outerHTML ? olds[idx] : null);
+    if(o && k) byK.delete(k);
+    if(o && o.classList.contains('dg') && n.classList.contains('dg') && o.className === n.className && o.firstChild.outerHTML === n.firstChild.outerHTML){
+      const f = document.createDocumentFragment();
+      [...n.lastChild.childNodes].forEach(c => f.appendChild(c));
+      patchKids(o.lastChild, f);
+      next.push(o); return;
+    }
+    if(o && (o.outerHTML === n.outerHTML || (o.innerHTML === n.innerHTML && clsKey(o) === clsKey(n)))){ o._it = n._it; next.push(o); return; }
+    next.push(n);
+    if(!o && n.classList && n.classList.contains('r')) fresh.push(n);
+  });
+  /* 빠진 것: 옛 자리(앞의 남은 것 바로 뒤)에 두고 접는다 */
+  const gone = live ? [...byK.values()].filter(x => x.classList.contains('r') || x.classList.contains('dg')) : [];
+  const fin = next.slice();
+  gone.forEach(g => {
+    let j = olds.indexOf(g) - 1;
+    while(j >= 0 && !fin.includes(olds[j])) j--;
+    fin.splice(j < 0 ? 0 : fin.indexOf(olds[j]) + 1, 0, g);
+  });
+  outs.forEach(g => {
+    let p = g.previousElementSibling;
+    while(p && !fin.includes(p)) p = p.previousElementSibling;
+    fin.splice(p ? fin.indexOf(p) + 1 : 0, 0, g);
+  });
+  const cur = [...node.children].filter(x => x !== ru);
+  const same = fin.length === cur.length && fin.every((x, k) => x === cur[k]);
+  if(!same) node.replaceChildren(...(ru ? [ru] : []), ...fin);
+  if(!live) return;
+  if(gone.length || tops.size){
+    void node.offsetHeight;
+    fin.forEach(x => {
+      if(!tops.has(x) || gone.includes(x)) return;
+      const d = tops.get(x) - x.offsetTop;
+      if(Math.abs(d) > .5 && Math.abs(d) < 600) x.animate([{transform:'translateY(' + d + 'px)'}, {transform:'none'}], {duration:400, easing:MOVE});
+    });
+    gone.forEach(g => {
+      g.style.height = g.offsetHeight + 'px'; g.style.overflow = 'hidden'; g.style.pointerEvents = 'none';
+      g.animate([{height:g.offsetHeight + 'px', marginBottom:getComputedStyle(g).marginBottom, opacity:1}, {height:'0px', marginBottom:'0px', opacity:0}],
+        {duration:240, easing:MOVE, fill:'forwards'}).onfinish = () => g.remove();
+      g.classList.add('out');           /* .fold 의 !important 높이는 움직임을 이겨 버린다 - 표시만 */
+    });
+  }
+  if(fresh.length && fresh.length <= 3 && olds.length) fresh.forEach(x => x.animate([{height:'0px', opacity:0}, {height:x.offsetHeight + 'px', opacity:1}], {duration:240, easing:MOVE}));
 }
 
 /* 선반 높이: 머리 PH + 줄 RH × n. 가운데 홈을 끌어 바꾸고, 이 PC 에만 기억한다. PH = CSS 의 --ph (판 · 선반 머리) */
 const PH = 40;
 let SHELF_N = (() => { try{ const v = +localStorage.getItem('ls.shelf'); return v >= 1 && v <= 8 ? v : 0; }catch(e){ return 0; } })();
 function shelfN(){
-  const H = $('#main').clientHeight - 2 * (parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--gut')) || 0);   /* 카드 아래 틈 · 카드와 선반 사이 틈 (CSS 의 --gut) */
-  /* 끌어 둔 높이가 없으면 다섯 줄 (오늘 판에 지나온 일 둘 · 렌즈 · 남은 일 둘이 설 자리는 남긴다) */
-  const auto = Math.max(2, Math.min(5, Math.floor((H - PH - 2 * RH - WH - 2 * RH - PH) / RH)));
-  return Math.min(SHELF_N || auto, Math.max(1, Math.floor((H - PH - 2 * RH - WH - PH) / RH)));
-}
-function placeShelf(){
-  const h = PH + shelfN() * RH;
-  $('#v-today').style.setProperty('--shelf', h + 'px');
+  /* 오늘 카드 안의 높이: 머리 자리(48) · 위 여백(8)을 뺀 것. 언제든 구역 = 틈 24 + 줄 n */
+  const H = $('#v-today .pane.L').clientHeight - GUT - 2 * DPAD - TPAD;
+  /* 끌어 둔 높이가 없으면 다섯 줄 (오늘 목록에 지나온 일 둘 · 렌즈 · 남은 일 둘이 설 자리는 남긴다) */
+  const auto = Math.max(2, Math.min(5, Math.floor((H - 2 * RH - WH - 2 * RH) / RH)));
+  return Math.min(SHELF_N || auto, Math.max(1, Math.floor((H - 2 * RH - WH) / RH)));
 }
 (function seamDrag(){
   const s = $('#seam');
@@ -2429,11 +2542,11 @@ function placeShelf(){
   s.addEventListener('pointermove', e => {
     if(!st) return;
     const n = Math.max(1, Math.min(8, st.n + Math.round((st.y - e.clientY) / RH)));
-    if(n !== shelfN()){ SHELF_N = n; placeShelf(); drawToday(); }
+    if(n !== shelfN()){ SHELF_N = n; drawToday(); }
   });
   const end = () => { if(!st) return; st = null; document.body.classList.remove('seaming'); try{ localStorage.setItem('ls.shelf', String(SHELF_N)); }catch(e){} };
   s.addEventListener('pointerup', end); s.addEventListener('pointercancel', end);
-  s.addEventListener('dblclick', () => { SHELF_N = 0; try{ localStorage.removeItem('ls.shelf'); }catch(e){} placeShelf(); drawToday(); });
+  s.addEventListener('dblclick', () => { SHELF_N = 0; try{ localStorage.removeItem('ls.shelf'); }catch(e){} drawToday(); });
 })();
 
 /* ══════════ 다가올 날 (내일부터 7일) ══════════
@@ -2460,105 +2573,107 @@ function openDay(d){
   ensureRoutines(addDay(STATE.today, 1), addDay(STATE.today, STATE.upcoming_days || 7));
   dayModal(d, dayItems(d));
 }
-function drawUp(o, gh){
+function drawUp(o, gh, echo){
   const box = $('#up');
   const items = (o.upcoming || []).filter(i => !FLD.edit || FLD.edit.id !== i.id);
   const by = {};
   items.forEach(i => (by[i.date] = by[i.date] || []).push(i));
   if(gh && gh.date && gh.date > o.today) (by[gh.date] = by[gh.date] || []).push(gh);
-  /* 날마다 묶음(section) 하나: [날 머리 · 그날의 줄]. 날 머리는 묶음 안에서만 붙어 있어서, 다음 날의 묶음이 올라오면 밀려난다 */
-  const f = document.createDocumentFragment();
-  const rowAt = {}, dayAt = {};
-  let k = 1, sec = null;
-  const day = d => { sec = document.createElement('section'); sec.className = 'ud'; sec.dataset.drop = d; f.appendChild(sec); dayAt[d] = sec; return sec; };
-  const add = el => { sec.appendChild(el); return el; };
-  const UPD = o.upcoming_days || 7;
-  while(k <= UPD){
-    const d = addDay(o.today, k), its = (by[d] || []).slice().sort((a, b) => (b.pinned ? 1 : 0) - (a.pinned ? 1 : 0) ||
-      (a.ghost ? 1 : 0) - (b.ghost ? 1 : 0) || (a.time || '99:99').localeCompare(b.time || '99:99'));
-    const biz = isBiz(d), wk = k > 1 && dObj(d).getDay() === 1 ? ' wk' : '';
-    if(!its.length){
-      if(!biz){
-        let e = k;
-        while(e + 1 <= UPD && !isBiz(addDay(o.today, e + 1)) && !(by[addDay(o.today, e + 1)] || []).length) e++;
-        const hol = [];
-        day(d);
-        for(let j = k; j <= e; j++){ const x = addDay(o.today, j); dayAt[x] = sec; const h = (STATE.holiday_names || {})[x]; if(h && !hol.includes(h)) hol.push(h); }
-        add(dayHead(d, 'off' + wk, e > k ? addDay(o.today, e) : null, hol)); k = e + 1; continue;
-      }
-      day(d);
-      add(dayHead(d, 'blank' + wk)); k++; continue;
-    }
-    day(d);
-    add(dayHead(d, (biz ? 'has' : 'off has') + wk));
-    const many = its.length > 3, open = EXP.has(d);
-    const shown = open || !many ? its : its.slice(0, 2);
-    shown.forEach(i => {
-      const el = rowEl(i, {cls:biz ? '' : 'offday', ti:true});
-      el.dataset.drop = d;
-      rowAt[i.id] = el;
-      add(el);
+  const UPD = o.upcoming_days || 7, days = [];
+  for(let k = 1; k <= UPD; k++){ const d = addDay(o.today, k); if((by[d] || []).length) days.push(d); }
+  const sortIts = its => its.slice().sort((a, b) => (b.pinned ? 1 : 0) - (a.pinned ? 1 : 0) ||
+    (a.ghost ? 1 : 0) - (b.ghost ? 1 : 0) || (a.time || '99:99').localeCompare(b.time || '99:99'));
+  const shownN = d => { const n = by[d].length; return n > 3 && !EXP.has(d) ? 3 : n + (n > 3 ? 1 : 0); };
+  /* 주(월요일부터)로 묶고, 두 단의 줄 수가 가장 고르게 되는 주 경계에서 나눈다 */
+  const wkOf = d => addDay(d, -((dObj(d).getDay() + 6) % 7));
+  const weeks = [];
+  days.forEach(d => { const w = wkOf(d); if(!weeks.length || weeks[weeks.length - 1].w !== w) weeks.push({w, ds:[]}); weeks[weeks.length - 1].ds.push(d); });
+  const wn = weeks.map(w => w.ds.reduce((n, d) => n + shownN(d) + .25, 0) + 1), tot = wn.reduce((a, b) => a + b, 0);
+  let cut = weeks.length, best = Infinity, acc = 0;
+  wn.forEach((n, k) => { acc += n; const dlt = Math.abs(acc - tot / 2); if(dlt < best){ best = dlt; cut = k + 1; } });
+  if(weeks.length > 1) cut = Math.max(1, Math.min(weeks.length - 1, cut));
+  const nx = echo ? items.filter(i => !i.done && !i.ghost)[0] : null;
+  /* 단의 첫 날이 앞 단(첫 단은 오늘)과 다른 달이면 단 머리에 'n월' */
+  const col = (ws, m0) => {
+    const f = document.createDocumentFragment();
+    let pm = m0;
+    ws.forEach((w, n) => {
+      const sep = document.createElement('div'); sep.className = 'wk' + (n ? '' : ' first'); sep.dataset.k = 'wk@' + w.w; f.appendChild(sep);
+      w.ds.forEach(d => {
+        const mo = dObj(d).getMonth() + 1;
+        if(mo !== pm){
+          /* 달이 바뀐다: 주의 선(없으면 새 선)에 'n월'. 단의 맨 위면 선 없이 이름만 */
+          let s = f.lastChild;
+          if(!s || !s.classList || !s.classList.contains('wk')){ s = document.createElement('div'); s.className = 'wk mo'; s.dataset.k = 'mo@' + d; f.appendChild(s); }
+          s.dataset.m = mo + '월';
+        }
+        pm = mo;
+        const its = sortIts(by[d]), hol = (STATE.holiday_names || {})[d];
+        /* 같은 주의 날 사이: 판 홈 하나 (띠와 함께 굴러가도록 따로 선 요소) */
+        if(f.lastChild && f.lastChild.classList && f.lastChild.classList.contains('dg')){ const dd = document.createElement('div'); dd.className = 'dd'; dd.dataset.k = 'dd@' + d; f.appendChild(dd); }
+        const g = document.createElement('div');
+        g.className = 'dg' + (HOL.has(d) ? ' hol' : isBiz(d) ? '' : ' off'); g.dataset.drop = d;
+        const l = lblOf(d);
+        g.innerHTML = '<div class="dgn" role="button" title="' + esc(mdw(d) + (hol ? ' · ' + hol : '')) + '"><b>' + l.a + '</b><em>' + l.b + '</em></div><div class="dgr"></div>';
+        g.firstChild.onclick = () => openDay(d);
+        const rows = g.lastChild, many = false, open = true;
+        (open || !many ? its : its.slice(0, 2)).forEach(i => {
+          const el = rowEl(i, {lab:{a:'', b:i.time || ''}, cls:nx && nx.id === i.id ? 'nx' : ''});
+          el.dataset.drop = d;
+          rows.appendChild(el);
+        });
+        if(many){
+          const el = document.createElement('div');
+          el.className = 'r more'; el.dataset.drop = d;
+          el.innerHTML = '<span class="dot nd"></span><div class="nm"><span class="mono">' + (open ? '접기' : '+' + (its.length - 2)) + '</span></div>';
+          el.onclick = () => {
+            if(open){
+              /* 접기: 셋째 줄부터 높이 0 으로 접힌 뒤에 다시 그린다 */
+              const rs = [...rows.querySelectorAll('.r[data-id]')].slice(2);
+              if(calm() || !rs.length){ EXP.delete(d); return drawToday(); }
+              rs.forEach(r => r.animate([{height:RH + 'px', opacity:1}, {height:'0px', opacity:0}], {duration:200, easing:MOVE, fill:'forwards'}));
+              setTimeout(() => { EXP.delete(d); drawToday(); }, 200);
+            } else { EXP.add(d); drawToday(); }
+          };
+          rows.appendChild(el);
+        }
+        f.appendChild(g);
+      });
     });
-    if(many){
-      const el = document.createElement('div');
-      el.className = 'r more'; el.dataset.drop = d;
-      el.innerHTML = '<span class="tm"></span><span class="dot nd"></span><div class="nm"><span class="mono">' + (open ? '접기' : '+' + (its.length - 2)) + '</span></div>';
-      el.onclick = () => {
-        const sec = el.closest('section');
-        if(open){
-          /* 접기: 셋째 줄부터 높이 0 으로 접힌 뒤에 다시 그린다 */
-          const rs = [...sec.querySelectorAll('.r[data-id]')].slice(2);
-          if(calm() || !rs.length){ EXP.delete(d); return drawToday(); }
-          rs.forEach(r => r.animate([{height:RH + 'px', opacity:1}, {height:'0px', opacity:0}], {duration:200, easing:MOVE, fill:'forwards'}));
-          setTimeout(() => { EXP.delete(d); drawToday(); }, 200);
-        } else { EXP.add(d); drawToday(); }
-      };
-      add(el);
-    }
-    k++;
-  }
-  const nx = items.filter(i => !i.done && !i.ghost)[0];
-  if(nx && rowAt[nx.id]){
-    const el = rowAt[nx.id], dd = dayDiff(o.today, nx.date);
-    el.classList.add('nx');
-    el.insertAdjacentHTML('beforeend', '<span class="rel">' + (dd === 1 ? '내일' : dd + '일 뒤') + '</span>');
-  }
-  /* 기간 업무의 세로선: 그리기를 마친 뒤 줄의 자리를 재서. 묶음을 다시 그렸으면(patchKids) 새로 놓인 줄을 id 로 다시 찾는다 */
-  box.querySelectorAll('.lane').forEach(x => x.remove());
-  patchKids(box, f);
-  const live = el => el && (el.isConnected ? el : box.querySelector('[data-k="' + el.dataset.k + '"]'));
-  const liveDay = s => s && (s.isConnected ? s : box.querySelector('section[data-drop="' + s.dataset.drop + '"]'));
-  /* 겹치는 선은 왼쪽으로 6씩 비켜 선다 (먼저 시작한 것이 안쪽) - 같은 자리에 겹쳐 하나로 보이지 않게 */
-  const ends = [];
-  items.filter(i => i.start && live(rowAt[i.id])).map(i => {
-    const end = live(rowAt[i.id]), s = liveDay(dayAt[i.start]);
-    /* 시작한 날은 그 묶음의 머리 가운데 (머리는 붙어 다니므로 묶음의 자리로 잰다) */
-    const top = s ? s.offsetTop + 14 : 0;
-    return {i, cap:!!s, top, bot:end.offsetTop + end.offsetHeight / 2};
-  }).sort((a, b) => a.top - b.top || b.bot - a.bot).forEach(({i, cap, top, bot}) => {
-    let n = ends.findIndex(e => e < top);
-    if(n < 0){ n = ends.length; ends.push(0); }
-    ends[n] = bot;
-    const ln = document.createElement('i');
-    ln.className = 'lane' + (cap ? ' cap' : '');
-    ln.dataset.id = i.id;
-    /* 여백(24) 안에서 글자 열 쪽부터 14 · 8 · 2 */
-    ln.style.cssText = 'top:' + top + 'px; height:' + Math.max(0, bot - top) + 'px; --lx:' + (14 - 6 * n) + 'px';
-    box.appendChild(ln);
-  });
+    return f;
+  };
+  /* 2026-11 해시계 판: 한 단 - 띠 하나가 아래 틈에서 나와 위 틈으로 감긴다 (device.js 의 Belt) */
+  let c1 = box.querySelector(':scope > .fc');
+  if(!c1){ c1 = document.createElement('div'); c1.className = 'fc'; box.appendChild(c1); }
+  const monOf = d => dObj(d).getMonth() + 1;
+  void cut;
+  patchKids(c1, col(weeks, monOf(o.today)));
+  let em = c1.querySelector(':scope > .empty');
+  if(!days.length){
+    if(!em){ em = document.createElement('p'); em.className = 'empty'; c1.appendChild(em); }
+    em.textContent = '앞으로 ' + (UPD % 7 ? UPD + '일' : UPD / 7 + '주') + ' 동안 정한 일 없음';
+  } else if(em) em.remove();
+  upBelt().measure();
+  clearTimeout(drawUp._t); drawUp._t = setTimeout(() => upBelt().measure(), 280);
 }
-
+let _UPB = null;
+/* 언제든 쟁반도 띠 (2026-11-30): 한 줄씩 멈추고, 넘칠 때만 굴대 */
+const anyBelt = () => drawToday._AB || (drawToday._AB = Belt($('#any-list'), {leaves:':scope > .r', stops:':scope > .r', rt:8, rb:24, noDrag:'.r',
+  end:() => { let m = 0; for(const c of $('#any-list').children) if(c.classList.contains('r')) m = Math.max(m, c.offsetTop + c.offsetHeight); return m; },
+  onMove:user => { if(user){ ruleTo(null); slideClose(true); } }}));
+const upBelt = () => _UPB || (_UPB = Belt($('#up'), {content:':scope > .fc', leaves:'.fc > .wk, .fc > .dd, .fc > .dg > .dgn, .fc > .dg > .dgr > .r, .fc > .empty',
+  stops:'.fc > .dg', rt:10, rb:48, noDrag:'.r, .dgn', onMove:user => { if(user){ ruleTo(null); slideClose(true); } }}));
 /* ══════════ 오늘 화면 전체 ══════════ */
+let _holdT = 0;
 function drawToday(){
   if(!STATE || view !== 'today') return;
+  if(HOLD && Date.now() < HOLD.until){ clearTimeout(_holdT); _holdT = setTimeout(drawToday, HOLD.until - Date.now() + 16); return; }
   const o = STATE, gh = FLD.ghost;
-  sunTo();
   const m = todayModel(o, gh);
   /* 언제든: 오늘 할 시각 없는 일 + 날짜 없는 메모. 둘 다 '시각 없이 언제든' 이라 한 판이다 (2026-11 Notes 를 합쳤다) */
   const notes = (o.floating || []).filter(i => !FLD.edit || FLD.edit.id !== i.id).concat(gh && gh.kind === 'floating' ? [gh] : []);
   const any = m.unt.concat(notes);
-  placeShelf();
-  drawDrum(m);
+  drawDrum(m, any.length);
   const late = o.overdue.length + o.todays.filter(i => isLate(i)).length;
   const tc = TRI && triCur();
   const lh = tc ? (triRest().length > 1 ? '<button type="button" class="all">모두 오늘로</button>' : '') + '<span><b>' + tc.at + '</b> / ' + TRI.n + '</span>'
@@ -2573,6 +2688,10 @@ function drawToday(){
   $('#t-late').classList.toggle('act', !!moveable);
   $('#t-late').title = moveable ? '지난 날의 일 ' + moveable + '개를 오늘로' : '';
   fillList($('#any-list'), any, () => ({}));
+  $('#any-list').classList.toggle('over', any.length > shelfN());
+  $('#any').classList.toggle('belt', any.length > shelfN());
+  anyBelt().measure();
+  clearTimeout(drawToday._a); drawToday._a = setTimeout(() => anyBelt().measure(), 280);
   /* 머리말 옆의 수: 늘 [무엇 · 수] 로 - '늦음 n' 과 같은 말투. 오늘 · 언제든은 남은 것.
      다가올 날에는 수를 두지 않는다 (2026-11: '20' · '이번 주 n' · '3주 뒤 7' 모두 읽는 사람에게 할 일을 주지 않았다) */
   countTo($('#c-today'), '남은', o.todays.filter(i => i.time && !doneNow(i)).length);
@@ -2580,7 +2699,20 @@ function drawToday(){
   /* 오늘의 눈금 (E2): TODAY 머리 밑 2px 하늘 선이 오늘 시각 있는 일 중 끝낸 만큼 찬다 */
   const tt = o.todays.filter(i => i.time && !i.ghost);
   $('#t-prog').style.width = (tt.length ? tt.filter(i => i.done).length / tt.length * 100 : 0).toFixed(1) + '%';
-  drawUp(o, gh);
+  drawUp(o, gh, false);
+  dialPaint(m.lens || null);
+}
+/* 해시계: 지금 · 다음 일 · 오늘의 시각 있는 일 (끝냄 · 늦음 · 남음). 오늘 할 일을 다 마치면 돌멩이가 잠든다 */
+function dialPaint(lensI){
+  if(!STATE || CAPTURE) return;
+  const nm = nowMin(), today = STATE.today;
+  const tt = (STATE.todays || []).filter(i => i.time && !i.ghost);
+  let lt = lensI && lensI.time && lensI.date === today && !lensI._alt && !lensI._tri && !lensI._eve && !doneNow(lensI) ? lensI : null;
+  if(lensI === undefined) lt = tt.filter(i => !doneNow(i) && mins(i.time) >= nm).sort((a, b) => a.time.localeCompare(b.time))[0] || null;
+  SUNDIAL.draw({now:nm, lens:lt ? mins(lt.time) : null,
+    marks:tt.filter(i => !lt || keyOf(i) !== keyOf(lt)).map(i => ({k:keyOf(i), t:mins(i.time), st:doneNow(i) ? 'done' : isLate(i) ? 'late' : 'open'}))});
+  const left = (STATE.todays || []).some(i => !i.ghost && !doneNow(i)) || (STATE.overdue || []).some(i => !i.done);
+  SUNDIAL.sleep(!left && (STATE.todays || []).length > 0);
 }
 /* 다가올 날도 줄 단위로 (2026-11): 휠 한 칸에 한 줄(또는 빈 날의 머리 하나)씩, 오늘 판(시간의 자)과 같은 길이 · 곡선으로 미끄러진다.
    멈출 자리는 날 묶음의 윗변(그날 머리가 판 머리에 닿는 곳)과, 그날의 각 줄이 붙어 선 날 머리 바로 밑에 오는 곳 -
@@ -2589,11 +2721,7 @@ const DH = 28;   /* 날 머리 높이 (CSS 의 .dh) */
 let _uAcc = 0, _uTo = null, _uRaf = 0;
 function upStops(box){
   const max = box.scrollHeight - box.clientHeight, s = [0];
-  for(const sec of box.children){
-    if(sec.tagName !== 'SECTION') continue;
-    s.push(sec.offsetTop - PH);
-    for(const r of sec.children) if(r.classList.contains('r') && !r.classList.contains('fold')) s.push(r.offsetTop - PH - DH);
-  }
+  box.querySelectorAll('.dg:not(.out), .dg .r:not(.fold):not(.out)').forEach(e => { const p = offIn(e, box); if(p) s.push(p[1] - 8); });
   return s.map(v => Math.min(max, Math.max(0, v))).sort((a, b) => a - b).filter((v, k, a) => !k || v - a[k - 1] > 1);
 }
 function upScrollTo(box, y){
@@ -2608,31 +2736,15 @@ function upScrollTo(box, y){
   };
   _uRaf = requestAnimationFrame(step);
 }
-$('#up').addEventListener('wheel', e => {
-  if(e.ctrlKey || !e.deltaY) return;
-  e.preventDefault();
-  const box = e.currentTarget;
-  _uAcc += e.deltaMode === 1 ? e.deltaY * 33 : e.deltaY;
-  let st = 0;
-  while(_uAcc >= 100){ st++; _uAcc -= 100; }
-  while(_uAcc <= -100){ st--; _uAcc += 100; }
-  if(!st) return;
-  ruleTo(null); slideClose(true);
-  const S = upStops(box), cur = _uTo != null ? _uTo : box.scrollTop;
-  let k = st > 0 ? S.findIndex(v => v > cur + 1) + st - 1 : (S.length - 1 - [...S].reverse().findIndex(v => v < cur - 1)) + st + 1;
-  if(st > 0 && S.findIndex(v => v > cur + 1) < 0) return;
-  if(st < 0 && !S.some(v => v < cur - 1)) return;
-  k = Math.max(0, Math.min(S.length - 1, k));
-  upScrollTo(box, S[k]);
-}, {passive:false});
+/* 앞날의 휠 · 끌기는 띠(upBelt)가 받는다 */
 /* 판 머리를 누르면 처음 자리로 (2026-11): 오늘은 시간의 자가 지금 시간으로, 다가올 날은 맨 위로 - 어디까지 굴려 두었든 한 번에.
    '늦음 n' 은 제 일(아침 문)을 한다 */
 $('#v-today .pane.L .card > .ph').addEventListener('click', e => {
   if(e.target.closest('#t-late')) return;
-  clearTimeout(_wBack); _wAcc = 0;
-  if(OFFT){ ruleTo(null); OFFT = 0; drawToday(); }
+  clearTimeout(_wBack);
+  if(DRUM_USER){ ruleTo(null); DRUM_USER = false; drumBelt().to(drawDrum._home || 0); }
 });
-$('#v-today .pane.R .card > .ph').addEventListener('click', () => { _uAcc = 0; ruleTo(null); upScrollTo($('#up'), 0); });
+$('#v-today .pane.R .card > .ph').addEventListener('click', () => { _uAcc = 0; ruleTo(null); upBelt().to(0); });
 
 /* ══════════ 손 · 깊이 · 남은 시간 (2026-11 통합, 캔버스 '깊이와 움직임' 통합 2) ══════════
    한 물리: 곡선은 하나(--move), 손을 따라가는 것은 0.26초, 나머지는 0.48초. 화면에 더하는 것은 없고 이미 있는 것이 움직인다 */
@@ -2641,61 +2753,33 @@ $('#v-today .pane.R .card > .ph').addEventListener('click', () => { _uAcc = 0; r
    줄을 따라 읽는 눈의 자. 오늘 · 언제든 · 다가올 날에만 (렌즈 · 날 머리 위에서는 숨는다) */
 const RULED = '#drum, #any-list, #up';
 let RULE_BOX = null;
+/* 상자 안에서의 자리 (offsetParent 사슬을 따라 더한다 - 창 배율과 상관없다). 오늘 목록의 줄은 transform 으로 서므로 _y 를 더한다 */
+function offIn(el, box){
+  let x = 0, y = 0, n = el;
+  while(n && n !== box){ x += n.offsetLeft; y += n.offsetTop + (n._y || 0) + (n._by || 0); n = n.offsetParent; }
+  return n === box ? [x, y] : null;
+}
 function ruleTo(r){
   const box = r && r.closest(RULED);
-  const ok = !!box && !r.classList.contains('lens') && !r.classList.contains('fold');
+  const ok = !!box && !r.classList.contains('lens') && !r.classList.contains('fold') && !r.classList.contains('out') && !r.classList.contains('gone');
   if(RULE_BOX && RULE_BOX !== (ok ? box : null)){ const o = RULE_BOX.querySelector(':scope > .ruler'); if(o) o.classList.remove('on'); }
   RULE_BOX = ok ? box : null;
   if(!ok) return;
+  const p = offIn(r, box);
+  if(!p) return;
   let ru = box.querySelector(':scope > .ruler');
   if(!ru){ ru = document.createElement('i'); ru.className = 'ruler'; box.prepend(ru); }
   /* 손이 판 밖에서 들어오면 미끄러지지 않고 그 자리에 놓인다 */
   const jump = !ru.classList.contains('on') || calm();
   if(jump) ru.style.transition = 'none';
-  ru.style.top = r.offsetTop + 'px'; ru.style.height = r.offsetHeight + 'px';
+  const wide = box.id === 'up';          /* 앞날: 줄은 날짜 열 뒤에서 시작하지만, 손의 자는 판 안쪽 폭 전체에 */
+  const x = wide ? 0 : p[0], w = wide ? box.clientWidth : r.offsetWidth;
+  ru.style.transform = 'translate3d(' + x + 'px,' + p[1] + 'px,0)'; ru.style.width = w + 'px'; ru.style.height = r.offsetHeight + 'px';
   if(jump){ void ru.offsetWidth; ru.style.transition = ''; }
   ru.classList.add('on');
 }
 document.addEventListener('mouseover', e => ruleTo(e.target.closest ? e.target.closest('.r') : null));
 $$(RULED).forEach(b => b.addEventListener('mouseleave', () => ruleTo(null)));
-
-/* 든 카드와 내려앉은 카드 (D2): 손이 든 카드는 그림자가 깊고 길어지고, 나머지는 바닥에 붙으며 바탕빛이 얇게 덮여 물러난다.
-   기울기 · 크기 · 흐림은 없다 - 글자는 한 픽셀도 움직이지 않는다 */
-function liftTo(c){
-  $$('#v-today .lift').forEach(x => { if(x !== c) x.classList.remove('lift'); });
-  if(c) c.classList.add('lift');
-  $('#v-today').classList.toggle('focusing', !!c);
-}
-$$('#v-today .card, #v-today .shelf').forEach(c => {
-  c.addEventListener('mouseenter', () => liftTo(c));
-  c.addEventListener('mouseleave', () => liftTo(null));
-});
-
-/* 남은 시간의 심지 (D5): 렌즈의 일이 10분 안으로 들어오면 지금 선이 남은 만큼만 남아 오른쪽부터 타들어 가고, 끝에 바늘 하나.
-   그 시각이 되면 선이 다시 차서 1분 동안 '지금'. 숨(빛이 번졌다 잦아듦)은 CSS 고리가 아니라 이 타이머가 1.2초마다 한 번 바꾼다 -
-   창이 숨으면 멈춘다 */
-function fuseTick(){
-  const box = $('#drum');
-  if(!STATE || view !== 'today') return;
-  const ln = box.querySelector('.r.lens:not(.gone)'), i = ln && ln._it;
-  let st = '', fw = 1;
-  if(i && i.time && i.date === STATE.today && !i.done && !i.ghost && !i._alt && !i._inert && !i._tri && !i._eve && !OFFT){
-    const n = new Date(), d = mins(i.time) - (n.getHours() * 60 + n.getMinutes() + n.getSeconds() / 60);
-    if(d > 0 && d <= 10){ st = 'near'; fw = d / 10; }
-    else if(d <= 0 && d > -1) st = 'now';
-  }
-  box.classList.toggle('near', st === 'near');
-  box.classList.toggle('now', st === 'now');
-  box.style.setProperty('--fw', (fw * 100).toFixed(2) + '%');
-  box.classList.toggle('br', !!st && !calm() && !box.classList.contains('br'));
-}
-setInterval(() => { if(onScreen()) fuseTick(); }, 1200);
-/* 선이 걸친 기간 업무에 마우스를 올리면 그 선이 청록이 된다 */
-$('#up').addEventListener('mouseover', e => {
-  const r = e.target.closest('.r'), id = r && r.dataset.id;
-  $$('#up .lane').forEach(l => l.classList.toggle('hi', !!id && l.dataset.id === id));
-});
-$('#up').addEventListener('mouseleave', () => $$('#up .lane').forEach(l => l.classList.remove('hi')));
 
 /* ══════════ 미끄러지는 줄 (2026-11, 캔버스 '손에 붙는 느낌' A′) ══════════
    홈의 세 목록(오늘 · 언제든 · 다가올 날)과 그날 전체에서 손이 머문 줄은 시각 열이 빠지고 동그라미 · 이름이 그 자리로 미끄러져
@@ -2880,7 +2964,7 @@ $('#rop').addEventListener('click', e => {
   const was = i.time;
   change(taskUrl(i), {due_time:v}).then(() => undoToast(toWord(v), i.title, () => change(taskUrl(i), {due_time:was})));
 });
-document.addEventListener('mousedown', e => { if(ROP && !e.target.closest('#rop, .ex, [data-e]')){ roHide(); } });
+document.addEventListener('mousedown', e => { if(ROP && !(e.target.closest && e.target.closest('#rop, .ex, [data-e]'))){ roHide(); } });
 document.addEventListener('keydown', e => { if(ROP && e.key === 'Escape'){ e.stopPropagation(); roHide(); } }, true);
 
 /* ══════════ 끌어서 옮기기 ══════════
@@ -3010,7 +3094,7 @@ function sentenceOf(i){
 function sumOf(s){
   if(!s || !s.name) return '';
   const a = s.kind === 'floating' ? 'NOTES' : s.kind === 'routine' ? 'ROUTINE' :
-    s.end ? fullE(s.date) + ' – ' + fullE(s.end) : s.date === STATE.today ? 'TODAY' : fullE(s.date);
+    s.end ? fullE(s.date) + ' – ' + fullE(s.end) : s.date === STATE.today ? '오늘' : fullE(s.date);
   return '<b>' + esc(a) + '</b>' + (s.time ? '<span>' + esc(s.time) + '</span>' : '') + (s.ruleText ? '<i>' + esc(s.ruleText) + '</i>' : '');
 }
 /* 문장 칸 아래 한 칸짜리 판. 쓸 것이 있을 때만 선다: 이름이 같은 일이 이미 있으면 그것 (Tab 으로 연다),
@@ -3024,7 +3108,7 @@ function matchesOf(name){
   (STATE.tasks || []).forEach(t => {
     if(t.done || t.kind === 'routine' || !hit(t.title)) return;
     const i = (t.kind || 'deadline') === 'deadline' ? asItem(t) : {id:t.id, title:t.title, note:t.note || '', kind:'floating', date:null, time:'', pinned:!!t.pinned, done:false, rule_text:''};
-    i._where = i.kind === 'floating' ? 'NOTE' : (i.date === STATE.today ? 'TODAY' : shortE(i.date)) + (i.time ? '  ' + i.time : '');
+    i._where = i.kind === 'floating' ? '메모' : (i.date === STATE.today ? '오늘' : shortE(i.date)) + (i.time ? '  ' + i.time : '');
     out.push(i);
   });
   return out.slice(0, 3);
@@ -3174,6 +3258,16 @@ $('#plus').onclick = () => {
   if(!CAPTURE) return addHere();
   if(SAY.value || FLD.edit || document.activeElement === SAY) fieldClose(); else fieldOpen();
 };
+/* 시계 칸 = 홈: 어느 화면에서든 오늘로, 오늘 화면이면 굴려 둔 오늘 목록 · 앞날의 띠를 처음 자리로 */
+function goHome(){
+  if(view !== 'today') return setView('today');
+  closeSheets();
+  clearTimeout(_wBack); DRUM_USER = false; ruleTo(null); slideClose(true); drawToday(); drumBelt().to(drawDrum._home || 0); anyBelt().to(0); upBelt().to(0);
+}
+$('#home').addEventListener('click', goHome);
+$('#home').addEventListener('keydown', e => { if(e.key === 'Enter' || e.key === ' '){ e.preventDefault(); goHome(); } });
+$('#k-add').addEventListener('mousedown', e => e.preventDefault());
+$('#k-add').onclick = () => addHere();
 $('#field').addEventListener('mousedown', e => { if(CAPTURE && (e.target === $('#field') || e.target.closest('.fsum'))){ e.preventDefault(); fieldOpen(); } });
 $('#f-del').onclick = () => { const i = FLD.edit; fieldClose(); if(i) removeSoon(i); };
 /* 자세히: 지금 친 문장을 그대로 들고 종이로 간다 */
@@ -3252,22 +3346,20 @@ function setView(v){
   placeTab();
   closeSheets();
   roHide();
-  if(v === 'today'){ OFFT = 0; drawToday(); }
+  if(v === 'today'){ DRUM_USER = false; drawToday(); }
   if(v === 'cal'){ if(was === 'cal' && calCur) return $('#cal-now').click(); drawCal(); }
   if(v === 'all') drawAll();
   if(v === 'set'){ fillSettings(); refreshSync().catch(() => {}); }
   if(was !== v) replay($('#v-' + v), 'view-in');
+  PEG.paint(); PEG.paint(450);
 }
-$$('#titlebar [data-v]').forEach(b => { b.onclick = () => setView(b.dataset.v === 'set' && view === 'set' ? PREV_V : b.dataset.v); });
+$$('#keys [data-v]').forEach(b => { b.onclick = () => setView(b.dataset.v !== view ? b.dataset.v : b.dataset.v === 'set' ? PREV_V : 'today'); });
 /* 설정은 연 곳으로 닫는다 (오른쪽 아래 닫기 · 설정 그림 다시 · Esc) */
 const closeSet = () => setView(PREV_V || 'today');
 $('#s-close').onclick = closeSet;
-/* 고른 화면 아래의 막대: 낱말 폭 (설정이면 톱니 폭). 화면을 바꾸면 미끄러져 옮겨 간다 */
+/* 고른 보기의 글리프 (먹 + 아래 2px 막대, CSS) */
 function placeTab(){
-  $$('#titlebar [data-v]').forEach(b => b.classList.toggle('on', b.dataset.v === view));
-  const on = $('#titlebar [data-v="' + view + '"]'), hb = $('#titlebar').getBoundingClientRect();
-  const t = on && (on.querySelector('.tn, svg') || on);
-  if(t){ const r = t.getBoundingClientRect(); $('#tabline').style.cssText = 'left:' + (r.left - hb.left) + 'px; width:' + r.width + 'px'; }
+  $$('#keys [data-v]').forEach(b => b.classList.toggle('on', b.dataset.v === view));
 }
 addEventListener('resize', () => { placeTab(); if(view === 'today') drawToday(); });
 
@@ -3319,14 +3411,14 @@ function drawCal(){
   if(!STATE || view !== 'cal') return;
   const t0 = dObj(STATE.today);
   const cur = calCur || {y:t0.getFullYear(), m:t0.getMonth()};
-  $('#cal-ym').textContent = MONTH[cur.m] + ' ' + cur.y;
+  $('#cal-ym').textContent = cur.y + '년 ' + (cur.m + 1) + '월';
   calYmFit();
   $('#cal-now').classList.toggle('on', !!calCur && !(cur.y === t0.getFullYear() && cur.m === t0.getMonth()));
   const f1 = new Date(cur.y, cur.m, 1, 12), off0 = f1.getDay(), dim = new Date(cur.y, cur.m + 1, 0).getDate();
   const W = Math.ceil((off0 + dim) / 7);
   const from = iso(new Date(cur.y, cur.m, 1 - off0, 12)), to = iso(new Date(cur.y, cur.m, W * 7 - off0, 12));
   ensureRoutines(from, to);
-  $('#cal-head').innerHTML = WDE.map((w, k) => '<span' + (k === 0 || k === 6 ? ' class="we"' : '') + '>' + w + '</span>').join('');
+  $('#cal-head').innerHTML = WDK.map((w, k) => '<span' + (k === 0 || k === 6 ? ' class="we"' : '') + '>' + w + '</span>').join('');
   const by = {};
   const put = (k, i) => (by[k] = by[k] || []).push(i);
   deadlines().filter(t => !isSpan(t)).forEach(t => put(t.due_date, asItem(t)));
@@ -3785,7 +3877,7 @@ function shotHook(){
   document.head.appendChild(st);
   const HHMM = hhmm(SHOT_MIN);
   if(RAW) RAW.now = HHMM;
-  $('#clock')._v = HHMM; $('#clock').textContent = HHMM;
+  $('#clock')._v = HHMM; CLOCK.set(HHMM, true);
   repaint();
   const first = () => (STATE.todays || []).find(i => !i.done && i.time) || (STATE.todays || [])[0] || (STATE.overdue || [])[0];
   const firstRow = () => $('#drum .r.lens:not(.gone)') || $('#drum .r:not(.gone)');

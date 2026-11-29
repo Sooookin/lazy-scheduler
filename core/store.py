@@ -1149,8 +1149,9 @@ def overview(data=None, now=None, rev=None):
     return dict(body, now=now.strftime("%H:%M"), notice=NOTICE, rev=rev)
 
 
-# 다가올 날 판이 내다보는 날 수 (instances 의 ahead=75 안쪽이어야 한다)
-UPCOMING_DAYS = 28
+# 다가올 날 판이 내다보는 날 수 (instances 의 ahead=75 안쪽이어야 한다).
+# 2026-11 해시계 판: 28 → 35. 앞날이 띠로 굴러가니 다섯 주(다음 달 한 장)를 내다본다
+UPCOMING_DAYS = 35
 
 
 def _overview_body(d, today):
@@ -1182,17 +1183,16 @@ def _overview_body(d, today):
     todays = sorted([i for i in ins if i["date"] == ti], key=lambda i: (i["done"],) + key(i))
 
     # ── 다가오는 마감 (UPCOMING_DAYS 일) ─────────────────────
-    # 할 일 전부와, 매일이 아닌 루틴(매주 · 매월 · 분기 …)의 다음 회차 하나. 매일 도는 루틴은
+    # 할 일 전부와, 매일이 아닌 루틴(매주 · 매월 · 분기 …)의 회차. 매일 도는 루틴은
     # 어차피 오늘 칸에 늘 있으므로 넣지 않는다 - 넣으면 날마다 같은 이름이 줄을 채운다.
-    # 2026-11: 7일 → 28일. 창의 다가올 날 판이 스크롤되어 네 주를 내다본다 (날을 누르면 그날 전체 - 루틴 포함).
+    # 2026-11: 7일 → 28일 → 35일. 예전에는 루틴의 '다음 회차 하나' 만 실어 첫 주가 지나면 판이 비어 한 주만 보이는 듯했다 -
+    # 이제 내다보는 날 안의 회차를 모두 싣는다 (매주 회의는 주마다 선다).
     wk = (today + timedelta(days=UPCOMING_DAYS)).isoformat()
     upcoming = [i for i in ins if i["kind"] == "deadline" and i["date"]
                 and ti < i["date"] <= wk and not i["done"]]
-    rt_seen = set()
-    for i in sorted(ins, key=lambda x: x["date"] or "9999"):
+    for i in ins:
         if (i["kind"] == "routine" and i["date"] and ti < i["date"] <= wk and not i["done"]
-                and i.get("period") != "day" and i["id"] not in rt_seen):
-            rt_seen.add(i["id"])
+                and i.get("period") != "day"):
             upcoming.append(i)
     upcoming.sort(key=lambda i: (i["date"], i["time"] or "99:99", i["kind"] != "deadline"))
 

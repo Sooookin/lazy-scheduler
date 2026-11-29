@@ -367,8 +367,8 @@ def test_mark_fired_once_and_prunes_old_keys():
     assert store.fired_keys() == {"b"}
 
 
-def test_upcoming_has_the_next_round_of_non_daily_routines():
-    """다가오는 7일에는 할 일과 함께 매주 · 매월 루틴의 다음 회차 하나가 선다. 매일 루틴은 없다."""
+def test_upcoming_has_every_round_of_non_daily_routines():
+    """다가오는 날(UPCOMING_DAYS)에는 할 일과 함께 매주 · 매월 루틴의 회차가 모두 선다 (주마다 회의가 선다). 매일 루틴은 없다."""
     from datetime import date, datetime, timedelta
     t = date.today()
     wd = (t + timedelta(days=2)).weekday()
@@ -378,8 +378,11 @@ def test_upcoming_has_the_next_round_of_non_daily_routines():
     store.add({"title": "보고서", "kind": "deadline", "due_date": (t + timedelta(days=3)).isoformat()})
     o = store.overview(now=datetime.combine(t, datetime.min.time()).replace(hour=8))
     titles = [i["title"] for i in o["upcoming"]]
-    assert titles.count("주간 회의") == 1 and "매일 점검" not in titles and "보고서" in titles
-    # 주말 · 공휴일이면 회차가 옮겨 가므로 (2026-10-04 일요일 → 그다음 회차) 날짜는 7일 안쪽인지만 본다
-    rt = [i for i in o["upcoming"] if i["title"] == "주간 회의"][0]
-    assert t.isoformat() < rt["date"] <= (t + timedelta(days=7)).isoformat()
+    assert "매일 점검" not in titles and "보고서" in titles
+    # 주에 두 번 도는 회의: 내다보는 다섯 주 동안 주마다 선다 (공휴일로 옮겨 가는 회차가 있어도 여덟 번은 넘는다)
+    assert titles.count("주간 회의") >= 8
+    rts = [i for i in o["upcoming"] if i["title"] == "주간 회의"]
+    assert t.isoformat() < rts[0]["date"] <= (t + timedelta(days=7)).isoformat()
+    assert rts[-1]["date"] <= (t + timedelta(days=store.UPCOMING_DAYS)).isoformat()
+    assert len({i["date"] for i in rts}) == len(rts)
     assert [i["date"] for i in o["upcoming"]] == sorted(i["date"] for i in o["upcoming"])

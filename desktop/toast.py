@@ -58,7 +58,7 @@ LEGACY_INFO = {tokens.COLOR["mint"], "#85bdb3", "#8fc2b9", "#8eb7bf"}
 # ---------------- 치수 (배율 100% 기준, set_scale 이 실제 픽셀로 바꾼다) ----------------
 _BASE = dict(
     PAD=26,                 # 카드 밖 여백: 그림자가 잘리지 않고 끝까지 번질 자리
-    CW=384, R=0, GAP=8,           # 모서리 0 (XX). 둥근 것은 창 화면의 할 일 점 하나뿐이다
+    CW=384, R=12, GAP=8,          # 모서리 12 (해시계 판: 창 화면의 솟은 판과 같은 판 한 장)
     TX=40, TY=19, TR=46,    # 글자 시작 · 위 여백 · 오른쪽(✕ 자리)
     BAR_X=22, BAR_W=3,
     CLOSE=28, CLOSE_R=12, CLOSE_T=10,
@@ -283,7 +283,7 @@ def _shadow_sheet(w, h):
         m = Image.new("L", (W, H), 0)
         m.paste(_rounded_mask(w, h, R), (PAD, PAD + dy))
         m = m.filter(ImageFilter.GaussianBlur(blur)).point(lambda v, a=alpha: v * a // 255)
-        layer = Image.new("RGBA", (W, H), (20, 16, 12, 0))
+        layer = Image.new("RGBA", (W, H), (30, 70, 68, 0))     # 그늘은 판의 청록을 머금는다 (창 화면의 --lo)
         layer.putalpha(m)
         out.alpha_composite(layer)
     return out
@@ -389,6 +389,21 @@ def _ctext(d, cx, y, text, font, v, fill):
     for p in _pieces(text):
         d.text((x, y), p, font=font, anchor="l" + v, fill=fill)
         x += font.getlength(p) + DIGIT_GAP * SCALE
+
+
+def _topline(card, color):
+    """카드 윗변의 종류 선 (2px). 둥근 모서리를 따라 휘어 내려가게 - 카드 모양에서 2px 내린 모양을 뺀 초승달 띠."""
+    from PIL import Image, ImageChops
+    w, h = card.size
+    t = max(2, s(2))
+    a = card.getchannel("A")
+    down = Image.new("L", (w, h), 0)
+    down.paste(a.crop((0, 0, w, h - t)), (0, t))
+    m = ImageChops.subtract(a, down)
+    m.paste(0, (0, t + R, w, h))                     # 아래쪽 옆면은 빼고 윗변과 위 모서리만
+    layer = Image.new("RGBA", (w, h), _rgb(color) + (0,))
+    layer.putalpha(m)
+    card.alpha_composite(layer)
 
 
 def _blob(card, box, radius, color, alpha=255):
@@ -508,7 +523,7 @@ def _draw_normal(item, hover):
 
     # 종류 선: 카드 위 2px (창의 렌즈 윗변 - '지금' 과 같은 말)
     bar = LATE if item.get("late") else (TEAL_SOFT if item.get("info") else ACCENT)
-    _blob(card, (0, 0, CW, max(2, s(2))), 0, bar)
+    _topline(card, bar)
 
     if when:
         # 시각의 잉크가 wx 에서 시작하게 한다 (띠와의 간격이 시각마다 흔들리지 않게)
@@ -566,7 +581,7 @@ def _draw_list(item, hover):
     h = head + len(rows) * LIST_ROW + (s(22) if more else s(4)) + s(13)
 
     card = _card_face(CW, h).copy()
-    _blob(card, (0, 0, CW, max(2, s(2))), 0, ACCENT)
+    _topline(card, ACCENT)
     d = ImageDraw.Draw(card)
     d.text((L, s(15)), item.get("label", ""), font=f_lab, fill=_rgb(FAINT) + (255,))
     d.text((L, s(31)), item["title"], font=f_ttl, fill=_rgb(TEXT) + (255,))

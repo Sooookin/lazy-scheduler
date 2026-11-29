@@ -6,20 +6,21 @@
 <title>LazyScheduler</title>
 <link rel="icon" href="icon-32.png">
 <link rel="preload" href="fonts/paperlogy-400.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/paperlogy-500.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="style.css">
 <link rel="stylesheet" href="demo.css">
 </head>
 <body>
 
-<!-- ══════════ 머리 (56) ══════════
-     먹 띠 하나에 구역 넷: 지금(시각 · 날짜) | 화면 넘기기(오늘 · 달력 · 전체, 창 가운데) | 할 일(새 항목 · 설정) | 창 단추.
-     (작은 새 항목 창에서는 문장 칸이 머리를 통째로 쓴다)
-     머리 전체가 창의 제목줄이다 (끌어서 옮기기 · 두 번 눌러 최대화). 문장 칸은 늘 여기 있다 -
-     아무 글자나 치면 이리로 들어온다. 친 말 중 날짜 · 시각 · 반복으로 읽힌 말은 청록으로 칠해지고,
-     오른쪽에 무엇이 만들어질지(FRI 30 OCT 15:00)가 선다. -->
+<!-- ══════════ 해시계 판 (2026-11) ══════════
+     창 전체가 한 덩어리 기계의 단면이다: 구멍 뚫린 판(#peg, 캔버스) 위에 같은 재료의 판들이 솟거나 파인다.
+     왼쪽 열 = 시계 칸 (새긴 시각 · 날짜) · 단추 넷 (+ · 달력 · 전체 · 설정) · 해시계 (돌멩이의 고깔 그림자가 시침).
+     오른쪽 = 고른 화면이 서는 자리 (오늘 · 달력 · 전체 · 설정 · 자세히 종이). 머리(48)는 창의 제목줄 - 끌어서 옮기고 두 번 눌러 최대화. -->
+<canvas id="peg" aria-hidden="true"></canvas>
+<svg class="defs" aria-hidden="true" width="0" height="0"><filter id="eLD" x="-12%" y="-30%" width="124%" height="160%" color-interpolation-filters="sRGB"><feGaussianBlur in="SourceAlpha" stdDeviation="1.3" result="b"/><feComponentTransfer in="b" result="h"><feFuncA type="table" tableValues="1 0"/></feComponentTransfer><feDiffuseLighting in="h" surfaceScale="3.8" diffuseConstant="1" lighting-color="#fff" result="L"><feDistantLight azimuth="225" elevation="50"/></feDiffuseLighting><feColorMatrix in="L" type="matrix" values="0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 1.800 0 0 0 -1.379" result="hi0"/><feColorMatrix in="L" type="matrix" values="0 0 0 0 .16 0 0 0 0 .16 0 0 0 0 .13 -1.350 0 0 0 1.034" result="lo0"/><feComposite in="hi0" in2="SourceAlpha" operator="in" result="hi"/><feComposite in="lo0" in2="SourceAlpha" operator="in" result="lo"/><feComponentTransfer in="b" result="ao0"><feFuncA type="linear" slope="0.18"/></feComponentTransfer><feFlood flood-color="#29291f"/><feComposite in2="ao0" operator="in" result="ao1"/><feComposite in="ao1" in2="SourceAlpha" operator="in" result="ao"/><feMerge><feMergeNode in="SourceGraphic"/><feMergeNode in="ao"/><feMergeNode in="lo"/><feMergeNode in="hi"/></feMerge></filter><filter id="eLN" x="-12%" y="-30%" width="124%" height="160%" color-interpolation-filters="sRGB"><feGaussianBlur in="SourceAlpha" stdDeviation="1.1" result="b"/><feComponentTransfer in="b" result="h"><feFuncA type="table" tableValues="1 0"/></feComponentTransfer><feDiffuseLighting in="h" surfaceScale="2.4" diffuseConstant="1" lighting-color="#fff" result="L"><feDistantLight azimuth="225" elevation="52"/></feDiffuseLighting><feColorMatrix in="L" type="matrix" values="0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0.900 0 0 0 -0.709" result="hi0"/><feColorMatrix in="L" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -0.308 0 0 0 0.243" result="lo0"/><feComposite in="hi0" in2="SourceAlpha" operator="in" result="hi"/><feComposite in="lo0" in2="SourceAlpha" operator="in" result="lo"/><feComponentTransfer in="b" result="ao0"><feFuncA type="linear" slope="0.06"/></feComponentTransfer><feFlood flood-color="#000"/><feComposite in2="ao0" operator="in" result="ao1"/><feComposite in="ao1" in2="SourceAlpha" operator="in" result="ao"/><feMerge><feMergeNode in="SourceGraphic"/><feMergeNode in="ao"/><feMergeNode in="lo"/><feMergeNode in="hi"/></feMerge></filter><filter id="eMD" x="-12%" y="-30%" width="124%" height="160%" color-interpolation-filters="sRGB"><feGaussianBlur in="SourceAlpha" stdDeviation="0.85" result="b"/><feComponentTransfer in="b" result="h"><feFuncA type="table" tableValues="1 0"/></feComponentTransfer><feDiffuseLighting in="h" surfaceScale="2.8" diffuseConstant="1" lighting-color="#fff" result="L"><feDistantLight azimuth="225" elevation="52"/></feDiffuseLighting><feColorMatrix in="L" type="matrix" values="0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 1.900 0 0 0 -1.497" result="hi0"/><feColorMatrix in="L" type="matrix" values="0 0 0 0 .16 0 0 0 0 .16 0 0 0 0 .13 -1.100 0 0 0 0.867" result="lo0"/><feComposite in="hi0" in2="SourceAlpha" operator="in" result="hi"/><feComposite in="lo0" in2="SourceAlpha" operator="in" result="lo"/><feComponentTransfer in="b" result="ao0"><feFuncA type="linear" slope="0.12"/></feComponentTransfer><feFlood flood-color="#29291f"/><feComposite in2="ao0" operator="in" result="ao1"/><feComposite in="ao1" in2="SourceAlpha" operator="in" result="ao"/><feMerge><feMergeNode in="SourceGraphic"/><feMergeNode in="ao"/><feMergeNode in="lo"/><feMergeNode in="hi"/></feMerge></filter><filter id="eMN" x="-12%" y="-30%" width="124%" height="160%" color-interpolation-filters="sRGB"><feGaussianBlur in="SourceAlpha" stdDeviation="0.8" result="b"/><feComponentTransfer in="b" result="h"><feFuncA type="table" tableValues="1 0"/></feComponentTransfer><feDiffuseLighting in="h" surfaceScale="2.4" diffuseConstant="1" lighting-color="#fff" result="L"><feDistantLight azimuth="225" elevation="52"/></feDiffuseLighting><feColorMatrix in="L" type="matrix" values="0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0.780 0 0 0 -0.615" result="hi0"/><feColorMatrix in="L" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -0.168 0 0 0 0.132" result="lo0"/><feComposite in="hi0" in2="SourceAlpha" operator="in" result="hi"/><feComposite in="lo0" in2="SourceAlpha" operator="in" result="lo"/><feComponentTransfer in="b" result="ao0"><feFuncA type="linear" slope="0.04"/></feComponentTransfer><feFlood flood-color="#000"/><feComposite in2="ao0" operator="in" result="ao1"/><feComposite in="ao1" in2="SourceAlpha" operator="in" result="ao"/><feMerge><feMergeNode in="SourceGraphic"/><feMergeNode in="ao"/><feMergeNode in="lo"/><feMergeNode in="hi"/></feMerge></filter><filter id="eSD" x="-12%" y="-30%" width="124%" height="160%" color-interpolation-filters="sRGB"><feGaussianBlur in="SourceAlpha" stdDeviation="0.55" result="b"/><feComponentTransfer in="b" result="h"><feFuncA type="table" tableValues="1 0"/></feComponentTransfer><feDiffuseLighting in="h" surfaceScale="2.0" diffuseConstant="1" lighting-color="#fff" result="L"><feDistantLight azimuth="225" elevation="52"/></feDiffuseLighting><feColorMatrix in="L" type="matrix" values="0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 1.600 0 0 0 -1.261" result="hi0"/><feColorMatrix in="L" type="matrix" values="0 0 0 0 .16 0 0 0 0 .16 0 0 0 0 .13 -1.000 0 0 0 0.788" result="lo0"/><feComposite in="hi0" in2="SourceAlpha" operator="in" result="hi"/><feComposite in="lo0" in2="SourceAlpha" operator="in" result="lo"/><feComponentTransfer in="b" result="ao0"><feFuncA type="linear" slope="0.12"/></feComponentTransfer><feFlood flood-color="#29291f"/><feComposite in2="ao0" operator="in" result="ao1"/><feComposite in="ao1" in2="SourceAlpha" operator="in" result="ao"/><feMerge><feMergeNode in="SourceGraphic"/><feMergeNode in="ao"/><feMergeNode in="lo"/><feMergeNode in="hi"/></feMerge></filter><filter id="eSN" x="-12%" y="-30%" width="124%" height="160%" color-interpolation-filters="sRGB"><feGaussianBlur in="SourceAlpha" stdDeviation="0.55" result="b"/><feComponentTransfer in="b" result="h"><feFuncA type="table" tableValues="1 0"/></feComponentTransfer><feDiffuseLighting in="h" surfaceScale="2.0" diffuseConstant="1" lighting-color="#fff" result="L"><feDistantLight azimuth="225" elevation="52"/></feDiffuseLighting><feColorMatrix in="L" type="matrix" values="0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0.840 0 0 0 -0.662" result="hi0"/><feColorMatrix in="L" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -0.168 0 0 0 0.132" result="lo0"/><feComposite in="hi0" in2="SourceAlpha" operator="in" result="hi"/><feComposite in="lo0" in2="SourceAlpha" operator="in" result="lo"/><feComponentTransfer in="b" result="ao0"><feFuncA type="linear" slope="0.04"/></feComponentTransfer><feFlood flood-color="#000"/><feComposite in2="ao0" operator="in" result="ao1"/><feComposite in="ao1" in2="SourceAlpha" operator="in" result="ao"/><feMerge><feMergeNode in="SourceGraphic"/><feMergeNode in="ao"/><feMergeNode in="lo"/><feMergeNode in="hi"/></feMerge></filter><filter id="eDD" x="-12%" y="-30%" width="124%" height="160%" color-interpolation-filters="sRGB"><feGaussianBlur in="SourceAlpha" stdDeviation="0.8" result="b"/><feComponentTransfer in="b" result="h"><feFuncA type="table" tableValues="1 0"/></feComponentTransfer><feDiffuseLighting in="h" surfaceScale="2.6" diffuseConstant="1" lighting-color="#fff" result="L"><feDistantLight azimuth="225" elevation="52"/></feDiffuseLighting><feColorMatrix in="L" type="matrix" values="0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 1.800 0 0 0 -1.418" result="hi0"/><feColorMatrix in="L" type="matrix" values="0 0 0 0 .16 0 0 0 0 .16 0 0 0 0 .13 -1.050 0 0 0 0.827" result="lo0"/><feComposite in="hi0" in2="SourceAlpha" operator="in" result="hi"/><feComposite in="lo0" in2="SourceAlpha" operator="in" result="lo"/><feComponentTransfer in="b" result="ao0"><feFuncA type="linear" slope="0.12"/></feComponentTransfer><feFlood flood-color="#29291f"/><feComposite in2="ao0" operator="in" result="ao1"/><feComposite in="ao1" in2="SourceAlpha" operator="in" result="ao"/><feMerge><feMergeNode in="SourceGraphic"/><feMergeNode in="ao"/><feMergeNode in="lo"/><feMergeNode in="hi"/></feMerge></filter><filter id="eDN" x="-12%" y="-30%" width="124%" height="160%" color-interpolation-filters="sRGB"><feGaussianBlur in="SourceAlpha" stdDeviation="0.8" result="b"/><feComponentTransfer in="b" result="h"><feFuncA type="table" tableValues="1 0"/></feComponentTransfer><feDiffuseLighting in="h" surfaceScale="2.2" diffuseConstant="1" lighting-color="#fff" result="L"><feDistantLight azimuth="225" elevation="52"/></feDiffuseLighting><feColorMatrix in="L" type="matrix" values="0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0.840 0 0 0 -0.662" result="hi0"/><feColorMatrix in="L" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -0.308 0 0 0 0.243" result="lo0"/><feComposite in="hi0" in2="SourceAlpha" operator="in" result="hi"/><feComposite in="lo0" in2="SourceAlpha" operator="in" result="lo"/><feComponentTransfer in="b" result="ao0"><feFuncA type="linear" slope="0.06"/></feComponentTransfer><feFlood flood-color="#000"/><feComposite in2="ao0" operator="in" result="ao1"/><feComposite in="ao1" in2="SourceAlpha" operator="in" result="ao"/><feMerge><feMergeNode in="SourceGraphic"/><feMergeNode in="ao"/><feMergeNode in="lo"/><feMergeNode in="hi"/></feMerge></filter></svg>
+
 <header class="head" id="titlebar">
-  <div class="clk" aria-label="지금 시각"><b id="clock">--:--</b><span id="date">—</span></div>
+  <!-- 문장 칸: 어디서든 새 항목(전역 단축키의 작은 창, html.capture)에서만 쓴다 -->
   <div class="field" id="field">
     <button class="plus" id="plus" type="button" title="새 항목 · Ctrl N" aria-label="새 항목 · Ctrl N"><i></i><i></i><span>새 항목</span></button>
     <div class="fbox"><div class="fhl" id="fhl" aria-hidden="true"></div>
@@ -28,21 +29,26 @@
     <button class="fx" id="f-more" type="button" title="날짜 · 반복 · 알림을 자세히" hidden>자세히</button>
     <button class="fx bad" id="f-del" type="button" hidden>삭제</button>
   </div>
-  <nav class="tabs" id="tabs" aria-label="화면">
-    <button type="button" data-v="today"><span class="tn" data-t="오늘">오늘</span></button>
-    <button type="button" data-v="cal"><span class="tn" data-t="달력">달력</span></button>
-    <button type="button" data-v="all"><span class="tn" data-t="전체">전체</span></button>
-  </nav>
-  <button type="button" class="tab-set" data-v="set" title="설정" aria-label="설정"><svg viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.1" stroke-linejoin="round"><path d="M13.22 6.27L15.06 6.57L15.06 9.43L13.22 9.73L12.92 10.47L14.00 11.98L11.98 14.00L10.47 12.92L9.73 13.22L9.43 15.06L6.57 15.06L6.27 13.22L5.53 12.92L4.02 14.00L2.00 11.98L3.08 10.47L2.78 9.73L0.94 9.43L0.94 6.57L2.78 6.27L3.08 5.53L2.00 4.02L4.02 2.00L5.53 3.08L6.27 2.78L6.57 0.94L9.43 0.94L9.73 2.78L10.47 3.08L11.98 2.00L14.00 4.02L12.92 5.53Z"/><circle cx="8" cy="8" r="2.2"/></svg></button>
-  <i class="tabline" id="tabline" aria-hidden="true"></i>
   <div class="wins">
-    <button class="wbtn" id="w-min" title="최소화" aria-label="최소화"><i class="w-min"></i></button>
-    <button class="wbtn" id="w-max" title="최대화" aria-label="최대화"></button>
-    <button class="wbtn close" id="w-close" title="닫기 (알림은 계속 동작)" aria-label="닫기"><i class="w-x"></i><i class="w-x"></i></button>
+    <button class="wbtn" id="w-min" title="최소화" aria-label="최소화"><svg viewBox="0 0 10 10" aria-hidden="true"><path d="M0 5h10"/></svg></button>
+    <button class="wbtn" id="w-max" title="최대화" aria-label="최대화"><svg viewBox="0 0 10 10" aria-hidden="true"><rect x=".5" y=".5" width="9" height="9" rx="1"/></svg></button>
+    <button class="wbtn close" id="w-close" title="닫기 (알림은 계속 동작)" aria-label="닫기"><svg viewBox="0 0 10 10" aria-hidden="true"><path d="M0 0l10 10M10 0 0 10"/></svg></button>
   </div>
 </header>
 
-<!-- 줄에 마우스를 올리면 머리 아래로 내려오는 읽기 띠: 그 일의 날짜 · 시각 · 반복 · 알림 · 상태 -->
+<!-- ══════════ 왼쪽 열: 시계 칸 · 단추 · 해시계 ══════════ -->
+<aside class="side" id="side">
+  <div class="band" id="home" role="button" tabindex="0" title="오늘로" aria-label="오늘로"><div class="clk" aria-label="지금 시각"><b id="clock">--:--</b></div><span class="date" id="date">—</span></div>
+  <nav class="keyrow" id="keys" aria-label="화면">
+    <button type="button" class="key add" id="k-add" title="새 항목 · Ctrl N" aria-label="새 항목"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2.6v10.8M2.6 8h10.8"/></svg></button>
+    <button type="button" class="key" data-v="cal" title="달력" aria-label="달력"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="2.6" y="2.8" width="10.8" height="10.4" rx="2.2"/><path d="M2.6 6.4h10.8"/></svg></button>
+    <button type="button" class="key" data-v="all" title="전체" aria-label="전체"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2.8 4.4h10.4M2.8 8h10.4M2.8 11.6h10.4"/></svg></button>
+    <button type="button" class="key" data-v="set" title="설정" aria-label="설정"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="1.8" y="4.5" width="12.4" height="7" rx="3.5"/><circle class="kn" cx="10.7" cy="8" r="2"/></svg></button>
+  </nav>
+  <div class="dial" id="dial" aria-hidden="true"></div>
+</aside>
+
+<!-- 줄에 마우스를 올리면 그 값 아래로 내려오는 작은 판 -->
 <div class="rop" id="rop" role="menu"></div>
 
 <!-- 연결 끊김 · 데이터 복구 같은 알림 띠. 평소에는 숨어 있다 (app.js 의 strip) -->
@@ -54,20 +60,20 @@
 <main class="main" id="main">
 
   <!-- ══════════ 오늘 ══════════
-       왼쪽 위: Today - 다음 일이 렌즈 위에 서고, 지나온 일은 위로 · 남은 일은 아래로.
-       왼쪽 아래: Anytime - 시각 없는 일 (오늘 할 일 + 날짜 없는 메모, 2026-11 Notes 를 합쳤다). 높이는 그 위 틈을 끌어 바꾼다.
-       오른쪽: Upcoming - 내일부터 네 주, 스크롤. 날을 누르면 그날 전체. -->
+       가운데 열: 오늘 (가장 높이 솟은 판 - 다음 일이 렌즈 위에 서고, 지나온 일은 위로 · 남은 일은 아래로) 과
+       그 아래 언제든 (판에 파인 쟁반 - 시각 없는 오늘 일 + 날짜 없는 메모). 둘 사이 틈을 끌어 쟁반의 줄 수를 바꾼다.
+       오른쪽: 앞날 (낮게 솟은 판 - 내일부터 네 주. 띠가 아래 틈에서 나와 위 틈으로 감긴다). 날을 누르면 그날 전체. -->
   <section class="v v-today" id="v-today">
     <div class="pane L" data-drop="0">
-      <div class="card"><div class="ph"><span class="pt">Today</span><span class="pc" id="c-today"></span><span class="pn" id="t-late"></span><i class="prog" id="t-prog" aria-hidden="true"></i></div>
-      <div class="drum" id="drum"></div></div>
-      <div class="shelf" id="any" data-drop="0"><div class="ph"><span class="pt">Anytime</span><span class="pc" id="c-any"></span></div><div class="slist" id="any-list"></div></div>
+      <div class="card"><i class="mnd" aria-hidden="true"></i><div class="ph"><span class="pt">Today</span><span class="pc" id="c-today"></span><span class="pn" id="t-late"></span><i class="prog" id="t-prog" aria-hidden="true"></i></div>
+      <div class="drum" id="drum"></div><i class="rs t"></i><i class="rs b"></i><i class="slt t"></i><i class="slt b"></i></div>
+      <div class="shelf" id="any" data-drop="0"><div class="ph"><span class="pt">Anytime</span><span class="pc" id="c-any"></span></div><div class="slist" id="any-list"></div><i class="rs t"></i><i class="rs b"></i><i class="slt t"></i><i class="slt b"></i></div>
+      <div class="seam-h" id="seam" title="끌어서 쟁반 높이 조절 · 두 번 누르면 처음대로"></div>
     </div>
     <div class="pane R">
       <div class="card"><div class="ph"><span class="pt">Upcoming</span></div>
-      <div class="up" id="up"></div></div>
+      <div class="up" id="up"></div><i class="rs t"></i><i class="rs b"></i><i class="slt t"></i><i class="slt b"></i></div>
     </div>
-    <div class="seam-h" id="seam" title="끌어서 선반 높이 조절 · 두 번 누르면 처음대로"></div>
   </section>
 
   <!-- ══════════ 달력 ══════════ -->
@@ -194,6 +200,7 @@
 </div>
 
 <script src="when.js"></script>
+<script src="device.js"></script>
 <script src="demo.js"></script>
 <script src="app.js"></script>
 <script src="sky.js"></script>

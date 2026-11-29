@@ -10,6 +10,7 @@ import webview
 
 from desktop import ipc
 from desktop import paths
+from core import tokens
 from platforms import window
 
 BASE = paths.APP_DIR
@@ -68,10 +69,13 @@ BASE_W, BASE_H = 960, 592
 # 머리 56 + 틈 8 + 오늘 머리 40 + 자 열두 줄 432 + 틈 8 + 언제든 220 + 틈 8 = 772 에서, 다가올 날이
 # 줄 단위로 맞아떨어지는 760 (56 + 8 + 40 + 36 × 18 + 8). 가로는 이름이 덜 잘리게 960 에서 한 판에 80 씩.
 # 1366×768 노트북에서는 작업 영역에 맞춰 줄어든다 (window.place_once).
-DEFAULT_W, DEFAULT_H = 1120, 760
+# 2026-11 해시계 판: 1120 × 760 → 1200 × 700 → 1160 × 660 → 1100 × 620 (배율 0.92 - 화면 안은 1196 × 674 논리 px). 왼쪽 열(시계 칸 · 단추 · 해시계)의 위아래 빈 곳을 줄이고, 오늘 · 앞날을 넓힌다.
+DEFAULT_W, DEFAULT_H = 1100, 620
 MIN_W, MIN_H = 720, 480
-ZOOM_MIN, ZOOM_MAX = 0.75, 1.0
-_zoom = [1.0]
+# 2026-11 해시계 판: 기본 배율 0.92 (사용자 - 글자 · 판이 함께 조금 더 작고 단정하게). 창을 키워도 0.92 그대로,
+# 기준(BASE)보다 줄이면 0.75 까지 함께 줄어든다
+ZOOM_MIN, ZOOM_MAX = 0.75, 0.92
+_zoom = [ZOOM_MAX]
 
 
 def zoom_for(w, h):
@@ -126,7 +130,7 @@ def open_capture(back=None):
         _CAP["win"] = webview.create_window(
             window.CAPTURE_TITLE, SERVICE_URL + "#capture", js_api=Api(),
             width=window.CAPTURE_W, height=56, resizable=False, on_top=True, frameless=True, easy_drag=False,
-            background_color="#FDFDFC", hidden=True)
+            background_color=tokens.LIGHT["today"], hidden=True)
         _CAP["win"].events.loaded += lambda: (window.show_capture(_CAP["back"], 56), _cap_focus())
         return
     window.show_capture(back)
@@ -326,7 +330,7 @@ def main():
         # 처음 크기는 위의 DEFAULT (배율 1). 가장자리를 끌어 늘리면 보이는 것이 늘고,
         # 기준(BASE)보다 줄이면 화면이 같은 비율로 줄어든다 (apply_zoom).
         width=DEFAULT_W, height=DEFAULT_H, min_size=(MIN_W, MIN_H),
-        background_color="#E9E4DD",
+        background_color=tokens.LIGHT["base"],     # 첫 그림 전의 빈 창도 구멍 판의 빛 (흰 번쩍임이 없게)
         hidden="--hidden" in sys.argv or "--capture" in sys.argv,      # 자동 실행 때 미리 만들어만 둔다
         **window.CREATE_OPTS,
     )
