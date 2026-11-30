@@ -21,7 +21,8 @@ const LIT = (() => {
    'plate3','plate3-n','ink','pale','ink2','pale2','teal','teal-lit','accent','accent-lit','eng','eng-n','eng2','eng2-n','engk','engk-n',
    'engkh','engkh-n','enga','enga-n','engl','engl-n','num','num-n','ring','ring-n','ok','ok-n','hovf','hovf-n','lated','lated-n',
    'late','late-lit','hol','hol-lit','danger','danger-lit','imp','imp-lit','stone','stone-n','eye','eye-n','pupil','pupil-n',
-   'lid','lid-n','hat','hat-n','brim','brim-n','shc','shc-n','arc','arc-n','donem','donem-n','holef','holef-n']
+   'lid','lid-n','hat','hat-n','brim','brim-n','shc','shc-n','arc','arc-n','donem','donem-n','holef','holef-n',
+   'sky1','sky1-n','sky2','sky2-n','sun','sun-n','star','star-n']
     .forEach(k => { o[k] = cs.getPropertyValue('--lit-' + k).trim(); });
   return o;
 })();
@@ -83,6 +84,7 @@ function applyLight(dk){
 /* 밝기를 바꾸면 화면이 한 번에 뒤집히지 않고 0.6초 동안 흘러간다. 움직임을 꺼 두었으면 한 번에 */
 let DK = null, _lightA = 0;
 function relight(){
+  if(typeof paintDN === 'function') paintDN();
   const want = wantDark();
   if(DK === null || calm()){ DK = want; cancelAnimationFrame(_lightA); _lightA = 0; applyLight(DK); return; }
   if(DK === want || _lightA) return;

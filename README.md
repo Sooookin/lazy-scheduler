@@ -51,7 +51,7 @@ platforms/       what differs per OS; `from platforms import cards` loads the cu
   mac/           NSPanel card windows, menu bar icon, LaunchAgent, keychain, window moving/zoom
                  (each has system · cards · tray · window · autostart with the same functions)
 
-assets/          things the app ships with: app.ico, fonts/Paperlogy-*.ttf, fonts/Inter (Latin letters in the window)
+assets/          things the app ships with: app.ico, fonts/Paperlogy-*.ttf, fonts/Manrope (digits and Latin in the window)
 web/             the window itself: index.html, app.js (sentence field · today drum · calendar · forms), sky.js
                  (day / night light), when.js (sentence parser), style.css, fonts/*.woff2
 tools/           things you run while developing (see below)

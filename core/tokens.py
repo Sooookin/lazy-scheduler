@@ -129,6 +129,15 @@ LIGHT = {
     "donem-n":  "#739b7a",
     "holef":    "#dcddd9",   # 구멍의 바닥
     "holef-n":  "#2c2d2d",
+    # 낮 · 밤 스위치의 작은 하늘 (2026-11-30 캔버스 B '하늘 창'): 낮은 옅은 옥빛 하늘, 밤은 깊은 옥빛 하늘. 손잡이는 해 · 달, 별 셋
+    "sky1":     "#e6efe2",
+    "sky1-n":   "#2c3b32",
+    "sky2":     "#c7ddc2",
+    "sky2-n":   "#1f2923",
+    "sun":      "#fffbf0",
+    "sun-n":    "#eceee4",
+    "star":     "#e6eee2",
+    "star-n":   "#e6eee2",
 }
 
 # 빛과 그늘 (반투명 · 겹친 그림자). 섞지 않고 낮 · 밤 둘 중 하나를 고른다 (sky.js 가 글자를 뒤집는 같은 순간에).
@@ -205,7 +214,12 @@ DEPTH = {
     "sh-mound": ("inset 1px 1px 0 rgba(255,254,249,.85),inset -1px -1px 0 rgba(90,92,80,.12),1px 1.5px 2px rgba(90,92,80,.16),inset 6px 6px 12px rgba(255,254,249,0.28),inset -6px -6px 14px rgba(67,69,60,0.035),-10px -10px 22px rgba(255,254,249,0.322),11px 13px 26px rgba(97,99,86,0.073),3px 4px 9px rgba(97,99,86,0.038)",
                  "inset 1px 1px 0 rgba(255,255,255,.07),inset -1px -1px 0 rgba(0,0,0,.3),1px 1.5px 2px rgba(0,0,0,.4),inset 6px 6px 12px rgba(255,255,255,0.021),inset -6px -6px 14px rgba(0,0,0,0.105),-10px -10px 22px rgba(255,255,255,0.014),11px 13px 26px rgba(0,0,0,0.175),3px 4px 9px rgba(0,0,0,0.105)"),
     "mshade":  ("rgba(90,92,80,.22)", "rgba(0,0,0,.46)"),        # 오른쪽 아래 비탈 (판 모양을 밀어 흐린 그늘)
-    "mlight":  ("rgba(255,254,249,.85)", "rgba(255,252,240,.12)"), # 왼쪽 위 비탈 (판 모양을 밀어 흐린 빛)
+    "mlight":  ("rgba(255,254,249,.85)", "rgba(255,252,240,.12)"),
+    # 낮 · 밤 스위치: 하늘 홈 (파임) · 해의 빛무리 / 달의 옅은 빛
+    "sh-sky":  ("inset 1.5px 1.5px 3px rgba(70,92,74,.28),inset -1px -1px 2px rgba(255,254,249,.8)",
+                "inset 1.5px 1.5px 3px rgba(0,0,0,.6),inset -1px -1px 1.5px rgba(255,255,255,.06)"),
+    "sh-sun":  ("0 0 0 3px rgba(255,251,240,.5),0 0 12px 3px rgba(255,248,225,.85),1px 2px 3px rgba(90,92,80,.22)",
+                "0 0 0 3px rgba(236,238,228,0),0 0 8px 1px rgba(236,238,228,.22),1px 2px 3px rgba(0,0,0,.45)"), # 왼쪽 위 비탈 (판 모양을 밀어 흐린 빛)
     # 시계 창: 테 안으로 한 단 내려앉은 문자판 (위 안쪽에 짧은 그늘 · 아래 테에 빛 한 줄)
     "sh-win":  ("inset 0 1.5px 2.5px rgba(90,92,80,.24),inset 0 -1px 0 rgba(255,254,249,.85),inset 0 0 0 .5px rgba(90,92,80,.14)",
                 "inset 0 1.5px 2.5px rgba(0,0,0,.5),inset 0 -1px 0 rgba(255,255,255,.06),inset 0 0 0 .5px rgba(0,0,0,.4)"),

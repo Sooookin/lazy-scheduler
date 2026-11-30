@@ -46,7 +46,7 @@ function optRun(el, font, G, st){
    숫자 넷은 저마다 0-9 를 세로로 쌓은 띠 - 분이 바뀌면 바뀐 자리의 띠만 굴러간다. 칸 너비는 숫자의 실제 너비, 오른쪽 여백은 광학으로,
    첫 글자의 잉크 왼끝은 칸의 글자 열에 맞춘다 (1 로 시작하든 2 로 시작하든 왼쪽 선이 흔들리지 않는다) */
 const CLOCK = (() => {
-  const F = '500 36px Paperlogy', G = 6.5, ST = 1, LH = 40;
+  const F = '500 36px "Manrope L", Paperlogy', G = 6.5, ST = 1, LH = 40;
   let el = null, DG = [], col = null, v = '';
   function build(){
     el = document.getElementById('clock');
@@ -93,7 +93,7 @@ const PEG = (() => {
   const HP = 24, HX = 8, HY = 8, HR = 1.8;
   let cv = null, raf = 0, tmo = 0;
   const KEEP = [
-    ['#side .band', 8], ['#side .key', 6], ['.wins', 2],
+    ['#side .band', 8], ['#side .key', 6], ['#side .dn', 6], ['.wins', 2],
     ['#v-today:not([hidden]) .pane.L .card', 10], ['#v-today:not([hidden]) .shelf', 8], ['#v-today:not([hidden]) .pane.R .card', 10],
     ['.v-cal:not([hidden])', 10], ['.v-all:not([hidden]) .pane', 10], ['.v-set:not([hidden]) .pane', 10],
     ['.modal.sheet.on', 10], ['.strip:not([hidden])', 4],
@@ -173,7 +173,7 @@ const SUNDIAL = (() => {
   function fix12(t){
     t = t || (svg && svg.querySelector('text.num tspan + tspan') && svg.querySelector('text.num tspan + tspan').parentNode);
     if(!t || !t.lastChild) return;
-    t.lastChild.setAttribute('dx', OPT.after(['1', '2'], 0, '500 11px Paperlogy', 2, .45).toFixed(2));
+    t.lastChild.setAttribute('dx', OPT.after(['1', '2'], 0, '500 11px "Manrope L", Paperlogy', 2, .45).toFixed(2));
   }
   if(document.fonts) document.fonts.ready.then(() => { if(built) fix12(); });
   function build(){
@@ -343,14 +343,16 @@ function Belt(box, opt){
     off = Math.min(off, maxOff); tgt = Math.min(tgt, maxOff);
     place(!raf);
   }
-  function place(rest){
-    const q = rest ? (devicePixelRatio || 1) : 0, o = q ? Math.round(off * q) / q : off;
+  /* 줄의 윗변은 굴리는 동안에도 늘 장치 픽셀 위에 선다. 반 픽셀에 걸친 줄은 합성기가 글자를 이웃 픽셀과 섞어 그려
+     (쌍선형 표본) 굴리는 내내 글자가 번져 보였다 - 2026-11-30. 정수 픽셀로만 옮기면 글자는 쉴 때와 같은 선명함으로 움직인다 */
+  function place(){
+    const q = devicePixelRatio || 1;
     for(const it of its){
-      const t = it.y - o, b = t + it.h, pt = f(t), pb = f(b), sc = it.h ? (pb - pt) / it.h : 1;
+      const t = it.y - off, b = t + it.h, pt = f(t), pb = f(b), sc = it.h ? (pb - pt) / it.h : 1;
       /* 줄은 제 자리(배치 · 오늘 판은 transform)에 이미 있다 - translate 는 굴림과 굴대의 사영만 */
-      const dy = pt - it.y;
+      const dy = Math.round(pt * q) / q - it.y;
       it.e._by = dy;
-      it.e.style.translate = Math.abs(dy) < .005 ? '' : '0 ' + dy.toFixed(2) + 'px';
+      it.e.style.translate = Math.abs(dy) < .005 ? '' : '0 ' + dy.toFixed(3) + 'px';
       it.e.style.scale = sc > .999 ? '' : '1 ' + Math.max(.001, sc).toFixed(4);
       it.e.style.pointerEvents = sc < .6 || pb < 1 || pt > H - 1 ? 'none' : '';
     }
@@ -359,13 +361,20 @@ function Belt(box, opt){
     const dt = last ? Math.min(.034, (ts - last) / 1000) : .016; last = ts;
     if(!drag){
       const w = 14, a = w * w * (tgt - off) - 2 * w * vel; vel += a * dt; off += vel * dt;
-      if(Math.abs(tgt - off) < .06 && Math.abs(vel) < 1.5){ off = tgt; vel = 0; raf = 0; last = 0; place(true); return; }
+      if(Math.abs(tgt - off) < .06 && Math.abs(vel) < 1.5){ off = tgt; vel = 0; raf = 0; last = 0; place(); rolling(false); return; }
     }
     place(); raf = requestAnimationFrame(tick);
   }
+  /* 굴러가는 동안 줄은 손을 받지 않는다 (.rolling - style.css). 가만히 있는 손 밑으로 줄이 지나가면 지나가는 줄마다 떠올라
+     (시각 열이 빠지고 끝 칸이 번져 나오고 손의 자가 쫓아가) 글자가 겹쳐 번져 보였다. 띠가 멈추면 다시 받는다 */
+  function rolling(on){
+    if(box.classList.contains('rolling') === on) return;
+    box.classList.toggle('rolling', on);
+    if(on && opt.onRoll) opt.onRoll();
+  }
   function go(user){
-    if(DEV_REDUCE()){ off = tgt; vel = 0; place(true); }
-    else if(!raf){ last = 0; raf = requestAnimationFrame(tick); }
+    if(DEV_REDUCE()){ off = tgt; vel = 0; place(); }
+    else if(!raf){ last = 0; rolling(true); raf = requestAnimationFrame(tick); }
     if(opt.onMove) opt.onMove(!!user);
   }
   const clamp = v => Math.max(0, Math.min(maxOff, v));
@@ -421,7 +430,7 @@ function Belt(box, opt){
   return {measure, step, reveal,
     to:v => { tgt = clamp(v); go(false); },
     /* 곧바로 (처음 그릴 때 · 움직임을 꺼 두었을 때) */
-    jump:v => { cancelAnimationFrame(raf); raf = 0; vel = 0; off = tgt = clamp(v); place(true); },
+    jump:v => { cancelAnimationFrame(raf); raf = 0; vel = 0; off = tgt = clamp(v); place(); rolling(false); },
     get off(){ return off; }, get tgt(){ return tgt; }, get max(){ return maxOff; }, get room(){ return H - RB - RT; }, get rt(){ return RT; }};
 }
 

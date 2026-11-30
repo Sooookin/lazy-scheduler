@@ -18,7 +18,7 @@ python -m pytest tests/test_recur.py -k <name>   one test
 python tools/dev.py                        restart the app from source with web/ hot reload (LS_DEV=1)
 python tools/dev.py --stop                 stop the running service + window cleanly
 python tools/gen_tokens.py [--check]       regenerate the :root block in web/style.css from tokens.py
-python tools/build_fonts.py [--check]      assets/fonts/*.ttf -> web/fonts/*.woff2 (Paperlogy 300-500 + Inter Latin)
+python tools/build_fonts.py [--check]      assets/fonts/*.ttf -> web/fonts/*.woff2 (Paperlogy 300-500 + Manrope digits/Latin, tabular digits baked in)
 python tools/shots.py [home cal ...]       screenshot screens into design/shots/ using seeded temp data
 python tools/smoke.py [--exe <built exe>]  launch the app for real (temp data, ports 18777/18779) and screenshot window + card
 python tools/site_demo.py                  rebuild docs/demo (homepage view-only preview: web/ copy + fake read API) and docs/card.png; rerun after UI changes before a release
@@ -131,9 +131,11 @@ compositing at 60fps); slow ambient motion is stepped from JS timers that stop w
   Spacing: one gap, 16, for the window margin and between panels; header 48 (window buttons only, drag region).
   Radii are concentric by inset: window 28 > panel 12 (16 in) > lens 4 (8 in); keys 10, small 6 (`tokens.RADIUS`).
   The first row of every panel sits 28 below its top (drum `DPAD`, tray padding, belt `RT`).
-  Type: Paperlogy 300/400/500 + Inter for Latin letters only (`tools/build_fonts.py`). Sizes 36 (clock) · 16 (lens) ·
-  13 (names, times, date, small heads) · 12 - names went 14 → 13 at the user's request (long names fit, less ink). Fixed markings are engraved, not printed: clock, date, lens text, key
-  icons, dial numerals and finish dots use the SVG lighting filters in `index.html` (`--e-l/m/s/d`): a blurred glyph
+  Type: Paperlogy 300/400/500 for Hangul + Manrope (2026-11-30, the user picked it on a specimen board) for digits, Latin and
+  punctuation (`"Manrope L"`, unicode-range U+0021-007E + Latin-1 letters; space and · stay Paperlogy). `tools/build_fonts.py` bakes
+  the tnum glyphs into the default digits so time columns line up and canvas measurements (OPT) match; liga/calt dropped. Toast cards
+  and the tray still draw with Paperlogy TTF (PIL). Sizes 36 (clock) · 16 (lens) ·
+  13 (names, times, date, small heads) · 12 - names went 14 → 13 at the user's request (long names fit, less ink). Fixed markings are engraved, not printed: clock, date, lens text, dial numerals and finish dots use the SVG lighting filters in `index.html` (`--e-l/m/s/d`): a blurred glyph
   height map lit by a distant top-left light, only the deviation from flat kept (lit wall / shaded wall) plus floor AO.
   Day = unpainted cut (floor in shaded mid-teal), night = cut filled with light paint and very shallow walls (legibility
   is a floor). Engraved text is weight 500 thickened with a same-colour `-webkit-text-stroke` (clock 1px, lens .35, date
@@ -142,12 +144,17 @@ compositing at 60fps); slow ambient motion is stepped from JS timers that stop w
   Rows: [dot 16] 12 [name 14] … [time 14, right]; row 36 (`RH`), lens slot 96 (`WH`). Dots are engraved and matte: open =
   a 2.2 ring groove, late = pastel rose pit, done = pastel teal pit, no check; hovering fills the centre pale teal;
   finishing closes the ring inward like an iris (box-shadow only).
-- Home layout: left column 240 (`.side`, fixed): clock cell (raised, 72; time left, date "11.29 월" right on one baseline;
+- Home layout: left column 240 (`.side`, fixed): clock cell (raised, 72; time left, date right as two lines - weekday "MON" 12 tracked over "11.30" 16 - topped and
+  baselined with the digits (Hangul weekdays looked busy at 13);
   a Braun-like bezel: the cell is board material and an off-white enamel window `--dial/--dial2` sits 6 inside it, recessed by
   `--sh-win` (inner shading only), no gloss. The frame is a real transparent `border:6px` on `.band::before`, never an inset box:
   at zoom 0.92 x a fractional DPR an inset box snaps its two edges separately and one side ends up a device pixel thicker; the digits are a deep warm-grey engraving, `#eLD` blur 1.3 · surfaceScale 3.8 · elevation 50),
-  four keys 44 (+ · 달력 · 전체 · 설정 - the settings glyph is a toggle switch; the current view's key stays pressed in;
-  pressing it again returns to today), the sundial centred in the rest (`SUNDIAL`, `device.js`: a pebble in a nightcap whose
+  four keys 44 (+ · 달력 · 전체 · 설정 - plain jade strokes 1.4, not engraved (2026-11-30); the settings glyph is a toggle switch; the current view's key stays pressed in;
+  pressing it again returns to today), the sundial centred in the rest above the day/night switch (`.dn`, 64×32 at the bottom-left of
+  the column, bottom = the panels' bottom; canvas B '하늘 창' the user picked: the groove is a little sky - pale jade by day with a glowing
+  sun knob, deep jade at night with three stars and a crescent made by a sky-coloured disc sliding over the knob; sky/sun colours are
+  LIGHT pairs `sky1/sky2/sun/star` so sky.js blends them with everything else; clicking pins 낮 or 밤 (`paintDN`, called from
+  `relight`), '자동' stays only in settings) (`SUNDIAL`, `device.js`: a pebble in a nightcap whose
   cap shadow is the hour hand; body shadow right under it as if lit from above; shadow pieces are drawn opaque in one
   group, blurred once, then faded once so overlaps never darken; teal arc = now → lens; marks for today's timed tasks;
   smiles and wobbles on finish, sleeps with z's when today is all done; hour marks are short engraved grooves at the rim only,
@@ -160,7 +167,8 @@ compositing at 60fps); slow ambient motion is stepped from JS timers that stop w
   until the task, measured from the end of the previous finished/passed task or the brief time; faint hour ticks).
   When every timed task today is done the lens shows only a teal finish dot and "n / n"; while late ones remain or nothing is
   scheduled there is no lens (no slogans - the user rejected '오늘 업무는 끝!').
-  Door/미루기 answers take lines 2–3. The clock cell is the home key (`goHome`: back to today, or reset the drum and belt).
+  Door/미루기 answers take lines 2–3. Hovering a row in the three home lists rolls its time up and out and rolls '고치기' in at
+  the same spot (staggered so the two never overlap); the day sheet keeps the side cell with the inline time edit. The clock cell is the home key (`goHome`: back to today, or reset the drum and belt).
   Upcoming looks 35 days ahead (`store.UPCOMING_DAYS`, every round of non-daily routines) in one column on a belt (`Belt` in `device.js`, `upBelt` in app.js): rows
   emerge from a slit at the bottom (roller radius 48) and wind into a slit at the top (10); each leaf (`.wk`, `.dd`, `.dgn`,
   rows) is projected onto the roller (up to θ 1.22, then straight on at that slope) so it squashes and slides under the slit's lip

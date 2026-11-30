@@ -7,6 +7,7 @@
 <link rel="icon" href="icon-32.png">
 <link rel="preload" href="fonts/paperlogy-400.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/paperlogy-500.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/manrope-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -45,6 +46,8 @@
     <button type="button" class="key" data-v="set" title="설정" aria-label="설정"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="1.8" y="4.5" width="12.4" height="7" rx="3.5"/><circle class="kn" cx="10.7" cy="8" r="2"/></svg></button>
   </nav>
   <div class="dial" id="dial" aria-hidden="true"></div>
+  <!-- 낮 · 밤 스위치: 해시계 밑 왼쪽 끝. 홈은 작은 하늘, 손잡이는 해 · 달 -->
+  <button type="button" class="dn" id="daynight" role="switch" aria-checked="false" aria-label="밤 화면" title="밤으로"><i class="st"></i><i class="st"></i><i class="st"></i><i class="kb"><i class="sh"></i></i></button>
 </aside>
 
 <!-- 줄에 마우스를 올리면 그 값 아래로 내려오는 작은 판 -->
@@ -119,12 +122,14 @@
       <div class="gh"><span>Sync</span></div>
       <div class="srow"><div class="sl"><b>Google 계정</b><span id="sync-msg" aria-live="polite">—</span></div>
         <div class="sbtns"><button class="btn" id="sync-now" type="button" hidden>지금 맞추기</button><button class="btn" id="sync-btn" type="button">로그인</button></div></div>
+      <!-- 계정 삭제는 계정 옆, 닫기에서 멀리. 자주 누르는 단추 곁에 두면 손이 헛디딘다 -->
+      <div class="srow" id="sync-del-row" hidden><div class="sl"><b>계정 삭제</b><span>클라우드에 올린 일정을 모두 지웁니다</span></div>
+        <button class="lnk bad" id="sync-del" type="button">삭제…</button></div>
       <div class="sfoot">
         <span class="ver" id="s-ver">v—</span><span id="s-vst"></span>
         <button class="lnk" id="s-upd-btn" type="button">업데이트 확인</button>
         <button class="lnk bad" id="s-quit" type="button">앱 종료</button>
         <span class="sp"></span>
-        <button class="lnk bad" id="sync-del" type="button" hidden>계정 삭제</button>
         <button class="btn" id="s-close" type="button">닫기</button>
       </div>
     </div>

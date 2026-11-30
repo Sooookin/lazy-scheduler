@@ -9,7 +9,7 @@
    · 세 판의 첫 줄은 판 윗선에서 28 에 함께 선다. 줄 36, 렌즈 자리 96.
    · 고정된 표시(시각 · 날짜 · 렌즈 · 단추 그림 · 해시계 숫자 · 끝냄 동그라미)는 판에 새긴다 - 왼쪽 위 빛으로 비춘 높이 지도
      (index.html 의 SVG 필터). 낮은 칠 없는 홈, 밤은 밝은 칠. 날마다 바뀌는 글(일의 이름)은 인쇄.
-   · 글꼴 Paperlogy 300 · 400 · 500 + 영문만 Inter. 크기 36 · 18 · 14 · 13 · 12.
+   · 글꼴 Paperlogy 300 · 400 · 500 (한글) + Manrope (숫자 · 영문). 크기 36 · 18 · 14 · 13 · 12.
    · 움직임은 transform · 투명도 · 그늘만, 곡선 하나 (--move). 쉬는 동안 도는 것은 없다.
    ══════════════════════════════════════════════════════════════════ */
 
@@ -19,19 +19,19 @@
   src:url(fonts/paperlogy-400.woff2) format("woff2")}
 @font-face{font-family:"Paperlogy"; font-style:normal; font-weight:500; font-display:block;
   src:url(fonts/paperlogy-500.woff2) format("woff2")}
-/* 영문 글자만 Inter (가변 굵기 300–500). 숫자 · 기호 · 한글은 Paperlogy 로 넘어간다 - Paperlogy 의 숫자는 모두 같은 너비라
-   시각 열이 그대로 선다. 크기는 대문자 높이를 Paperlogy 에 맞춘다 (0.778 ÷ 0.728) */
-@font-face{font-family:"Inter L"; font-style:normal; font-weight:300 500; font-display:block; size-adjust:106.9%;
-  src:url(fonts/inter-latin.woff2) format("woff2");
-  unicode-range:U+0041-005A, U+0061-007A, U+00C0-00D6, U+00D8-00F6, U+00F8-00FF}
+/* 숫자 · 영문 · 문장 부호는 Manrope (가변 굵기 300-500, 2026-11-30 견본판에서 사용자가 골랐다). 한글 · 공백 · 가운뎃점은 Paperlogy 로 넘어간다.
+   숫자는 build_fonts.py 가 tnum 글리프를 기본 자리에 박아 모두 같은 너비 - 시각 열이 그대로 선다. 크기는 대문자 높이를 Paperlogy 에 맞춘다 (0.778 ÷ 0.72) */
+@font-face{font-family:"Manrope L"; font-style:normal; font-weight:300 500; font-display:block; size-adjust:108%;
+  src:url(fonts/manrope-latin.woff2) format("woff2");
+  unicode-range:U+0021-007E, U+00C0-00D6, U+00D8-00F6, U+00F8-00FF}
 
 :root{
   /* >>> tokens.py 가 만든다. 여기서 직접 고치지 말 것 (tools/gen_tokens.py) */
   /* 낮 · 밤의 재료. web/sky.js 가 여기서 읽어 --surface · --text · … 를 만든다. */
-  --lit-panel:#ebece9; --lit-night:#3a3b3b; --lit-base:#e4e5e1; --lit-base-n:#333434; --lit-today:#f8f9f6; --lit-today-n:#444546; --lit-tray:#dbdcd9; --lit-tray-n:#2c2d2d; --lit-tray2:#e0e1de; --lit-tray2-n:#2f302f; --lit-face:#e2eadd; --lit-face-n:#384039; --lit-dial:#f6f5f0; --lit-dial-n:#2e2f2f; --lit-dial2:#f2f1ec; --lit-dial2-n:#2a2b2b; --lit-plate:#d6e6d2; --lit-plate-n:#556a55; --lit-plate2:#c9dec4; --lit-plate2-n:#4d614d; --lit-plate3:#bfd8ba; --lit-plate3-n:#475b47; --lit-ink:#282a29; --lit-pale:#eeeee9; --lit-ink2:#606361; --lit-pale2:#b5b5ad; --lit-teal:#5a8466; --lit-teal-lit:#bbdac0; --lit-accent:#8fb89a; --lit-accent-lit:#a3c8aa; --lit-eng:#777972; --lit-eng-n:#dcdcd5; --lit-eng2:#777972; --lit-eng2-n:#c4c4bd; --lit-engk:#5f625d; --lit-engk-n:#d1d1c9; --lit-engkh:#464944; --lit-engkh-n:#eeeee9; --lit-enga:#6c977a; --lit-enga-n:#b9d8be; --lit-engl:#3c6147; --lit-engl-n:#f5f5ef; --lit-num:#7a8376; --lit-num-n:#a1a69c; --lit-ring:#a3a59c; --lit-ring-n:#8d8d86; --lit-ok:#bcd9c0; --lit-ok-n:#739b7a; --lit-hovf:#d9e9da; --lit-hovf-n:#4f5f50; --lit-lated:#e8bcb2; --lit-lated-n:#c6988e; --lit-late:#a86c60; --lit-late-lit:#e9b6ab; --lit-hol:#a86c60; --lit-hol-lit:#e9b6ab; --lit-danger:#a86c60; --lit-danger-lit:#e9b6ab; --lit-imp:#f1dc9c; --lit-imp-lit:#6b6243; --lit-stone:#3c3d38; --lit-stone-n:#d2d2ca; --lit-eye:#f4f4f0; --lit-eye-n:#97978f; --lit-pupil:#1a1a18; --lit-pupil-n:#1f1f1d; --lit-lid:#f4f4f0; --lit-lid-n:#7a7a73; --lit-hat:#9cc2a6; --lit-hat-n:#a3c8aa; --lit-brim:#f8f8f4; --lit-brim-n:#f1f1eb; --lit-shc:#2e3328; --lit-shc-n:#000000; --lit-arc:#8fb89a; --lit-arc-n:#a3c8aa; --lit-donem:#b0d2b6; --lit-donem-n:#739b7a; --lit-holef:#dcddd9; --lit-holef-n:#2c2d2d;
+  --lit-panel:#ebece9; --lit-night:#3a3b3b; --lit-base:#e4e5e1; --lit-base-n:#333434; --lit-today:#f8f9f6; --lit-today-n:#444546; --lit-tray:#dbdcd9; --lit-tray-n:#2c2d2d; --lit-tray2:#e0e1de; --lit-tray2-n:#2f302f; --lit-face:#e2eadd; --lit-face-n:#384039; --lit-dial:#f6f5f0; --lit-dial-n:#2e2f2f; --lit-dial2:#f2f1ec; --lit-dial2-n:#2a2b2b; --lit-plate:#d6e6d2; --lit-plate-n:#556a55; --lit-plate2:#c9dec4; --lit-plate2-n:#4d614d; --lit-plate3:#bfd8ba; --lit-plate3-n:#475b47; --lit-ink:#282a29; --lit-pale:#eeeee9; --lit-ink2:#606361; --lit-pale2:#b5b5ad; --lit-teal:#5a8466; --lit-teal-lit:#bbdac0; --lit-accent:#8fb89a; --lit-accent-lit:#a3c8aa; --lit-eng:#777972; --lit-eng-n:#dcdcd5; --lit-eng2:#777972; --lit-eng2-n:#c4c4bd; --lit-engk:#5f625d; --lit-engk-n:#d1d1c9; --lit-engkh:#464944; --lit-engkh-n:#eeeee9; --lit-enga:#6c977a; --lit-enga-n:#b9d8be; --lit-engl:#3c6147; --lit-engl-n:#f5f5ef; --lit-num:#7a8376; --lit-num-n:#a1a69c; --lit-ring:#a3a59c; --lit-ring-n:#8d8d86; --lit-ok:#bcd9c0; --lit-ok-n:#739b7a; --lit-hovf:#d9e9da; --lit-hovf-n:#4f5f50; --lit-lated:#e8bcb2; --lit-lated-n:#c6988e; --lit-late:#a86c60; --lit-late-lit:#e9b6ab; --lit-hol:#a86c60; --lit-hol-lit:#e9b6ab; --lit-danger:#a86c60; --lit-danger-lit:#e9b6ab; --lit-imp:#f1dc9c; --lit-imp-lit:#6b6243; --lit-stone:#3c3d38; --lit-stone-n:#d2d2ca; --lit-eye:#f4f4f0; --lit-eye-n:#97978f; --lit-pupil:#1a1a18; --lit-pupil-n:#1f1f1d; --lit-lid:#f4f4f0; --lit-lid-n:#7a7a73; --lit-hat:#9cc2a6; --lit-hat-n:#a3c8aa; --lit-brim:#f8f8f4; --lit-brim-n:#f1f1eb; --lit-shc:#2e3328; --lit-shc-n:#000000; --lit-arc:#8fb89a; --lit-arc-n:#a3c8aa; --lit-donem:#b0d2b6; --lit-donem-n:#739b7a; --lit-holef:#dcddd9; --lit-holef-n:#2c2d2d; --lit-sky1:#e6efe2; --lit-sky1-n:#2c3b32; --lit-sky2:#c7ddc2; --lit-sky2-n:#1f2923; --lit-sun:#fffbf0; --lit-sun-n:#eceee4; --lit-star:#e6eee2; --lit-star-n:#e6eee2;
   /* 낮의 기본값. 자바스크립트가 창 요소에 덮어쓴다. */
   --surface:#ebece9; --bg:#e4e5e1; --text:#282a29; --text2:#606361; --teal:#5a8466; --accent:#8fb89a;
-  --base:#e4e5e1; --today:#f8f9f6; --tray:#dbdcd9; --tray2:#e0e1de; --face:#e2eadd; --dial:#f6f5f0; --dial2:#f2f1ec; --plate:#d6e6d2; --plate2:#c9dec4; --plate3:#bfd8ba; --eng:#777972; --eng2:#777972; --engk:#5f625d; --engkh:#464944; --enga:#6c977a; --engl:#3c6147; --num:#7a8376; --ring:#a3a59c; --ok:#bcd9c0; --hovf:#d9e9da; --lated:#e8bcb2; --stone:#3c3d38; --eye:#f4f4f0; --pupil:#1a1a18; --lid:#f4f4f0; --hat:#9cc2a6; --brim:#f8f8f4; --shc:#2e3328; --arc:#8fb89a; --donem:#b0d2b6; --holef:#dcddd9;
+  --base:#e4e5e1; --today:#f8f9f6; --tray:#dbdcd9; --tray2:#e0e1de; --face:#e2eadd; --dial:#f6f5f0; --dial2:#f2f1ec; --plate:#d6e6d2; --plate2:#c9dec4; --plate3:#bfd8ba; --eng:#777972; --eng2:#777972; --engk:#5f625d; --engkh:#464944; --enga:#6c977a; --engl:#3c6147; --num:#7a8376; --ring:#a3a59c; --ok:#bcd9c0; --hovf:#d9e9da; --lated:#e8bcb2; --stone:#3c3d38; --eye:#f4f4f0; --pupil:#1a1a18; --lid:#f4f4f0; --hat:#9cc2a6; --brim:#f8f8f4; --shc:#2e3328; --arc:#8fb89a; --donem:#b0d2b6; --holef:#dcddd9; --sky1:#e6efe2; --sky2:#c7ddc2; --sun:#fffbf0; --star:#e6eee2;
   --faint:#8c8f8d; --late:#a86c60; --hol:#a86c60; --danger:#a86c60; --imp:#f1dc9c; --on-teal:#fff;
   --hair:rgba(22,25,27,.075); --hair2:rgba(22,25,27,.15); --next:rgba(54,122,131,.07);
   --hover:rgba(22,25,27,.035); --hover-hi:rgba(22,25,27,.07);
@@ -42,7 +42,7 @@
   /* 모서리 */
   --r:0px; --r-win:28px; --r-panel:12px; --r-key:10px; --r-small:6px; --r-lens:4px;
   /* 빛과 그늘: 낮(-0) · 밤(-1). sky.js 가 --dp-keys 의 이름마다 하나를 골라 --이름 으로 쓴다 */
-  --dp-keys:"gl gl-today hi lo sh-panel sh-today sh-low sh-tray sh-lens sh-key sh-press sh-band sh-band-dn sh-float sh-dial sh-face sh-well grv grv2 lip slit roll slot slotsh slotlip tk late-h tline tline0 sha hatsh stonehl holed holel hole-a e-l e-m e-s e-d sh-mound mshade mlight sh-win veil";
+  --dp-keys:"gl gl-today hi lo sh-panel sh-today sh-low sh-tray sh-lens sh-key sh-press sh-band sh-band-dn sh-float sh-dial sh-face sh-well grv grv2 lip slit roll slot slotsh slotlip tk late-h tline tline0 sha hatsh stonehl holed holel hole-a e-l e-m e-s e-d sh-mound mshade mlight sh-sky sh-sun sh-win veil";
   --dp-gl-0:linear-gradient(135deg,rgba(255,254,249,.4),rgba(255,254,249,0) 42%,rgba(67,69,60,.035)); --dp-gl-1:linear-gradient(135deg,rgba(255,255,255,.035),rgba(255,255,255,0) 42%,rgba(0,0,0,.06));
   --dp-gl-today-0:linear-gradient(135deg,rgba(255,254,249,.35),rgba(255,254,249,0) 45%); --dp-gl-today-1:linear-gradient(135deg,rgba(255,255,255,.04),rgba(255,255,255,0) 45%);
   --dp-hi-0:rgba(255,254,249,.92); --dp-hi-1:rgba(255,255,255,.065);
@@ -85,6 +85,8 @@
   --dp-sh-mound-0:inset 1px 1px 0 rgba(255,254,249,.85),inset -1px -1px 0 rgba(90,92,80,.12),1px 1.5px 2px rgba(90,92,80,.16),inset 6px 6px 12px rgba(255,254,249,0.28),inset -6px -6px 14px rgba(67,69,60,0.035),-10px -10px 22px rgba(255,254,249,0.322),11px 13px 26px rgba(97,99,86,0.073),3px 4px 9px rgba(97,99,86,0.038); --dp-sh-mound-1:inset 1px 1px 0 rgba(255,255,255,.07),inset -1px -1px 0 rgba(0,0,0,.3),1px 1.5px 2px rgba(0,0,0,.4),inset 6px 6px 12px rgba(255,255,255,0.021),inset -6px -6px 14px rgba(0,0,0,0.105),-10px -10px 22px rgba(255,255,255,0.014),11px 13px 26px rgba(0,0,0,0.175),3px 4px 9px rgba(0,0,0,0.105);
   --dp-mshade-0:rgba(90,92,80,.22); --dp-mshade-1:rgba(0,0,0,.46);
   --dp-mlight-0:rgba(255,254,249,.85); --dp-mlight-1:rgba(255,252,240,.12);
+  --dp-sh-sky-0:inset 1.5px 1.5px 3px rgba(70,92,74,.28),inset -1px -1px 2px rgba(255,254,249,.8); --dp-sh-sky-1:inset 1.5px 1.5px 3px rgba(0,0,0,.6),inset -1px -1px 1.5px rgba(255,255,255,.06);
+  --dp-sh-sun-0:0 0 0 3px rgba(255,251,240,.5),0 0 12px 3px rgba(255,248,225,.85),1px 2px 3px rgba(90,92,80,.22); --dp-sh-sun-1:0 0 0 3px rgba(236,238,228,0),0 0 8px 1px rgba(236,238,228,.22),1px 2px 3px rgba(0,0,0,.45);
   --dp-sh-win-0:inset 0 1.5px 2.5px rgba(90,92,80,.24),inset 0 -1px 0 rgba(255,254,249,.85),inset 0 0 0 .5px rgba(90,92,80,.14); --dp-sh-win-1:inset 0 1.5px 2.5px rgba(0,0,0,.5),inset 0 -1px 0 rgba(255,255,255,.06),inset 0 0 0 .5px rgba(0,0,0,.4);
   --dp-veil-0:rgba(52,53,46,.22); --dp-veil-1:rgba(0,0,0,.42);
   --ease:cubic-bezier(.2,.8,.2,1); --ease-move:cubic-bezier(.22,1,.36,1); --ease-exit:cubic-bezier(.4,0,1,1); --ease-pop:cubic-bezier(.34,1.56,.64,1);
@@ -97,8 +99,8 @@
   /* 자세히 종이의 값 열 (이름표 + 값) */
   --namex:calc(56px + 12px + var(--dotw) + 12px);
   --side:240px; --gut:16px;
-  --ko:"Inter L","Paperlogy","Malgun Gothic",sans-serif;
-  --mono:"Inter L","Paperlogy","Malgun Gothic",sans-serif;
+  --ko:"Manrope L","Paperlogy","Malgun Gothic",sans-serif;
+  --mono:"Manrope L","Paperlogy","Malgun Gothic",sans-serif;
   --move:cubic-bezier(.22,1,.36,1);
   --wins:138px; --wl:0px;
   --shelf:0px;
@@ -223,24 +225,24 @@ kbd{display:inline-flex; align-items:center; justify-content:center; min-width:2
 .clk .dg i{display:block; font-style:normal; transition:transform 520ms var(--move)}
 .clk .dg i b{display:block; height:40px; text-align:center; font-weight:inherit}
 .clk .col{display:block; text-align:center; transition:margin 520ms var(--move)}
-/* 날짜 '11.23 월': 새긴 13 · 500, 숫자는 광학 자간 (device.js) */
-.date{display:flex; align-items:baseline; column-gap:calc(8px - 2px); white-space:nowrap;
-  font-size:var(--fs-lead); letter-spacing:0em; line-height:20px; font-weight:var(--w-pri);
-  color:var(--eng2); -webkit-text-stroke:.2px currentColor; filter:var(--e-m)}
+/* 날짜: 창의 오른쪽에 두 줄 - 위 요일 'MON' (12, 넓은 자간), 아래 '11.30' (새긴 16 · 500, 숫자는 광학 자간 device.js).
+   두 줄의 묶음은 시각과 같은 높이를 차지해 창이 비어 보이지 않는다 */
+.date{display:flex; flex-direction:column; align-items:flex-end; align-self:center; margin-top:-16px; white-space:nowrap;
+  font-weight:var(--w-pri); color:var(--eng2); filter:var(--e-m)}
+.date .dn2{font-size:var(--fs-title); letter-spacing:0em; line-height:20px; -webkit-text-stroke:.3px currentColor}
 .date .dn2 i{font-style:normal}
-.date .wd{font-size:var(--fs-label); letter-spacing:var(--tr-label)}
+.date .wd{font-size:var(--fs-label); letter-spacing:.16em; margin-right:-.16em; line-height:16px; -webkit-text-stroke:.2px currentColor}
 /* 단추 넷 (44 × 44, 판에서 솟은 같은 재료): + · 달력 · 전체 · 설정. 고른 화면의 단추는 눌린 채로 (파여) 있다 -
-   한 번 더 누르면 오늘로 돌아온다. 그림은 새긴 20 */
+   한 번 더 누르면 오늘로 돌아온다. 그림은 20, 새기지 않은 맑은 선 1.4 (2026-11-30 사용자: 새김은 뭉개 보였다) · 넷 모두 옥빛 */
 .keyrow{position:absolute; left:0; top:88px; width:100%; height:44px; display:flex; justify-content:space-between; align-items:center}
 .key{width:44px; height:44px; padding:0; border:0; cursor:pointer; display:grid; place-items:center; border-radius:var(--r-key); outline:0;
-  background-color:var(--bg); box-shadow:var(--sh-key); color:var(--engk);
+  background-color:var(--bg); box-shadow:var(--sh-key); color:var(--enga);
   transition:box-shadow 280ms var(--spring), transform 320ms var(--spring), color var(--t-fast) var(--ease)}
 .key{background-image:url(tex/grain.png); background-size:256px 256px}
-.key svg{width:20px; height:20px; fill:none; stroke:currentColor; stroke-width:1.75; stroke-linecap:round; stroke-linejoin:round; filter:var(--e-m);
+.key svg{width:20px; height:20px; fill:none; stroke:currentColor; stroke-width:1.4; stroke-linecap:round; stroke-linejoin:round; shape-rendering:geometricPrecision;
   transition:transform 320ms var(--spring)}
 .key svg .kn{fill:currentColor; stroke:none}
-.key:hover{color:var(--engkh)}
-.key.add{color:var(--enga)}
+.key:hover{color:var(--teal)}
 .key.on{box-shadow:var(--sh-press); color:var(--teal)}
 .key.on svg{transform:translate(.4px, .5px) scale(.97)}
 /* 누르는 동안: 단은 판면까지 내려가 파이고 (그림자가 안으로), 단 전체가 한 화소 낮아지며 그림도 빛의 반대쪽으로 반 화소 */
@@ -248,7 +250,28 @@ kbd{display:inline-flex; align-items:center; justify-content:center; min-width:2
 .key:active svg, .key.dn svg{transform:translate(.6px, .8px) scale(.94); transition:transform 70ms var(--press)}
 .key:focus-visible{box-shadow:var(--sh-key), 0 0 0 2px var(--accent)}
 /* 해시계 (240): 단추 밑에서 바닥까지 남은 자리의 한가운데 */
-.dial{position:absolute; left:0; width:240px; height:240px; top:calc(132px + (100% - 132px - 240px) / 2)}
+.dial{position:absolute; left:0; width:240px; height:240px; top:calc(132px + (100% - 132px - 48px - 240px) / 2)}
+/* 낮 · 밤 스위치 (2026-11-30, 캔버스 B '하늘 창' · 사용자 확정): 해시계 밑 왼쪽 끝, 64 × 32 - 밑변은 오른쪽 판들의 밑변과 같다.
+   홈이 작은 하늘이다: 낮은 옅은 옥빛 하늘에 빛나는 해, 밤은 깊은 옥빛 하늘에 별 셋과 초승달 (달 = 해 위로 밤하늘 색 원이 덮인 것).
+   하늘 · 해의 색은 sky.js 가 다른 재료와 함께 섞고, 손잡이는 0.42초 --move 로 건너간다. 누르는 동안 손잡이가 6 늘어나 홈에 눌린다 */
+.dn{position:absolute; left:0; bottom:0; width:64px; height:32px; padding:0; border:0; border-radius:999px; overflow:hidden; cursor:pointer; outline:0;
+  background:linear-gradient(180deg, var(--sky1), var(--sky2)); box-shadow:var(--sh-sky)}
+.dn:focus-visible{box-shadow:var(--sh-sky), 0 0 0 2px var(--accent)}
+.dn i{display:block; position:absolute; font-style:normal}
+.dn .st{width:2px; height:2px; border-radius:50%; background-color:var(--star); opacity:0; transition:opacity 260ms var(--ease)}
+.dn .st:nth-child(1){left:11px; top:8px}
+.dn .st:nth-child(2){left:19px; top:20px; transform:scale(.75)}
+.dn .st:nth-child(3){left:26px; top:10px; transform:scale(.75)}
+.dn .kb{left:4px; top:4px; width:24px; height:24px; border-radius:999px; overflow:hidden; background-color:var(--sun); box-shadow:var(--sh-sun);
+  transition:transform 420ms var(--move), width 140ms var(--move), box-shadow 420ms var(--move)}
+.dn .sh{left:0; top:0; width:24px; height:24px; border-radius:50%; background-color:color-mix(in srgb, var(--sky1) 55%, var(--sky2));
+  opacity:0; transform:translate(18px, -16px) scale(.5); transition:transform 420ms var(--move), opacity 260ms var(--ease)}
+.dn.on .kb{transform:translateX(32px)}
+.dn.on .sh{opacity:1; transform:translate(6px, -5px)}
+.dn.on .st{opacity:1; transition-delay:180ms}
+.dn:active .kb{width:30px; transition:transform 420ms var(--move), width 70ms var(--press), box-shadow 420ms var(--move)}
+.dn.on:active .kb{transform:translateX(26px)}
+body.capture .dn{display:none}
 .dial .disc{position:absolute; inset:0; border-radius:50%; background:url(tex/grain.png) 0 0/256px 256px, var(--bg); box-shadow:var(--sh-dial)}
 .dial .face{position:absolute; inset:12px; border-radius:50%; background-color:var(--face); box-shadow:var(--sh-face)}
 .dial svg.sd{position:absolute; inset:0; overflow:visible}
@@ -352,6 +375,9 @@ body.boot .mnd{opacity:0}
   border-radius:var(--r-panel); background:url(tex/grain.png) 0 0/256px 256px, linear-gradient(180deg, var(--tray), var(--tray2) 40%); box-shadow:var(--sh-tray);
   transition:height var(--t-move) var(--move), flex-basis var(--t-move) var(--move), margin-top var(--t-move) var(--move), opacity var(--t-slow) var(--ease)}
 .slist{position:relative; flex:1; min-height:0; overflow:hidden}
+/* 띠가 구르는 동안 (device.js 의 rolling) 줄은 손을 받지 않는다 - 손 밑을 지나가는 줄마다 떠올라 글자가 겹쳐 번지지 않게.
+   휠 · 끌기는 판 자체가 받는다 */
+.rolling *{pointer-events:none !important}
 .slist::-webkit-scrollbar{display:none}
 .slist > .r:not(.x){transform-origin:0 0}
 /* 띠가 돌 때 쟁반의 첫 줄이 위 굴대(8)에 눌리지 않게 */
@@ -392,9 +418,20 @@ body.seaming{cursor:row-resize}
 .r .ex .e{height:var(--rh); border:0; background:none; padding:0; font:inherit; color:inherit; letter-spacing:inherit; cursor:pointer}
 .r .ex .e:hover, .r .ex .e:focus-visible{outline:0; color:var(--teal); text-decoration:underline; text-decoration-color:var(--accent); text-underline-offset:4px}
 .r .ex .e.go{justify-self:end; padding-left:8px; font-size:var(--fs-label); letter-spacing:var(--tr-label); color:var(--teal)}
-#drum .r .ex, #any-list .r .ex, #up .r .ex{grid-template-columns:40px}
+/* 홈의 세 목록 (2026-11-30 사용자): 손이 머문 줄은 시각 열의 그 자리에서 시각이 위로 굴러 빠지고 '고치기'가 아래에서 굴러 든다 -
+   시계 숫자 띠와 같은 움직임. 둘이 같은 자리에서 겹쳐 비치지 않게 반 박자 어긋난다 (빠지는 쪽이 먼저, 짧게) */
+#drum .r .ex, #any-list .r .ex{right:var(--doc)}
+#up .r .ex{right:0}
+#drum .r .ex, #any-list .r .ex, #up .r .ex{grid-template-columns:auto}
 #drum .r .ex > :first-child, #any-list .r .ex > :first-child, #up .r .ex > :first-child{display:none}
-#drum .r.slid .nm, #any-list .r.slid .nm, #up .r.slid .nm{-webkit-mask-image:linear-gradient(to right, #000 calc(100% - 76px), transparent calc(100% - 52px)); mask-image:linear-gradient(to right, #000 calc(100% - 76px), transparent calc(100% - 52px))}
+#drum .r .ex > .go, #any-list .r .ex > .go, #up .r .ex > .go{padding-left:0; font-size:var(--fs-time); letter-spacing:var(--tr-time); overflow:visible;
+  transform:translateY(9px); transition:transform 140ms var(--ease-exit), opacity 100ms var(--ease-exit)}
+#drum .r.slid .ex > .go, #any-list .r.slid .ex > .go, #up .r.slid .ex > .go{transform:none; transition:transform 260ms var(--move) 90ms, opacity 180ms var(--ease) 90ms}
+#drum .r > .tm, #any-list .r > .tm, #up .r > .tm{transition:color var(--t-slow) var(--ease), transform 260ms var(--move) 90ms, opacity 180ms var(--ease) 90ms}
+#drum .r.slid > .tm, #any-list .r.slid > .tm, #up .r.slid > .tm{transform:translateY(-9px); opacity:0; pointer-events:none;
+  transition:color var(--t-slow) var(--ease), transform 140ms var(--ease-exit), opacity 100ms var(--ease-exit)}
+#drum .r.slid .nm, #any-list .r.slid .nm, #up .r.slid .nm{-webkit-mask-image:none; mask-image:none}
+#drum .r.slid .nt, #any-list .r.slid .nt, #up .r.slid .nt{text-overflow:ellipsis}
 .r.fold{height:0 !important; opacity:0; overflow:hidden; pointer-events:none; transition:height 240ms var(--move), opacity 160ms var(--ease)}
 /* 손의 자: 손이 머문 줄 밑의 옅은 면 하나가 줄에서 줄로 미끄러진다 (app.js 의 ruleTo). 판 끝에서 8 안쪽, 모서리 6 */
 .ruler{position:absolute; left:0; top:0; width:100%; height:var(--rh); z-index:0; pointer-events:none; opacity:0; clip-path:inset(0 8px round 6px);
@@ -671,7 +708,7 @@ body.seaming{cursor:row-resize}
 .srow{position:relative; flex:0 0 auto; min-height:48px; margin:0 var(--doc); display:flex; align-items:center; gap:16px}
 .srow:has(.sl span:not(:empty)){min-height:64px}
 .srow::after{content:""; position:absolute; left:0; right:0; bottom:0; height:1px; background-color:var(--hair)}
-.srow:has(+ .gh)::after, .srow:has(+ .sfoot)::after{display:none}
+.srow:has(+ .gh)::after, .srow:has(+ .sfoot)::after, .srow:has(+ .srow[hidden] + .sfoot)::after{display:none}
 .srow + .gh{margin-top:16px}
 .sl{flex:1; min-width:0; display:flex; flex-direction:column; gap:8px; white-space:nowrap}
 .sl b{font-weight:var(--w-sec); font-size:var(--fs-lead); letter-spacing:var(--tr-lead); color:var(--text)}
@@ -685,6 +722,8 @@ body.seaming{cursor:row-resize}
 .seg button:hover{color:var(--text)}
 .seg button.on{color:var(--text); font-weight:var(--w-pri); background-color:var(--today); box-shadow:var(--sh-key)}
 .sbtns{display:flex; gap:8px}
+/* 글자 단추의 안쪽 여백만큼 내어 위 단추들의 오른끝에 글자를 맞춘다 */
+#sync-del{margin-right:-4px}
 /* 판 아래 줄: 넘치면 말을 줄이지 않고 두 줄로 접는다 (글자가 '업…' 처럼 잘려 읽히지 않게). 닫기는 늘 마지막 줄 오른끝 */
 .sfoot{position:absolute; left:var(--doc); right:var(--doc); bottom:0; min-height:72px; padding:16px 0 calc(16px + 4px); display:flex; flex-wrap:wrap; align-items:center; align-content:flex-end;
   gap:4px 16px; white-space:nowrap; font-size:var(--fs-label); letter-spacing:var(--tr-label); color:var(--text2)}

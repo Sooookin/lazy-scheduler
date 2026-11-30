@@ -547,8 +547,9 @@ function dateBand(k){
   el._k = k;
   const d = dObj(k);
   el.setAttribute('aria-label', mdw(k));
-  el.innerHTML = '<span class="dn2">' + (d.getMonth() + 1) + '.' + pad2(d.getDate()) + '</span><span class="wd">' + WD[(d.getDay() + 6) % 7] + '</span>';
-  optRun(el.querySelector('.dn2'), '500 13px Paperlogy', 2.1, .2);
+  /* 요일은 영문 세 글자 (한글 요일은 13 에서 획이 몰려 자글자글했다 - 2026-11-30), 위에 작게 · 아래에 날짜 16 */
+  el.innerHTML = '<span class="wd">' + WDE[d.getDay()] + '</span><span class="dn2">' + (d.getMonth() + 1) + '.' + pad2(d.getDate()) + '</span>';
+  optRun(el.querySelector('.dn2'), '500 16px "Manrope L", Paperlogy', 2.6, .3);
 }
 
 let lastLoad = 0;                   /* 마지막으로 새로 읽은 때 (ms) */
@@ -1975,7 +1976,7 @@ const addDay = (k, n) => { const d = dObj(k); d.setDate(d.getDate() + n); return
 
 
 /* ══════════ 글자 모양 ══════════
-   날짜 · 요일 · 달은 영문 세 글자(Inter)로, 숫자와 이름은 Paperlogy 로. Paperlogy 숫자는 너비가 같아 시각 열이 흔들리지 않는다. */
+   날짜 · 요일 · 달은 영문 세 글자로. 숫자 · 영문은 Manrope (숫자는 너비가 같게 박아 두어 시각 열이 흔들리지 않는다), 이름의 한글은 Paperlogy. */
 const WDE = ['SUN','MON','TUE','WED','THU','FRI','SAT'];
 const MON = ['JAN','FEB','MAR','APR','MAY','JUN','JUL','AUG','SEP','OCT','NOV','DEC'];
 const MONTH = ['January','February','March','April','May','June','July','August','September','October','November','December'];
@@ -2349,7 +2350,7 @@ function drawDrum(m, anyN){
       k = keyOf(i) + (e.lens && i._alt ? '#alt' : '') + (i._tri ? '#tri' : '');
       el = rowEl(i, {lab:e.lab, cls:e.lens ? 'lens' + (i._alt ? ' alt' : '') + (i._fin ? ' fin' : '') + (i._eve ? ' eve' : '') : '', inert:!!i._inert, noDot:!!i._inert && !i._fin});
       if(e.lens){ el.insertAdjacentHTML('beforeend', lensActs(i)); el.insertAdjacentHTML('beforeend', lensBarHTML(i, R)); }
-      if(e.lens) optRun(el.querySelector('.tm span:last-child'), '500 16px Paperlogy', 2.9, .3);
+      if(e.lens) optRun(el.querySelector('.tm span:last-child'), '500 16px "Manrope L", Paperlogy', 2.9, .3);
       /* 렌즈의 시각 = 미루기 (갈 곳은 그 자리에 펼친다) */
       if(e.lens && i.time && !(i._eve || i._tri || i._alt || i._inert || doneNow(i) || i.ghost || !i.id)){
         const t = el.querySelector('.tm');
@@ -2405,7 +2406,7 @@ function drawDrum(m, anyN){
 }
 const drumBelt = () => drawDrum._B || (drawDrum._B = Belt($('#drum'), {
   leaves:':scope > .r:not(.gone), :scope > .gp:not(.gone), :scope > .lensbg', pos:el => el._y == null ? null : el._y,
-  end:() => drawDrum._total || 0, stopsFn:() => drawDrum._stops || [], rt:DRUM_RT, rb:DRUM_RB, noDrag:'.r, .gp',
+  end:() => drawDrum._total || 0, stopsFn:() => drawDrum._stops || [], rt:DRUM_RT, rb:DRUM_RB, noDrag:'.r, .gp', onRoll:beltRoll,
   onMove:user => { if(!user) return; DRUM_USER = true; ruleTo(null); slideClose(true); clearTimeout(_wBack); if(!drumCard().matches(':hover')) drumBack(); }}));
 
 /* ══════════ 렌즈의 홈 막대 (남은 시간) ══════════
@@ -2657,12 +2658,14 @@ function drawUp(o, gh, echo){
   clearTimeout(drawUp._t); drawUp._t = setTimeout(() => upBelt().measure(), 280);
 }
 let _UPB = null;
+/* 띠가 구르기 시작하면 (손으로든 제자리로 돌아가든) 떠오른 줄과 손의 자를 거둔다 - 굴러가는 줄 위에 남아 함께 미끄러지지 않게 */
+function beltRoll(){ ruleTo(null); if(!ROP) slideClose(true); }
 /* 언제든 쟁반도 띠 (2026-11-30): 한 줄씩 멈추고, 넘칠 때만 굴대 */
 const anyBelt = () => drawToday._AB || (drawToday._AB = Belt($('#any-list'), {leaves:':scope > .r', stops:':scope > .r', rt:8, rb:24, noDrag:'.r',
   end:() => { let m = 0; for(const c of $('#any-list').children) if(c.classList.contains('r')) m = Math.max(m, c.offsetTop + c.offsetHeight); return m; },
-  onMove:user => { if(user){ ruleTo(null); slideClose(true); } }}));
+  onRoll:beltRoll, onMove:user => { if(user){ ruleTo(null); slideClose(true); } }}));
 const upBelt = () => _UPB || (_UPB = Belt($('#up'), {content:':scope > .fc', leaves:'.fc > .wk, .fc > .dd, .fc > .dg > .dgn, .fc > .dg > .dgr > .r, .fc > .empty',
-  stops:'.fc > .dg', rt:10, rb:48, noDrag:'.r, .dgn', onMove:user => { if(user){ ruleTo(null); slideClose(true); } }}));
+  stops:'.fc > .dg', rt:10, rb:48, noDrag:'.r, .dgn', onRoll:beltRoll, onMove:user => { if(user){ ruleTo(null); slideClose(true); } }}));
 /* ══════════ 오늘 화면 전체 ══════════ */
 let _holdT = 0;
 function drawToday(){
@@ -2824,6 +2827,8 @@ function whenEl(el){
   return [tm, i.time && tm.textContent.includes(i.time) ? 'time' : 'date'];
 }
 function slideMark(el){
+  /* 홈의 세 목록은 시각 자리에 '고치기'가 서므로 시각을 그 자리에서 고치는 값으로 만들지 않는다 (style.css) */
+  if(el.closest('#drum, #any-list, #up')) return;
   const w = whenEl(el);
   if(w) w[0].dataset.e = w[1];
 }
@@ -3780,13 +3785,30 @@ $('#s-upd-btn').onclick = e => {
   api('/api/update/check', {}).then(paintUpdate).catch(err => say(err.message));
 };
 
+/* ══════════ 낮 · 밤 스위치 (해시계 밑) ══════════
+   누르면 지금 빛의 반대로 못 박는다 (설정의 화면 모드 낮 · 밤). '자동'(Windows 를 따름)은 설정에만 남는다 -
+   자동일 때도 스위치는 지금의 빛을 그대로 보여 준다. sky.js 의 relight 가 빛이 바뀔 때마다 paintDN 을 부른다 */
+function paintDN(){
+  const b = $('#daynight');
+  if(!b) return;
+  const on = wantDark() >= .5;
+  b.classList.toggle('on', on);
+  b.setAttribute('aria-checked', String(on));
+  b.title = on ? '낮으로' : '밤으로';
+}
+$('#daynight').addEventListener('click', () => {
+  const v = wantDark() >= .5 ? 'light' : 'dark';
+  themeTo(() => { THEME = v; });
+  saveSetting({theme:v}, '#s-theme');
+});
+
 /* ══════════ 동기화 ══════════
    로그인은 브라우저에서 사람이 마쳐야 끝난다. 시작만 부탁하고, 설정을 보는 동안 1.5초마다 진행을 묻는다. */
 let syncPoll = null;
 function paintSync(s){
   const msg = $('#sync-msg'), btn = $('#sync-btn'), now = $('#sync-now'), del = $('#sync-del');
   btn.disabled = false;
-  now.hidden = del.hidden = !(s.configured && s.signed_in);
+  now.hidden = $('#sync-del-row').hidden = !(s.configured && s.signed_in);
   now.disabled = del.disabled = !!s.syncing;
   if(!s.configured){ msg.textContent = '동기화 설정이 없는 빌드입니다'; btn.hidden = true; return; }
   btn.hidden = false;
