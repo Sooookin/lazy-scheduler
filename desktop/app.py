@@ -29,6 +29,17 @@ DRAIN_WAIT = 0.25               # 그때 기다릴 시간(초)
 TOKEN_HEADER = ipc.TOKEN_HEADER
 TOKEN_SLOT = b"__TM_TOKEN__"    # index.html 에서 비밀값으로 바꿔 끼울 자리
 OS_SLOT = b"__TM_OS__"          # index.html 의 data-os: 화면이 운영체제에 맞춰 단추 자리 · 말을 고른다
+FOLD_SLOT = b"__TM_FOLD__"      # index.html 의 data-fold: 계기판을 접어 둔 채인가 (창이 window.json 에 적어 둔다)
+
+
+def folded():
+    """창이 계기판을 접어 둔 채인가. 창의 폭과 화면의 접힘이 어긋나지 않게 창 프로세스가 적어 둔 것(window.json)을
+    화면을 내줄 때 심어 첫 그림부터 맞게 한다 (화면의 localStorage 는 창이 다시 그리기 전에 읽을 수 없다)."""
+    try:
+        with open(paths.WINDOW_FILE, encoding="utf-8") as f:
+            return int(json.load(f).get("fold", 0)) > 0
+    except Exception:
+        return False
 WEEK = "월화수목금토일"
 # HTTP API 의 약속 번호. 응답 형식을 깨는 변경(필드를 빼거나 뜻을 바꿈)을 하면 올린다.
 # 필드를 더하는 것은 깨는 변경이 아니다. 다른 화면(휴대폰 앱 등)은 /api/ping 으로 확인한다.
@@ -399,6 +410,7 @@ class Handler(BaseHTTPRequestHandler):
         if ext == "html":
             data = data.replace(TOKEN_SLOT, paths.ipc_token().encode("ascii"))
             data = data.replace(OS_SLOT, platforms.OS.encode("ascii"))
+            data = data.replace(FOLD_SLOT, b"1" if folded() else b"0")
         # 화면 파일(html·css·js)은 no-store 여야 업데이트가 바로 보인다. 글꼴은
         # 한 벌에 160KB 짜리 한글 세 벌이라 창을 열 때마다 480KB 를 다시 받고
         # 다시 해석하고 있었다. 글꼴은 좀처럼 바뀌지 않으므로 하루 동안 들고 있게 한다

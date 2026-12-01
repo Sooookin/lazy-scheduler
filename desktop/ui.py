@@ -3,7 +3,7 @@
 
 창을 옮기고 · 늘리고 · 숨기고 · 확대하는 일은 운영체제마다 달라 platforms/<os>/window.py 가 한다.
 """
-import hashlib, os, socket, sys, threading, time, traceback
+import hashlib, json, os, socket, sys, threading, time, traceback
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 import webview
@@ -43,6 +43,21 @@ class Api:
     def capture_fit(self, h):
         window.fit_capture(max(56, min(560, int(h))))
 
+    def fold(self, on, quiet=False):
+        """계기판(왼쪽 열)을 접었다 · 폈다 (app.js 의 setFold). 창 자체가 그 폭만큼 좁아지고 넓어진다.
+
+        접을 때는 화면의 판들이 먼저 왼쪽으로 옮겨 가고 창의 오른쪽 가장자리가 같은 곡선으로 조금 늦게 따라온다 -
+        잘려 나가는 것은 판들이 떠난 빈 바닥뿐이다. 펼 때는 가장자리가 먼저 나가고 판들이 뒤따른다.
+        창 움직임이 끝날 때까지 돌아오지 않는다 (다리 호출은 저마다 스레드라 기다려도 된다).
+        돌려주는 값: 창이 실제로 움직였으면 True (최대화 중이면 False - 화면 안에서만 넓어진다).
+        """
+        return fold_to(bool(on), quiet=bool(quiet))
+
+    def set_bg(self, color):
+        """창 바탕색 (밤낮이 바뀌면 화면이 알려 온다). 창을 넓히는 순간 새로 드러난 곳이 그 빛으로 칠해져 번쩍이지 않게."""
+        if isinstance(color, str) and len(color) == 7 and color[0] == "#" and hasattr(window, "set_bg"):
+            window.set_bg(color)
+
     def set_badge(self, n):
         """작업 표시줄 단추에 놓친 일의 수 (화면이 그릴 때마다 알려 온다)."""
         if hasattr(window, "set_overlay"):
@@ -75,7 +90,79 @@ MIN_W, MIN_H = 720, 480
 # 2026-11 해시계 판: 기본 배율 0.92 (사용자 - 글자 · 판이 함께 조금 더 작고 단정하게). 창을 키워도 0.92 그대로,
 # 기준(BASE)보다 줄이면 0.75 까지 함께 줄어든다
 ZOOM_MIN, ZOOM_MAX = 0.75, 0.92
-_zoom = [ZOOM_MAX]
+# 지금 웹 보기에 걸린 배율. WebView2 는 1.0 으로 시작한다 - 예전에는 여기를 ZOOM_MAX(0.92)로 두어 "이미 0.92" 로 여기고
+# 건너뛰는 바람에, 기본 크기의 창에서는 0.92 가 한 번도 걸리지 않았다 (2026-12-01 계기판 접기의 폭을 맞추다 찾음)
+_zoom = [1.0]
+
+
+# ── 계기판 접기 (2026-12-01 사용자: 접으면 창 자체가 준다) ──
+# 접은 만큼(논리 px)을 기억해 둔다 - 배율은 그만큼 넓은 창으로 셈하고 (접어도 글자 크기가 그대로),
+# 다음에 켤 때 처음부터 좁은 창으로 뜬다 (이 PC 에만: window.json). 화면에서는 왼쪽 열 240 이 띠 64 가 된다.
+FOLD_CSS = 240 - 64
+_fold = [0]
+_FOLD_FILE = paths.WINDOW_FILE
+
+
+def _bezier(x1, y1, x2, y2):
+    """CSS 의 cubic-bezier 와 같은 곡선 (창 가장자리가 화면의 판들과 같은 걸음으로 움직이게)."""
+    def at(t, a, b):
+        return 3 * (1 - t) ** 2 * t * a + 3 * (1 - t) * t * t * b + t ** 3
+
+    def f(u):
+        if u <= 0:
+            return 0.0
+        if u >= 1:
+            return 1.0
+        lo, hi = 0.0, 1.0
+        for _ in range(24):
+            t = (lo + hi) / 2
+            if at(t, x1, x2) < u:
+                lo = t
+            else:
+                hi = t
+        return at((lo + hi) / 2, y1, y2)
+    return f
+
+
+MOVE = _bezier(.22, 1, .36, 1)          # style.css 의 --move
+
+
+def _fold_load():
+    try:
+        with open(_FOLD_FILE, encoding="utf-8") as f:
+            d = int(json.load(f).get("fold", 0))
+        return d if 0 < d < 600 else 0
+    except Exception:
+        return 0
+
+
+def _fold_save():
+    try:
+        with open(_FOLD_FILE, "w", encoding="utf-8") as f:
+            json.dump({"fold": _fold[0]}, f)
+    except Exception:
+        pass
+
+
+def fold_to(on, quiet=False):
+    """접기(on) · 펴기. 화면의 움직임과 맞물린 시간표는 app.js 의 setFold 와 짝이다:
+    접기 - 판들이 --move 460ms 로 떠나고, 가장자리는 30ms 뒤 같은 곡선 430ms 로 따라온다.
+    펴기 - 가장자리가 곧바로 --move 400ms 로 나가고, 판들은 110ms 뒤에 (app.js 의 FOLD_LEAD) 따라 나온다."""
+    if on == bool(_fold[0]):
+        return False
+    if on:
+        size = window.client_size()          # 지금 걸린 배율이 아니라 이 창에 걸릴 배율로 (켜자마자는 아직 1.0 일 수 있다)
+        z = round(zoom_for(size[0], size[1]), 3) if size else _zoom[0]
+        d = int(round(FOLD_CSS * z))
+        _fold[0] = d                   # 줄이기 전에 - 줄어드는 동안에도 배율이 그대로
+        moved = window.fold(-d, quiet=quiet, ease=MOVE, delay=0.03, dur=0.43)
+    else:
+        d = _fold[0]
+        moved = window.fold(d, quiet=quiet, ease=MOVE, delay=0.0, dur=0.40)
+        _fold[0] = 0                   # 다 넓힌 뒤에 - 넓어지는 동안 배율이 줄었다 늘지 않게
+    _fold_save()
+    apply_zoom()
+    return moved
 
 
 def zoom_for(w, h):
@@ -83,15 +170,15 @@ def zoom_for(w, h):
     return max(ZOOM_MIN, min(ZOOM_MAX, min(w / float(BASE_W), h / float(BASE_H))))
 
 
-def apply_zoom(w=None, h=None):
-    """창 크기에 맞춰 화면 배율을 바꾼다. 거의 같으면 건드리지 않는다."""
+def apply_zoom(w=None, h=None, force=False):
+    """창 크기에 맞춰 화면 배율을 바꾼다. 거의 같으면 건드리지 않는다 (force: 페이지를 새로 읽었을 때 - 꼭 다시 건다)."""
     if w is None or h is None:
         size = window.client_size()
         if not size:
             return
         w, h = size
-    z = round(zoom_for(w, h), 3)
-    if abs(z - _zoom[0]) < 0.004:
+    z = round(zoom_for(w + _fold[0], h), 3)
+    if not force and abs(z - _zoom[0]) < 0.004:
         return
     _zoom[0] = z
     window.set_zoom(z)
@@ -325,11 +412,13 @@ def main():
         return
 
     _STAMP[0] = build_stamp()
+    _fold[0] = _fold_load()           # 접어 둔 채 껐으면 처음부터 좁은 창으로
+    window.fold_width(_fold[0])
     _WINDOW[0] = webview.create_window(
         paths.APP_NAME, SERVICE_URL, js_api=Api(),
         # 처음 크기는 위의 DEFAULT (배율 1). 가장자리를 끌어 늘리면 보이는 것이 늘고,
         # 기준(BASE)보다 줄이면 화면이 같은 비율로 줄어든다 (apply_zoom).
-        width=DEFAULT_W, height=DEFAULT_H, min_size=(MIN_W, MIN_H),
+        width=DEFAULT_W - _fold[0], height=DEFAULT_H, min_size=(MIN_W - _fold[0], MIN_H),
         background_color=tokens.LIGHT["base"],     # 첫 그림 전의 빈 창도 구멍 판의 빛 (흰 번쩍임이 없게)
         hidden="--hidden" in sys.argv or "--capture" in sys.argv,      # 자동 실행 때 미리 만들어만 둔다
         **window.CREATE_OPTS,
@@ -338,7 +427,7 @@ def main():
     # 최대화 · Win+방향키 · 가장자리 끌기 - 어떻게 바뀌든 크기가 바뀌면 배율을 맞춘다.
     # 페이지를 새로 읽어도 배율은 창에 남지만, 처음 한 번은 읽은 뒤에 맞춘다.
     _WINDOW[0].events.resized += lambda width, height: apply_zoom(width, height)
-    _WINDOW[0].events.loaded += lambda: apply_zoom()
+    _WINDOW[0].events.loaded += lambda: apply_zoom(force=True)
     if "--capture" in sys.argv:
         # 창 프로세스가 없을 때 전역 단축키를 눌렀다 - 큰 창은 숨긴 채로 두고 문장 칸만
         def _first_capture():
@@ -361,8 +450,12 @@ def main():
         threading.Thread(target=_first_focus, daemon=True).start()
 
     icon = paths.ICON
+    # 사생활 모드를 끈다 (2026-12-01). pywebview 의 기본은 사생활 모드라 화면의 localStorage 가 켤 때마다 비워져,
+    # 이 PC 에만 두는 것 - 언제든 칸의 줄 수(ls.shelf), 아침 · 저녁 인사를 오늘 이미 보였는지(ls.morn · ls.eve) - 를
+    # 껐다 켜면 잊었다 (같은 날 다시 켜면 인사가 또 떴다). 웹 보기의 저장소는 데이터 폴더 안 webview\ 에 둔다.
+    store = os.path.join(paths.DATA_DIR, "webview")
     try:
-        webview.start(icon=icon if os.path.exists(icon) else None)
+        webview.start(icon=icon if os.path.exists(icon) else None, private_mode=False, storage_path=store)
     except TypeError:
         webview.start()
 

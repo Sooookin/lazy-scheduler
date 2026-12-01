@@ -28,7 +28,7 @@
 :root{
   /* >>> tokens.py 가 만든다. 여기서 직접 고치지 말 것 (tools/gen_tokens.py) */
   /* 낮 · 밤의 재료. web/sky.js 가 여기서 읽어 --surface · --text · … 를 만든다. */
-  --lit-panel:#ebece9; --lit-night:#3a3b3b; --lit-base:#e4e5e1; --lit-base-n:#333434; --lit-today:#f8f9f6; --lit-today-n:#444546; --lit-tray:#dbdcd9; --lit-tray-n:#2c2d2d; --lit-tray2:#e0e1de; --lit-tray2-n:#2f302f; --lit-face:#e2eadd; --lit-face-n:#384039; --lit-dial:#f6f5f0; --lit-dial-n:#2e2f2f; --lit-dial2:#f2f1ec; --lit-dial2-n:#2a2b2b; --lit-plate:#d6e6d2; --lit-plate-n:#556a55; --lit-plate2:#c9dec4; --lit-plate2-n:#4d614d; --lit-plate3:#bfd8ba; --lit-plate3-n:#475b47; --lit-ink:#282a29; --lit-pale:#eeeee9; --lit-ink2:#606361; --lit-pale2:#b5b5ad; --lit-teal:#5a8466; --lit-teal-lit:#bbdac0; --lit-accent:#8fb89a; --lit-accent-lit:#a3c8aa; --lit-eng:#777972; --lit-eng-n:#dcdcd5; --lit-eng2:#777972; --lit-eng2-n:#c4c4bd; --lit-engk:#5f625d; --lit-engk-n:#d1d1c9; --lit-engkh:#464944; --lit-engkh-n:#eeeee9; --lit-enga:#6c977a; --lit-enga-n:#b9d8be; --lit-engl:#3c6147; --lit-engl-n:#f5f5ef; --lit-num:#7a8376; --lit-num-n:#a1a69c; --lit-ring:#a3a59c; --lit-ring-n:#8d8d86; --lit-ok:#bcd9c0; --lit-ok-n:#739b7a; --lit-hovf:#d9e9da; --lit-hovf-n:#4f5f50; --lit-lated:#e8bcb2; --lit-lated-n:#c6988e; --lit-late:#a86c60; --lit-late-lit:#e9b6ab; --lit-hol:#a86c60; --lit-hol-lit:#e9b6ab; --lit-danger:#a86c60; --lit-danger-lit:#e9b6ab; --lit-imp:#f1dc9c; --lit-imp-lit:#6b6243; --lit-stone:#3c3d38; --lit-stone-n:#d2d2ca; --lit-eye:#f4f4f0; --lit-eye-n:#97978f; --lit-pupil:#1a1a18; --lit-pupil-n:#1f1f1d; --lit-lid:#f4f4f0; --lit-lid-n:#7a7a73; --lit-hat:#9cc2a6; --lit-hat-n:#a3c8aa; --lit-brim:#f8f8f4; --lit-brim-n:#f1f1eb; --lit-shc:#2e3328; --lit-shc-n:#000000; --lit-arc:#8fb89a; --lit-arc-n:#a3c8aa; --lit-donem:#b0d2b6; --lit-donem-n:#739b7a; --lit-holef:#dcddd9; --lit-holef-n:#2c2d2d; --lit-sky1:#e6efe2; --lit-sky1-n:#2c3b32; --lit-sky2:#c7ddc2; --lit-sky2-n:#1f2923; --lit-sun:#fffbf0; --lit-sun-n:#eceee4; --lit-star:#e6eee2; --lit-star-n:#e6eee2;
+  --lit-panel:#ebece9; --lit-night:#6e6f6d; --lit-base:#e4e5e1; --lit-base-n:#696a69; --lit-today:#f8f9f6; --lit-today-n:#72736f; --lit-tray:#dbdcd9; --lit-tray-n:#55635a; --lit-tray2:#e0e1de; --lit-tray2-n:#59675d; --lit-face:#e2eadd; --lit-face-n:#5c6a5f; --lit-dial:#f6f5f0; --lit-dial-n:#536157; --lit-dial2:#f2f1ec; --lit-dial2-n:#4e5c52; --lit-plate:#d6e6d2; --lit-plate-n:#6b7d6f; --lit-plate2:#c9dec4; --lit-plate2-n:#657769; --lit-plate3:#bfd8ba; --lit-plate3-n:#607264; --lit-ink:#282a29; --lit-pale:#fafaf2; --lit-ink2:#606361; --lit-pale2:#e9eae2; --lit-teal:#5a8466; --lit-teal-lit:#dcf0df; --lit-accent:#8fb89a; --lit-accent-lit:#c3e2c8; --lit-eng:#777972; --lit-eng-n:#fafaf2; --lit-eng2:#777972; --lit-eng2-n:#eff0e8; --lit-engk:#5f625d; --lit-engk-n:#eeefe6; --lit-engkh:#464944; --lit-engkh-n:#fbfbf3; --lit-enga:#6c977a; --lit-enga-n:#e4f1e5; --lit-engl:#3c6147; --lit-engl-n:#fdfdf6; --lit-num:#7a8376; --lit-num-n:#e2e5db; --lit-ring:#a3a59c; --lit-ring-n:#d5d8ce; --lit-ok:#bcd9c0; --lit-ok-n:#a9cdb0; --lit-hovf:#d9e9da; --lit-hovf-n:#7a897d; --lit-lated:#e8bcb2; --lit-lated-n:#c6988e; --lit-late:#a86c60; --lit-late-lit:#f8d6ce; --lit-hol:#a86c60; --lit-hol-lit:#f8d6ce; --lit-danger:#a86c60; --lit-danger-lit:#f8d6ce; --lit-imp:#f1dc9c; --lit-imp-lit:#6b6243; --lit-stone:#3c3d38; --lit-stone-n:#d2d2ca; --lit-eye:#f4f4f0; --lit-eye-n:#97978f; --lit-pupil:#1a1a18; --lit-pupil-n:#1f1f1d; --lit-lid:#f4f4f0; --lit-lid-n:#7a7a73; --lit-hat:#9cc2a6; --lit-hat-n:#c3e2c8; --lit-brim:#f8f8f4; --lit-brim-n:#f1f1eb; --lit-shc:#2e3328; --lit-shc-n:#000000; --lit-arc:#8fb89a; --lit-arc-n:#d3ecd7; --lit-donem:#b0d2b6; --lit-donem-n:#a9cdb0; --lit-holef:#dcddd9; --lit-holef-n:#616261; --lit-sky1:#e6efe2; --lit-sky1-n:#6d7b6f; --lit-sky2:#c7ddc2; --lit-sky2-n:#657367; --lit-sun:#fffbf0; --lit-sun-n:#f3f3e9; --lit-star:#e6eee2; --lit-star-n:#e6eee2; --lit-mshd:#24312a;
   /* 낮의 기본값. 자바스크립트가 창 요소에 덮어쓴다. */
   --surface:#ebece9; --bg:#e4e5e1; --text:#282a29; --text2:#606361; --teal:#5a8466; --accent:#8fb89a;
   --base:#e4e5e1; --today:#f8f9f6; --tray:#dbdcd9; --tray2:#e0e1de; --face:#e2eadd; --dial:#f6f5f0; --dial2:#f2f1ec; --plate:#d6e6d2; --plate2:#c9dec4; --plate3:#bfd8ba; --eng:#777972; --eng2:#777972; --engk:#5f625d; --engkh:#464944; --enga:#6c977a; --engl:#3c6147; --num:#7a8376; --ring:#a3a59c; --ok:#bcd9c0; --hovf:#d9e9da; --lated:#e8bcb2; --stone:#3c3d38; --eye:#f4f4f0; --pupil:#1a1a18; --lid:#f4f4f0; --hat:#9cc2a6; --brim:#f8f8f4; --shc:#2e3328; --arc:#8fb89a; --donem:#b0d2b6; --holef:#dcddd9; --sky1:#e6efe2; --sky2:#c7ddc2; --sun:#fffbf0; --star:#e6eee2;
@@ -42,53 +42,56 @@
   /* 모서리 */
   --r:0px; --r-win:28px; --r-panel:12px; --r-key:10px; --r-small:6px; --r-lens:4px;
   /* 빛과 그늘: 낮(-0) · 밤(-1). sky.js 가 --dp-keys 의 이름마다 하나를 골라 --이름 으로 쓴다 */
-  --dp-keys:"gl gl-today hi lo sh-panel sh-today sh-low sh-tray sh-lens sh-key sh-press sh-band sh-band-dn sh-float sh-dial sh-face sh-well grv grv2 lip slit roll slot slotsh slotlip tk late-h tline tline0 sha hatsh stonehl holed holel hole-a e-l e-m e-s e-d sh-mound mshade mlight sh-sky sh-sun sh-win veil";
-  --dp-gl-0:linear-gradient(135deg,rgba(255,254,249,.4),rgba(255,254,249,0) 42%,rgba(67,69,60,.035)); --dp-gl-1:linear-gradient(135deg,rgba(255,255,255,.035),rgba(255,255,255,0) 42%,rgba(0,0,0,.06));
-  --dp-gl-today-0:linear-gradient(135deg,rgba(255,254,249,.35),rgba(255,254,249,0) 45%); --dp-gl-today-1:linear-gradient(135deg,rgba(255,255,255,.04),rgba(255,255,255,0) 45%);
-  --dp-hi-0:rgba(255,254,249,.92); --dp-hi-1:rgba(255,255,255,.065);
-  --dp-lo-0:rgba(97,99,86,.22); --dp-lo-1:rgba(0,0,0,.38);
-  --dp-sh-panel-0:-4px -4px 9px rgba(255,254,249,0.644),4px 5px 10px rgba(97,99,86,0.154),1px 1px 1.5px rgba(97,99,86,0.126),inset 1px 1px 0 rgba(255,254,249,0.665),inset -1px -1px 0 rgba(67,69,60,0.07),inset 3px 3px 7px rgba(255,254,249,0.28),inset -3px -3px 7px rgba(90,92,80,0.032),-4.5px -4.5px 10px rgba(255,254,249,0.368),4.5px 4.5px 10px rgba(90,92,80,0.076),-9px -9px 22px rgba(255,254,249,0.166),9px 9px 22px rgba(90,92,80,0.034); --dp-sh-panel-1:-4px -4px 9px rgba(255,255,255,0.028),4px 5px 10px rgba(0,0,0,0.315),1px 1px 1.5px rgba(0,0,0,0.266),inset 1px 1px 0 rgba(255,255,255,0.056),inset -1px -1px 0 rgba(0,0,0,0.21),inset 3px 3px 7px rgba(255,252,240,0.025),inset -3px -3px 7px rgba(0,0,0,0.096),-4.5px -4.5px 10px rgba(255,252,240,0.03),4.5px 4.5px 10px rgba(0,0,0,0.175),-9px -9px 22px rgba(255,252,240,0.015),9px 9px 22px rgba(0,0,0,0.084);
-  --dp-sh-today-0:inset 6px 6px 12px rgba(255,254,249,.8),inset -6px -6px 14px rgba(67,69,60,.10),-10px -10px 22px rgba(255,254,249,.92),11px 13px 26px rgba(97,99,86,.21),3px 4px 9px rgba(97,99,86,.11); --dp-sh-today-1:inset 6px 6px 12px rgba(255,255,255,.06),inset -6px -6px 14px rgba(0,0,0,.3),-10px -10px 22px rgba(255,255,255,.04),11px 13px 26px rgba(0,0,0,.5),3px 4px 9px rgba(0,0,0,.3);
-  --dp-sh-low-0:-3px -3px 7px rgba(255,254,249,0.63),2px 3px 5px rgba(97,99,86,0.14),.5px .5px 1px rgba(97,99,86,0.14),inset 1px 1px 0 rgba(255,254,249,0.665),inset -1px -1px 0 rgba(67,69,60,0.07),inset 2.4px 2.4px 5.6px rgba(255,254,249,0.26),inset -2.4px -2.4px 5.6px rgba(90,92,80,0.028),-3.6px -3.6px 8px rgba(255,254,249,0.36),3.6px 3.6px 8px rgba(90,92,80,0.068),-7.2px -7.2px 17.6px rgba(255,254,249,0.162),7.2px 7.2px 17.6px rgba(90,92,80,0.031); --dp-sh-low-1:-3px -3px 7px rgba(255,255,255,0.025),2px 3px 5px rgba(0,0,0,0.28),.5px .5px 1px rgba(0,0,0,0.28),inset 1px 1px 0 rgba(255,255,255,0.056),inset -1px -1px 0 rgba(0,0,0,0.21),inset 2.4px 2.4px 5.6px rgba(255,252,240,0.023),inset -2.4px -2.4px 5.6px rgba(0,0,0,0.084),-3.6px -3.6px 8px rgba(255,252,240,0.029),3.6px 3.6px 8px rgba(0,0,0,0.156),-7.2px -7.2px 17.6px rgba(255,252,240,0.014),7.2px 7.2px 17.6px rgba(0,0,0,0.075);
-  --dp-sh-tray-0:inset 3px 4px 8px rgba(97,99,86,0.168),inset 1px 1px 1.5px rgba(97,99,86,0.14),inset -3px -3px 7px rgba(255,254,249,0.595),0 1px 0 rgba(255,254,249,0.63),0 -1px 0 rgba(97,99,86,0.07),inset 4.5px 4.5px 10px rgba(90,92,80,0.08),inset 9px 9px 22px rgba(90,92,80,0.032),inset -4.5px -4.5px 10px rgba(255,254,249,0.34); --dp-sh-tray-1:inset 3px 4px 8px rgba(0,0,0,0.35),inset 1px 1px 1.5px rgba(0,0,0,0.28),inset -3px -3px 7px rgba(255,255,255,0.025),0 1px 0 rgba(255,255,255,0.035),0 -1px 0 rgba(0,0,0,0.21),inset 4.5px 4.5px 10px rgba(0,0,0,0.176),inset 9px 9px 22px rgba(0,0,0,0.08),inset -4.5px -4.5px 10px rgba(255,252,240,0.024);
-  --dp-sh-lens-0:-4px -4px 8px rgba(255,254,249,.95),4px 5px 11px rgba(90,92,80,.32),1px 1.5px 2px rgba(90,92,80,.26),inset 1px 1px 0 rgba(255,254,249,.9),inset -1px -1px 0 rgba(90,92,80,.16); --dp-sh-lens-1:-4px -4px 8px rgba(255,252,240,.05),4px 5px 11px rgba(0,0,0,.55),1px 1.5px 2px rgba(0,0,0,.45),inset 1px 1px 0 rgba(255,252,240,.16),inset -1px -1px 0 rgba(0,0,0,.3);
-  --dp-sh-key-0:-2.5px -2.5px 5px rgba(255,254,249,.92),2.5px 2.5px 5px rgba(97,99,86,.22),.5px .5px 1px rgba(97,99,86,.22),inset .5px .5px 0 rgba(255,254,249,.75),inset -.5px -.5px 0 rgba(67,69,60,.1),inset 0 0 0 rgba(97,99,86,0),inset 0 0 0 rgba(255,254,249,0); --dp-sh-key-1:-2.5px -2.5px 5px rgba(255,255,255,.065),2.5px 2.5px 5px rgba(0,0,0,.38),.5px .5px 1px rgba(0,0,0,.38),inset .5px .5px 0 rgba(255,255,255,.09),inset -.5px -.5px 0 rgba(0,0,0,.3),inset 0 0 0 rgba(0,0,0,0),inset 0 0 0 rgba(255,255,255,0);
-  --dp-sh-press-0:0 0 0 rgba(255,254,249,0),0 0 0 rgba(97,99,86,0),0 0 0 rgba(97,99,86,0),inset 0 0 0 rgba(255,254,249,0),inset 0 0 0 rgba(97,99,86,0),inset 2px 2px 5px rgba(97,99,86,.22),inset -2px -2px 5px rgba(255,254,249,.92); --dp-sh-press-1:0 0 0 rgba(255,255,255,0),0 0 0 rgba(0,0,0,0),0 0 0 rgba(0,0,0,0),inset 0 0 0 rgba(255,255,255,0),inset 0 0 0 rgba(0,0,0,0),inset 2px 2px 5px rgba(0,0,0,.38),inset -2px -2px 5px rgba(255,255,255,.065);
-  --dp-sh-band-0:-4px -4px 9px rgba(255,254,249,.92),4px 5px 10px rgba(97,99,86,.22),1px 1px 1.5px rgba(97,99,86,.18),inset 1px 1px 0 rgba(255,254,249,.95),inset -1px -1px 0 rgba(67,69,60,.1),inset 0 0 0 rgba(97,99,86,0),inset 0 0 0 rgba(255,254,249,0); --dp-sh-band-1:-4px -4px 9px rgba(255,255,255,.04),4px 5px 10px rgba(0,0,0,.45),1px 1px 1.5px rgba(0,0,0,.38),inset 1px 1px 0 rgba(255,255,255,.08),inset -1px -1px 0 rgba(0,0,0,.3),inset 0 0 0 rgba(0,0,0,0),inset 0 0 0 rgba(255,255,255,0);
-  --dp-sh-band-dn-0:-1px -1px 3px rgba(255,254,249,.7),1px 1.5px 3px rgba(97,99,86,.14),.5px .5px 1px rgba(97,99,86,.14),inset 1px 1px 0 rgba(255,254,249,.5),inset -1px -1px 0 rgba(67,69,60,.06),inset 2px 2.5px 6px rgba(97,99,86,.2),inset -2px -2px 6px rgba(255,254,249,.8); --dp-sh-band-dn-1:-1px -1px 3px rgba(255,255,255,.03),1px 1.5px 3px rgba(0,0,0,.3),.5px .5px 1px rgba(0,0,0,.3),inset 1px 1px 0 rgba(255,255,255,.04),inset -1px -1px 0 rgba(0,0,0,.2),inset 2px 2.5px 6px rgba(0,0,0,.34),inset -2px -2px 6px rgba(255,255,255,.04);
-  --dp-sh-float-0:inset 1px 1px 0 rgba(255,254,249,.95),inset -1px -1px 0 rgba(67,69,60,.08),0 0 0 .5px rgba(67,69,60,.1),2px 3px 4px rgba(97,99,86,.16),8px 14px 30px -4px rgba(67,69,60,.3); --dp-sh-float-1:inset 1px 1px 0 rgba(255,255,255,.08),inset -1px -1px 0 rgba(0,0,0,.3),0 0 0 .5px rgba(0,0,0,.5),2px 3px 4px rgba(0,0,0,.4),8px 14px 30px -4px rgba(0,0,0,.6);
-  --dp-sh-dial-0:-5px -5px 12px rgba(255,254,249,0.644),5px 5px 12px rgba(97,99,86,0.154),inset 3.3px 3.3px 7.7px rgba(255,254,249,0.28),inset -3.3px -3.3px 7.7px rgba(90,92,80,0.032),-4.95px -4.95px 11px rgba(255,254,249,0.368),4.95px 4.95px 11px rgba(90,92,80,0.076),-9.9px -9.9px 24.2px rgba(255,254,249,0.166),9.9px 9.9px 24.2px rgba(90,92,80,0.034); --dp-sh-dial-1:-5px -5px 12px rgba(255,255,255,0.045),5px 5px 12px rgba(0,0,0,0.266),inset 3.3px 3.3px 7.7px rgba(255,252,240,0.025),inset -3.3px -3.3px 7.7px rgba(0,0,0,0.096),-4.95px -4.95px 11px rgba(255,252,240,0.03),4.95px 4.95px 11px rgba(0,0,0,0.175),-9.9px -9.9px 24.2px rgba(255,252,240,0.015),9.9px 9.9px 24.2px rgba(0,0,0,0.084);
-  --dp-sh-face-0:inset 3px 3px 7px rgba(97,99,86,0.154),inset -3px -3px 7px rgba(255,254,249,0.644),inset 4.05px 4.05px 9px rgba(90,92,80,0.08),inset 8.1px 8.1px 19.8px rgba(90,92,80,0.032),inset -4.05px -4.05px 9px rgba(255,254,249,0.36); --dp-sh-face-1:inset 3px 3px 7px rgba(0,0,0,0.266),inset -3px -3px 7px rgba(255,255,255,0.045),inset 4.05px 4.05px 9px rgba(0,0,0,0.176),inset 8.1px 8.1px 19.8px rgba(0,0,0,0.08),inset -4.05px -4.05px 9px rgba(255,252,240,0.025);
-  --dp-sh-well-0:inset 1.5px 1.5px 3px rgba(97,99,86,0.154),inset -1.5px -1.5px 2px rgba(255,254,249,0.63),inset 1.8px 1.8px 4px rgba(90,92,80,0.08),inset 3.6px 3.6px 8.8px rgba(90,92,80,0.032),inset -1.8px -1.8px 4px rgba(255,254,249,0.34); --dp-sh-well-1:inset 1.5px 1.5px 3px rgba(0,0,0,0.315),inset -1.5px -1.5px 2px rgba(255,255,255,0.035),inset 1.8px 1.8px 4px rgba(0,0,0,0.176),inset 3.6px 3.6px 8.8px rgba(0,0,0,0.08),inset -1.8px -1.8px 4px rgba(255,252,240,0.024);
-  --dp-grv-0:rgba(97,99,86,.32); --dp-grv-1:rgba(0,0,0,.45);
-  --dp-grv2-0:rgba(97,99,86,.15); --dp-grv2-1:rgba(0,0,0,.22);
-  --dp-lip-0:rgba(255,254,249,.95); --dp-lip-1:rgba(255,255,255,.07);
-  --dp-slit-0:rgba(70,72,62,.28); --dp-slit-1:rgba(0,0,0,.6);
-  --dp-roll-0:rgba(97,99,86,.10); --dp-roll-1:rgba(0,0,0,.26);
-  --dp-slot-0:rgba(71,73,63,.13); --dp-slot-1:rgba(0,0,0,.22);
-  --dp-slotsh-0:rgba(54,56,48,.3); --dp-slotsh-1:rgba(0,0,0,.45);
-  --dp-slotlip-0:rgba(255,254,249,.6); --dp-slotlip-1:rgba(255,255,255,.06);
+  --dp-keys:"gl gl-today hi lo sh-panel sh-today sh-low sh-tray sh-lens sh-key sh-press sh-band sh-band-dn sh-float sh-dial sh-face sh-well grv grv2 lip slit roll slot slotsh slotlip tk late-h tline tline0 sha hatsh stonehl holed holel hole-a e-l e-m e-s e-d sh-mound mshade mlight sh-sky sh-sun grain satin moon glow veil";
+  --dp-gl-0:linear-gradient(135deg,rgba(255,254,249,.4),rgba(255,254,249,0) 42%,rgba(67,69,60,.035)); --dp-gl-1:linear-gradient(135deg,rgba(255,255,255,0.07),rgba(255,255,255,0) 42%,rgba(0,0,0,0.048));
+  --dp-gl-today-0:linear-gradient(135deg,rgba(255,254,249,.35),rgba(255,254,249,0) 45%); --dp-gl-today-1:linear-gradient(135deg,rgba(255,255,255,0.08),rgba(255,255,255,0) 45%);
+  --dp-hi-0:rgba(255,254,249,.92); --dp-hi-1:rgba(255,255,255,0.13);
+  --dp-lo-0:rgba(97,99,86,.22); --dp-lo-1:rgba(0,0,0,0.304);
+  --dp-sh-panel-0:-4px -4px 9px rgba(255,254,249,0.644),4px 5px 10px rgba(97,99,86,0.154),1px 1px 1.5px rgba(97,99,86,0.126),inset 1px 1px 0 rgba(255,254,249,0.665),inset -1px -1px 0 rgba(67,69,60,0.07),inset 3px 3px 7px rgba(255,254,249,0.28),inset -3px -3px 7px rgba(90,92,80,0.032),-4.5px -4.5px 10px rgba(255,254,249,0.368),4.5px 4.5px 10px rgba(90,92,80,0.076),-9px -9px 22px rgba(255,254,249,0.166),9px 9px 22px rgba(90,92,80,0.034); --dp-sh-panel-1:-4px -4px 9px rgba(255,255,255,0.056),4px 5px 10px rgba(0,0,0,0.252),1px 1px 1.5px rgba(0,0,0,0.213),inset 1px 1px 0 rgba(255,255,255,0.112),inset -1px -1px 0 rgba(0,0,0,0.168),inset 3px 3px 7px rgba(255,252,240,0.025),inset -3px -3px 7px rgba(0,0,0,0.077),-4.5px -4.5px 10px rgba(255,252,240,0.03),4.5px 4.5px 10px rgba(0,0,0,0.14),-9px -9px 22px rgba(255,252,240,0.015),9px 9px 22px rgba(0,0,0,0.067);
+  --dp-sh-today-0:inset 6px 6px 12px rgba(255,254,249,.8),inset -6px -6px 14px rgba(67,69,60,.10),-10px -10px 22px rgba(255,254,249,.92),11px 13px 26px rgba(97,99,86,.21),3px 4px 9px rgba(97,99,86,.11); --dp-sh-today-1:inset 6px 6px 12px rgba(255,255,255,0.12),inset -6px -6px 14px rgba(0,0,0,0.24),-10px -10px 22px rgba(255,255,255,0.08),11px 13px 26px rgba(0,0,0,0.4),3px 4px 9px rgba(0,0,0,0.24);
+  --dp-sh-low-0:-3px -3px 7px rgba(255,254,249,0.63),2px 3px 5px rgba(97,99,86,0.14),.5px .5px 1px rgba(97,99,86,0.14),inset 1px 1px 0 rgba(255,254,249,0.665),inset -1px -1px 0 rgba(67,69,60,0.07),inset 2.4px 2.4px 5.6px rgba(255,254,249,0.26),inset -2.4px -2.4px 5.6px rgba(90,92,80,0.028),-3.6px -3.6px 8px rgba(255,254,249,0.36),3.6px 3.6px 8px rgba(90,92,80,0.068),-7.2px -7.2px 17.6px rgba(255,254,249,0.162),7.2px 7.2px 17.6px rgba(90,92,80,0.031); --dp-sh-low-1:-3px -3px 7px rgba(255,255,255,0.05),2px 3px 5px rgba(0,0,0,0.224),.5px .5px 1px rgba(0,0,0,0.224),inset 1px 1px 0 rgba(255,255,255,0.112),inset -1px -1px 0 rgba(0,0,0,0.168),inset 2.4px 2.4px 5.6px rgba(255,252,240,0.023),inset -2.4px -2.4px 5.6px rgba(0,0,0,0.067),-3.6px -3.6px 8px rgba(255,252,240,0.029),3.6px 3.6px 8px rgba(0,0,0,0.125),-7.2px -7.2px 17.6px rgba(255,252,240,0.014),7.2px 7.2px 17.6px rgba(0,0,0,0.06);
+  --dp-sh-tray-0:inset 3px 4px 8px rgba(97,99,86,0.168),inset 1px 1px 1.5px rgba(97,99,86,0.14),inset -3px -3px 7px rgba(255,254,249,0.595),0 1px 0 rgba(255,254,249,0.63),0 -1px 0 rgba(97,99,86,0.07),inset 4.5px 4.5px 10px rgba(90,92,80,0.08),inset 9px 9px 22px rgba(90,92,80,0.032),inset -4.5px -4.5px 10px rgba(255,254,249,0.34); --dp-sh-tray-1:inset 3px 4px 8px rgba(0,0,0,0.28),inset 1px 1px 1.5px rgba(0,0,0,0.224),inset -3px -3px 7px rgba(255,255,255,0.05),0 1px 0 rgba(255,255,255,0.07),0 -1px 0 rgba(0,0,0,0.168),inset 4.5px 4.5px 10px rgba(0,0,0,0.141),inset 9px 9px 22px rgba(0,0,0,0.064),inset -4.5px -4.5px 10px rgba(255,252,240,0.024);
+  --dp-sh-lens-0:-4px -4px 8px rgba(255,254,249,.95),4px 5px 11px rgba(90,92,80,.32),1px 1.5px 2px rgba(90,92,80,.26),inset 1px 1px 0 rgba(255,254,249,.9),inset -1px -1px 0 rgba(90,92,80,.16); --dp-sh-lens-1:-4px -4px 8px rgba(255,252,240,.05),4px 5px 11px rgba(0,0,0,0.44),1px 1.5px 2px rgba(0,0,0,0.36),inset 1px 1px 0 rgba(255,252,240,.16),inset -1px -1px 0 rgba(0,0,0,0.24);
+  --dp-sh-key-0:-2.5px -2.5px 5px rgba(255,254,249,.92),2.5px 2.5px 5px rgba(97,99,86,.22),.5px .5px 1px rgba(97,99,86,.22),inset .5px .5px 0 rgba(255,254,249,.75),inset -.5px -.5px 0 rgba(67,69,60,.1),inset 0 0 0 rgba(97,99,86,0),inset 0 0 0 rgba(255,254,249,0); --dp-sh-key-1:-2.5px -2.5px 5px rgba(255,255,255,0.13),2.5px 2.5px 5px rgba(0,0,0,0.304),.5px .5px 1px rgba(0,0,0,0.304),inset .5px .5px 0 rgba(255,255,255,0.18),inset -.5px -.5px 0 rgba(0,0,0,0.24),inset 0 0 0 rgba(0,0,0,0),inset 0 0 0 rgba(255,255,255,0);
+  --dp-sh-press-0:0 0 0 rgba(255,254,249,0),0 0 0 rgba(97,99,86,0),0 0 0 rgba(97,99,86,0),inset 0 0 0 rgba(255,254,249,0),inset 0 0 0 rgba(97,99,86,0),inset 2px 2px 5px rgba(97,99,86,.22),inset -2px -2px 5px rgba(255,254,249,.92); --dp-sh-press-1:0 0 0 rgba(255,255,255,0),0 0 0 rgba(0,0,0,0),0 0 0 rgba(0,0,0,0),inset 0 0 0 rgba(255,255,255,0),inset 0 0 0 rgba(0,0,0,0),inset 2px 2px 5px rgba(0,0,0,0.304),inset -2px -2px 5px rgba(255,255,255,0.13);
+  --dp-sh-band-0:-4px -4px 9px rgba(255,254,249,.92),4px 5px 10px rgba(97,99,86,.22),1px 1px 1.5px rgba(97,99,86,.18),inset 1px 1px 0 rgba(255,254,249,.95),inset -1px -1px 0 rgba(67,69,60,.1),inset 0 0 0 rgba(97,99,86,0),inset 0 0 0 rgba(255,254,249,0); --dp-sh-band-1:-4px -4px 9px rgba(255,255,255,0.08),4px 5px 10px rgba(0,0,0,0.36),1px 1px 1.5px rgba(0,0,0,0.304),inset 1px 1px 0 rgba(255,255,255,0.16),inset -1px -1px 0 rgba(0,0,0,0.24),inset 0 0 0 rgba(0,0,0,0),inset 0 0 0 rgba(255,255,255,0);
+  --dp-sh-band-dn-0:-1px -1px 3px rgba(255,254,249,.7),1px 1.5px 3px rgba(97,99,86,.14),.5px .5px 1px rgba(97,99,86,.14),inset 1px 1px 0 rgba(255,254,249,.5),inset -1px -1px 0 rgba(67,69,60,.06),inset 2px 2.5px 6px rgba(97,99,86,.2),inset -2px -2px 6px rgba(255,254,249,.8); --dp-sh-band-dn-1:-1px -1px 3px rgba(255,255,255,0.06),1px 1.5px 3px rgba(0,0,0,0.24),.5px .5px 1px rgba(0,0,0,0.24),inset 1px 1px 0 rgba(255,255,255,0.08),inset -1px -1px 0 rgba(0,0,0,0.16),inset 2px 2.5px 6px rgba(0,0,0,0.272),inset -2px -2px 6px rgba(255,255,255,0.08);
+  --dp-sh-float-0:inset 1px 1px 0 rgba(255,254,249,.95),inset -1px -1px 0 rgba(67,69,60,.08),0 0 0 .5px rgba(67,69,60,.1),2px 3px 4px rgba(97,99,86,.16),8px 14px 30px -4px rgba(67,69,60,.3); --dp-sh-float-1:inset 1px 1px 0 rgba(255,255,255,0.16),inset -1px -1px 0 rgba(0,0,0,0.24),0 0 0 .5px rgba(0,0,0,0.4),2px 3px 4px rgba(0,0,0,0.32),8px 14px 30px -4px rgba(0,0,0,0.48);
+  --dp-sh-dial-0:-5px -5px 12px rgba(255,254,249,0.644),5px 5px 12px rgba(97,99,86,0.154),inset 3.3px 3.3px 7.7px rgba(255,254,249,0.28),inset -3.3px -3.3px 7.7px rgba(90,92,80,0.032),-4.95px -4.95px 11px rgba(255,254,249,0.368),4.95px 4.95px 11px rgba(90,92,80,0.076),-9.9px -9.9px 24.2px rgba(255,254,249,0.166),9.9px 9.9px 24.2px rgba(90,92,80,0.034); --dp-sh-dial-1:-5px -5px 12px rgba(255,255,255,0.09),5px 5px 12px rgba(0,0,0,0.213),inset 3.3px 3.3px 7.7px rgba(255,252,240,0.025),inset -3.3px -3.3px 7.7px rgba(0,0,0,0.077),-4.95px -4.95px 11px rgba(255,252,240,0.03),4.95px 4.95px 11px rgba(0,0,0,0.14),-9.9px -9.9px 24.2px rgba(255,252,240,0.015),9.9px 9.9px 24.2px rgba(0,0,0,0.067);
+  --dp-sh-face-0:inset 3px 3px 7px rgba(97,99,86,0.154),inset -3px -3px 7px rgba(255,254,249,0.644),inset 4.05px 4.05px 9px rgba(90,92,80,0.08),inset 8.1px 8.1px 19.8px rgba(90,92,80,0.032),inset -4.05px -4.05px 9px rgba(255,254,249,0.36); --dp-sh-face-1:inset 3px 3px 7px rgba(0,0,0,0.213),inset -3px -3px 7px rgba(255,255,255,0.09),inset 4.05px 4.05px 9px rgba(0,0,0,0.141),inset 8.1px 8.1px 19.8px rgba(0,0,0,0.064),inset -4.05px -4.05px 9px rgba(255,252,240,0.025);
+  --dp-sh-well-0:inset 1.5px 1.5px 3px rgba(97,99,86,0.154),inset -1.5px -1.5px 2px rgba(255,254,249,0.63),inset 1.8px 1.8px 4px rgba(90,92,80,0.08),inset 3.6px 3.6px 8.8px rgba(90,92,80,0.032),inset -1.8px -1.8px 4px rgba(255,254,249,0.34); --dp-sh-well-1:inset 1.5px 1.5px 3px rgba(0,0,0,0.252),inset -1.5px -1.5px 2px rgba(255,255,255,0.07),inset 1.8px 1.8px 4px rgba(0,0,0,0.141),inset 3.6px 3.6px 8.8px rgba(0,0,0,0.064),inset -1.8px -1.8px 4px rgba(255,252,240,0.024);
+  --dp-grv-0:rgba(97,99,86,.32); --dp-grv-1:rgba(0,0,0,0.36);
+  --dp-grv2-0:rgba(97,99,86,.15); --dp-grv2-1:rgba(0,0,0,0.176);
+  --dp-lip-0:rgba(255,254,249,.95); --dp-lip-1:rgba(255,255,255,0.14);
+  --dp-slit-0:rgba(70,72,62,.28); --dp-slit-1:rgba(0,0,0,0.48);
+  --dp-roll-0:rgba(97,99,86,.10); --dp-roll-1:rgba(0,0,0,0.208);
+  --dp-slot-0:rgba(71,73,63,.13); --dp-slot-1:rgba(0,0,0,0.176);
+  --dp-slotsh-0:rgba(54,56,48,.3); --dp-slotsh-1:rgba(0,0,0,0.36);
+  --dp-slotlip-0:rgba(255,254,249,.6); --dp-slotlip-1:rgba(255,255,255,0.12);
   --dp-tk-0:rgba(38,39,34,.18); --dp-tk-1:rgba(229,238,237,.18);
   --dp-late-h-0:rgba(201,120,116,.18); --dp-late-h-1:rgba(214,150,146,.2);
-  --dp-tline-0:rgba(70,72,62,.36); --dp-tline-1:rgba(0,0,0,.55);
-  --dp-tline0-0:rgba(70,72,62,.36); --dp-tline0-1:rgba(0,0,0,.55);
+  --dp-tline-0:rgba(70,72,62,.36); --dp-tline-1:rgba(0,0,0,0.44);
+  --dp-tline0-0:rgba(70,72,62,.36); --dp-tline0-1:rgba(0,0,0,0.44);
   --dp-sha-0:.4; --dp-sha-1:.5;
-  --dp-hatsh-0:rgba(41,42,36,.32); --dp-hatsh-1:rgba(0,0,0,.3);
-  --dp-stonehl-0:rgba(255,254,249,.17); --dp-stonehl-1:rgba(255,255,255,.5);
-  --dp-holed-0:rgba(70,72,62,.30); --dp-holed-1:rgba(0,0,0,.55);
-  --dp-holel-0:rgba(255,254,249,.95); --dp-holel-1:rgba(255,255,255,.08);
-  --dp-hole-a-0:.5; --dp-hole-a-1:.52;
+  --dp-hatsh-0:rgba(41,42,36,.32); --dp-hatsh-1:rgba(0,0,0,0.24);
+  --dp-stonehl-0:rgba(255,254,249,.17); --dp-stonehl-1:rgba(255,255,255,0.5);
+  --dp-holed-0:rgba(70,72,62,.30); --dp-holed-1:rgba(0,0,0,0.44);
+  --dp-holel-0:rgba(255,254,249,.95); --dp-holel-1:rgba(255,255,255,0.16);
+  --dp-hole-a-0:.5; --dp-hole-a-1:.24;
   --dp-e-l-0:url(#eLD); --dp-e-l-1:url(#eLN);
   --dp-e-m-0:url(#eMD); --dp-e-m-1:url(#eMN);
   --dp-e-s-0:url(#eSD); --dp-e-s-1:url(#eSN);
   --dp-e-d-0:url(#eDD); --dp-e-d-1:url(#eDN);
-  --dp-sh-mound-0:inset 1px 1px 0 rgba(255,254,249,.85),inset -1px -1px 0 rgba(90,92,80,.12),1px 1.5px 2px rgba(90,92,80,.16),inset 6px 6px 12px rgba(255,254,249,0.28),inset -6px -6px 14px rgba(67,69,60,0.035),-10px -10px 22px rgba(255,254,249,0.322),11px 13px 26px rgba(97,99,86,0.073),3px 4px 9px rgba(97,99,86,0.038); --dp-sh-mound-1:inset 1px 1px 0 rgba(255,255,255,.07),inset -1px -1px 0 rgba(0,0,0,.3),1px 1.5px 2px rgba(0,0,0,.4),inset 6px 6px 12px rgba(255,255,255,0.021),inset -6px -6px 14px rgba(0,0,0,0.105),-10px -10px 22px rgba(255,255,255,0.014),11px 13px 26px rgba(0,0,0,0.175),3px 4px 9px rgba(0,0,0,0.105);
-  --dp-mshade-0:rgba(90,92,80,.22); --dp-mshade-1:rgba(0,0,0,.46);
+  --dp-sh-mound-0:inset 1px 1px 0 rgba(255,254,249,.85),inset -1px -1px 0 rgba(90,92,80,.12),1px 1.5px 2px rgba(90,92,80,.16),inset 6px 6px 12px rgba(255,254,249,0.28),inset -6px -6px 14px rgba(67,69,60,0.035),-10px -10px 22px rgba(255,254,249,0.322),11px 13px 26px rgba(97,99,86,0.073),3px 4px 9px rgba(97,99,86,0.038); --dp-sh-mound-1:inset 1px 1px 0 rgba(255,255,255,0.14),inset -1px -1px 0 rgba(0,0,0,0.24),1px 1.5px 2px rgba(0,0,0,0.32),inset 6px 6px 12px rgba(255,255,255,0.042),inset -6px -6px 14px rgba(0,0,0,0.084),-10px -10px 22px rgba(255,255,255,0.028),11px 13px 26px rgba(0,0,0,0.14),3px 4px 9px rgba(0,0,0,0.084);
+  --dp-mshade-0:rgba(90,92,80,.22); --dp-mshade-1:rgba(0,0,0,0.368);
   --dp-mlight-0:rgba(255,254,249,.85); --dp-mlight-1:rgba(255,252,240,.12);
-  --dp-sh-sky-0:inset 1.5px 1.5px 3px rgba(70,92,74,.28),inset -1px -1px 2px rgba(255,254,249,.8); --dp-sh-sky-1:inset 1.5px 1.5px 3px rgba(0,0,0,.6),inset -1px -1px 1.5px rgba(255,255,255,.06);
-  --dp-sh-sun-0:0 0 0 3px rgba(255,251,240,.5),0 0 12px 3px rgba(255,248,225,.85),1px 2px 3px rgba(90,92,80,.22); --dp-sh-sun-1:0 0 0 3px rgba(236,238,228,0),0 0 8px 1px rgba(236,238,228,.22),1px 2px 3px rgba(0,0,0,.45);
-  --dp-sh-win-0:inset 0 1.5px 2.5px rgba(90,92,80,.24),inset 0 -1px 0 rgba(255,254,249,.85),inset 0 0 0 .5px rgba(90,92,80,.14); --dp-sh-win-1:inset 0 1.5px 2.5px rgba(0,0,0,.5),inset 0 -1px 0 rgba(255,255,255,.06),inset 0 0 0 .5px rgba(0,0,0,.4);
-  --dp-veil-0:rgba(52,53,46,.22); --dp-veil-1:rgba(0,0,0,.42);
+  --dp-sh-sky-0:inset 1.5px 1.5px 3px rgba(70,92,74,.28),inset -1px -1px 2px rgba(255,254,249,.8); --dp-sh-sky-1:inset 1.5px 1.5px 3px rgba(0,0,0,.456),inset -1px -1px 2px rgba(255,254,249,.06);
+  --dp-sh-sun-0:0 0 0 3px rgba(255,251,240,.5),0 0 12px 3px rgba(255,248,225,.85),1px 2px 3px rgba(90,92,80,.22); --dp-sh-sun-1:0 0 0 0px rgba(255,251,240,0),0 0 9.5px 1.8px rgba(255,248,225,.45),1px 2px 3px rgba(0,0,0,.3);
+  --dp-grain-0:url(tex/grain.png); --dp-grain-1:none;
+  --dp-satin-0:url(tex/satin.png); --dp-satin-1:none;
+  --dp-moon-0:radial-gradient(120% 95% at 14% -8%,rgba(255,250,235,0),rgba(255,250,235,0) 70%); --dp-moon-1:radial-gradient(120% 95% at 14% -8%,rgba(255,250,235,.13),rgba(255,250,235,0) 70%);
+  --dp-glow-0:0 0 6px rgba(255,248,225,0); --dp-glow-1:0 0 6px rgba(255,248,225,.2);
+  --dp-veil-0:rgba(52,53,46,.22); --dp-veil-1:rgba(0,0,0,0.336);
   --ease:cubic-bezier(.2,.8,.2,1); --ease-move:cubic-bezier(.22,1,.36,1); --ease-exit:cubic-bezier(.4,0,1,1); --ease-pop:cubic-bezier(.34,1.56,.64,1);
   --t-fast:140ms; --t-med:220ms; --t-slow:320ms; --t-move:400ms;
   /* <<< tokens.py */
@@ -99,6 +102,11 @@
   /* 자세히 종이의 값 열 (이름표 + 값) */
   --namex:calc(56px + 12px + var(--dotw) + 12px);
   --side:240px; --gut:16px;
+  /* 계기판(왼쪽 열)이 차지하는 폭 - 접으면 64 (낮 · 밤 스위치의 폭), app.js 의 setFold */
+  --sidew:var(--side);
+  /* 면의 입자 크기: 512 타일을 160 CSS px 에 (2026-12-01 - 256 보다 고와 거의 매끈한 반무광으로 읽힌다). 밤에는 입자가 없다 (tokens.DEPTH 의 grain) */
+  --gsz:160px;
+  --grain:url(tex/grain.png); --satin:url(tex/satin.png); --moon:none; --glow:none;   /* sky.js 가 빛을 칠하기 전의 첫 그림 */
   --ko:"Manrope L","Paperlogy","Malgun Gothic",sans-serif;
   --mono:"Manrope L","Paperlogy","Malgun Gothic",sans-serif;
   --move:cubic-bezier(.22,1,.36,1);
@@ -112,9 +120,9 @@ html[data-os="mac"]{--wl:138px}
 *{box-sizing:border-box}
 [hidden]{display:none !important}
 html,body{height:100%}
-/* 무유 면의 고운 입자 (web/tex/grain.png: 512 타일을 256 으로 - 2배 화면에서 장치 화소 하나 크기. 얼룩이 생기지 않게 큰 결은 걸러 냈다) ·
-   유약 면(오늘 · 렌즈 · 시계 창)은 더 곱고 절반쯤 옅은 반무광 입자 (satin.png) */
-body{margin:0; overflow:hidden; user-select:none; color:var(--text); background:url(tex/grain.png) 0 0/256px 256px, var(--bg);
+/* 무유 면의 고운 입자 (web/tex/grain.png: 512 타일을 --gsz 160 으로 - 장치 화소보다 고와 매끈한 반무광으로 읽힌다. 큰 결은 걸러 냈다) ·
+   유약 면(오늘 · 렌즈 · 시계 창)은 더 곱고 절반쯤 옅은 반무광 입자 (satin.png). 밤에는 둘 다 없다 - var(--grain) · var(--satin) 을 sky.js 가 고른다 */
+body{margin:0; overflow:hidden; user-select:none; color:var(--text); text-shadow:var(--glow); background:var(--grain) 0 0/var(--gsz) var(--gsz), var(--moon) fixed, var(--bg);
   font-family:var(--ko); font-weight:var(--w-sec); font-size:var(--fs-body); letter-spacing:var(--tr-body); word-break:keep-all;
   -webkit-font-smoothing:antialiased; text-rendering:geometricPrecision}
 input,textarea{user-select:text}
@@ -125,7 +133,8 @@ button{font-family:inherit}
 .defs{position:absolute; width:0; height:0; overflow:hidden}
 
 /* 구멍 판: 창 전체 (device.js 의 PEG 가 판 · 단추 · 해시계를 피해 그린다) */
-#peg{position:fixed; inset:0; width:100%; height:100%; z-index:0; pointer-events:none}
+#peg, #peg-old{position:fixed; inset:0; width:100%; height:100%; z-index:0; pointer-events:none}
+#peg-old[hidden]{display:none}
 
 /* 창 가장자리 손잡이 (창 안에서 열었을 때만). 누르면 ui.py 가 창 크기를 바꾼다 */
 .grip{position:fixed; z-index:9999; display:none}
@@ -201,12 +210,12 @@ kbd{display:inline-flex; align-items:center; justify-content:center; min-width:2
 .side{position:fixed; left:var(--gut); top:48px; bottom:var(--gut); width:var(--side); z-index:2}
 /* 시계 칸: 솟은 판 (윗선 48 = 오른쪽 판들의 윗선). 시각과 날짜는 한 바탕선 위 */
 .band{position:absolute; left:0; top:0; width:100%; height:72px; padding:16px 16px 0; display:flex; justify-content:space-between; align-items:baseline;
-  border-radius:var(--r-panel); background:url(tex/grain.png) 0 0/256px 256px, var(--gl), var(--surface); box-shadow:var(--sh-panel)}
+  border-radius:var(--r-panel); background:var(--grain) 0 0/var(--gsz) var(--gsz), var(--gl), var(--surface); box-shadow:var(--sh-panel)}
 /* 시계 창 (사용자 8차 - Braun 탁상시계처럼): 바탕 판의 테 안 6 에 미색 법랑 문자판이 한 단 내려앉는다. 윤 없이 위아래 2% 만, 반무광 입자 */
 /* 테는 진짜 테두리 6 (투명 - 아래 판이 비친다): 위치로 6 을 띄우면 배율 0.92 × 화면 배율에서 양쪽이 따로 화소에 맞춰져 한쪽이 1화소 두꺼워진다.
    테두리 폭은 네 변이 같은 장치 화소로 맞춰지고, 창의 모서리(12 - 6 = 6)도 저절로 동심이 된다. 창의 명암(sh-win)은 안쪽 그림자라 창 안에만 그려진다 */
 .band::before{content:""; position:absolute; inset:0; border:6px solid transparent; border-radius:var(--r-panel); pointer-events:none;
-  background:url(tex/satin.png) 0 0/256px 256px padding-box, linear-gradient(180deg, var(--dial), var(--dial2)) padding-box; box-shadow:var(--sh-win)}
+  background:var(--satin) 0 0/var(--gsz) var(--gsz) padding-box, linear-gradient(180deg, var(--dial), var(--dial2)) padding-box; box-shadow:var(--sh-win)}
 .band .clk, .band .date{position:relative}
 /* 시각: 새긴 36 · 500. 글자 열은 칸의 여백(16)에 - 판의 글자 열(--doc 24)보다 8 앞 (칸이 좁다) */
 .band{cursor:pointer; box-shadow:var(--sh-band); transition:box-shadow 320ms var(--spring), transform 360ms var(--spring)}
@@ -238,7 +247,7 @@ kbd{display:inline-flex; align-items:center; justify-content:center; min-width:2
 .key{width:44px; height:44px; padding:0; border:0; cursor:pointer; display:grid; place-items:center; border-radius:var(--r-key); outline:0;
   background-color:var(--bg); box-shadow:var(--sh-key); color:var(--enga);
   transition:box-shadow 280ms var(--spring), transform 320ms var(--spring), color var(--t-fast) var(--ease)}
-.key{background-image:url(tex/grain.png); background-size:256px 256px}
+.key{background-image:var(--grain); background-size:var(--gsz) var(--gsz)}
 .key svg{width:20px; height:20px; fill:none; stroke:currentColor; stroke-width:1.4; stroke-linecap:round; stroke-linejoin:round; shape-rendering:geometricPrecision;
   transition:transform 320ms var(--spring)}
 .key svg .kn{fill:currentColor; stroke:none}
@@ -253,26 +262,64 @@ kbd{display:inline-flex; align-items:center; justify-content:center; min-width:2
 .dial{position:absolute; left:0; width:240px; height:240px; top:calc(132px + (100% - 132px - 48px - 240px) / 2)}
 /* 낮 · 밤 스위치 (2026-11-30, 캔버스 B '하늘 창' · 사용자 확정): 해시계 밑 왼쪽 끝, 64 × 32 - 밑변은 오른쪽 판들의 밑변과 같다.
    홈이 작은 하늘이다: 낮은 옅은 옥빛 하늘에 빛나는 해, 밤은 깊은 옥빛 하늘에 별 셋과 초승달 (달 = 해 위로 밤하늘 색 원이 덮인 것).
-   하늘 · 해의 색은 sky.js 가 다른 재료와 함께 섞고, 손잡이는 0.42초 --move 로 건너간다. 누르는 동안 손잡이가 6 늘어나 홈에 눌린다 */
+   값과 움직임은 아트보드 그대로 (2026-12-01 사용자: '아트보드에 해준거랑 똑같이'): 손잡이 · 그늘 원 · 하늘이 0.42초 --move,
+   별 0.26초. 스위치는 화면의 빛 섞기(sky.js 의 relight, 0.56초)와 따로 제 상태(.on)로만 움직이므로 색은 섞인 값(--sky1)이 아니라
+   낮 · 밤 원래 값(--lit-*, --dp-*-0/1)을 쓴다. 손잡이는 제 층(will-change)이라 화면을 섞는 일이 무거워도 합성기에서 그대로 굴러간다.
+   누르는 동안 손잡이가 6 늘어나 홈에 눌린다 */
 .dn{position:absolute; left:0; bottom:0; width:64px; height:32px; padding:0; border:0; border-radius:999px; overflow:hidden; cursor:pointer; outline:0;
-  background:linear-gradient(180deg, var(--sky1), var(--sky2)); box-shadow:var(--sh-sky)}
-.dn:focus-visible{box-shadow:var(--sh-sky), 0 0 0 2px var(--accent)}
+  isolation:isolate; background:linear-gradient(180deg, var(--lit-sky1), var(--lit-sky2)); box-shadow:var(--dp-sh-sky-0); transition:box-shadow 420ms var(--move)}
+.dn::before{content:""; position:absolute; inset:0; z-index:-1; border-radius:inherit; background:linear-gradient(180deg, var(--lit-sky1-n), var(--lit-sky2-n));
+  opacity:0; transition:opacity 420ms var(--move)}
+.dn.on{box-shadow:var(--dp-sh-sky-1)}
+.dn.on::before{opacity:1}
+.dn:focus-visible{box-shadow:var(--dp-sh-sky-0), 0 0 0 2px var(--accent)}
+.dn.on:focus-visible{box-shadow:var(--dp-sh-sky-1), 0 0 0 2px var(--accent)}
 .dn i{display:block; position:absolute; font-style:normal}
-.dn .st{width:2px; height:2px; border-radius:50%; background-color:var(--star); opacity:0; transition:opacity 260ms var(--ease)}
+.dn .st{width:2px; height:2px; border-radius:50%; background-color:var(--lit-star-n); opacity:0; transition:opacity 260ms var(--ease)}
 .dn .st:nth-child(1){left:11px; top:8px}
-.dn .st:nth-child(2){left:19px; top:20px; transform:scale(.75)}
-.dn .st:nth-child(3){left:26px; top:10px; transform:scale(.75)}
-.dn .kb{left:4px; top:4px; width:24px; height:24px; border-radius:999px; overflow:hidden; background-color:var(--sun); box-shadow:var(--sh-sun);
-  transition:transform 420ms var(--move), width 140ms var(--move), box-shadow 420ms var(--move)}
-.dn .sh{left:0; top:0; width:24px; height:24px; border-radius:50%; background-color:color-mix(in srgb, var(--sky1) 55%, var(--sky2));
+.dn .st:nth-child(2){left:20px; top:20px; transform:scale(.75)}
+.dn .st:nth-child(3){left:27px; top:10px; transform:scale(.75)}
+.dn .kb{left:4px; top:4px; width:24px; height:24px; border-radius:999px; overflow:hidden; background-color:var(--lit-sun); box-shadow:var(--dp-sh-sun-0); will-change:transform;
+  transition:transform 420ms var(--move), width 140ms var(--move), box-shadow 420ms var(--move), background-color 420ms var(--move)}
+.dn .sh{left:0; top:0; width:24px; height:24px; border-radius:50%; background-color:var(--lit-mshd);
   opacity:0; transform:translate(18px, -16px) scale(.5); transition:transform 420ms var(--move), opacity 260ms var(--ease)}
-.dn.on .kb{transform:translateX(32px)}
-.dn.on .sh{opacity:1; transform:translate(6px, -5px)}
-.dn.on .st{opacity:1; transition-delay:180ms}
-.dn:active .kb{width:30px; transition:transform 420ms var(--move), width 70ms var(--press), box-shadow 420ms var(--move)}
+.dn.on .kb{transform:translateX(32px); background-color:var(--lit-sun-n); box-shadow:var(--dp-sh-sun-1)}
+/* 밤의 달 = 105ms 장면: 그늘 원이 반투명(.62)으로 오른쪽 위를 조금만 덮어 은은하게 빛나는 달 (별은 옅게) */
+.dn.on .sh{opacity:.62; transform:translate(10.6px, -9.2px)}
+.dn.on .st{opacity:.55}
+.dn:active .kb{width:30px; transition:transform 420ms var(--move), width 70ms var(--press), box-shadow 420ms var(--move), background-color 420ms var(--move)}
 .dn.on:active .kb{transform:translateX(26px)}
-body.capture .dn{display:none}
-.dial .disc{position:absolute; inset:0; border-radius:50%; background:url(tex/grain.png) 0 0/256px 256px, var(--bg); box-shadow:var(--sh-dial)}
+body.capture .dn, body.capture .fold{display:none}
+/* 새긴 글자(시계 · 날짜 · 렌즈 · 달 이름 · 해시계 숫자)는 빛 필터가 그리므로 달빛 번짐을 얹지 않는다 */
+.band, .drum .r.lens .nt, .drum .r.lens .tm, .up .wk[data-m]::before, .dial{text-shadow:none}
+
+/* ══════════ 계기판 접기 (2026-11-30 · 12-01 사용자) ══════════
+   해시계 밑 오른쪽 끝의 둥근 단추 (32, 단추와 같은 재료 · 옥빛 꺾쇠). 누르면 창 자체가 좁아진다 (ui.py 의 fold_to):
+   시계 칸 · 해시계는 그림자를 거두며 판 뒤로 내려앉고, 단추 넷은 제자리에서 미끄러져 띠(64)의 세로 한 줄로 모이고,
+   오른쪽 판들은 폭 그대로 왼쪽으로 옮겨 간다 - 창의 오른쪽 가장자리가 같은 곡선으로 조금 늦게 따라와 빈 바닥만 잘라 낸다.
+   접기 단추는 낮 · 밤 스위치 위로 옮겨 와 꺾쇠가 돌아선다. 남는 것: 위에 단추 넷, 밑에 접기 단추와 스위치.
+   펴면 창이 먼저 넓어지고 거꾸로. 최대화 중이거나 창이 없으면(브라우저) 창 크기는 그대로 오른쪽 판들이 넓어진다 (--sidew 240 → 64).
+   움직임의 차례는 app.js 의 setFold (여기에 transition 을 두면 시계 칸 · 단추의 누름 움직임을 덮어쓴다) */
+body.folded{--sidew:64px}
+body.folded .side{pointer-events:none}
+.side .dn, .side .fold, body.folded .side > .keyrow{pointer-events:auto}
+body.folded .side > .keyrow{left:10px; top:0; width:44px; height:212px; flex-direction:column}
+.fold{position:absolute; right:0; bottom:0; width:32px; height:32px; padding:0; border:0; border-radius:999px; cursor:pointer; outline:0; display:grid; place-items:center;
+  background:var(--grain) 0 0/var(--gsz) var(--gsz), var(--bg); box-shadow:var(--sh-key); color:var(--enga);
+  transition:transform 460ms var(--move), box-shadow 280ms var(--spring), color var(--t-fast) var(--ease)}
+.fold svg{width:16px; height:16px; fill:none; stroke:currentColor; stroke-width:1.4; stroke-linecap:round; stroke-linejoin:round;
+  transition:transform 460ms var(--move)}
+.fold:hover{color:var(--teal)}
+.fold:active{box-shadow:var(--sh-press); transition:transform 460ms var(--move), box-shadow 70ms var(--press)}
+.fold:focus-visible{box-shadow:var(--sh-key), 0 0 0 2px var(--accent)}
+body.folded .fold{transform:translate(-192px, -44px)}
+body.folded .fold svg{transform:rotate(180deg)}
+/* 내려앉은 둘 (끝 상태) */
+body.folded .side > .band, body.folded .side > .dial{opacity:0; transform:translateX(-14px) scale(.985); visibility:hidden}
+/* 판들이 옮겨 가는 동안 구멍 판은 잠깐 숨었다가 새 자리에 다시 뚫린다 */
+#peg.away{opacity:0; transition:opacity 140ms var(--ease)}
+#peg.back{transition:opacity 280ms var(--ease)}
+.dial .disc{position:absolute; inset:0; border-radius:50%; background:var(--grain) 0 0/var(--gsz) var(--gsz), var(--bg); box-shadow:var(--sh-dial)}
 .dial .face{position:absolute; inset:12px; border-radius:50%; background-color:var(--face); box-shadow:var(--sh-face)}
 .dial svg.sd{position:absolute; inset:0; overflow:visible}
 /* 눈금: 테두리에만 새긴 짧은 홈 - 그늘 벽(tk) 과 아래의 빛(tkl) */
@@ -316,7 +363,7 @@ body.capture .dn{display:none}
 .rop button.on{box-shadow:var(--sh-press); color:var(--teal)}
 
 /* 연결 끊김 · 데이터 복구 같은 알림 띠: 오른쪽 자리 위 (판 윗선 바로 위의 틈) */
-.strip{position:fixed; left:calc(var(--gut) * 2 + var(--side)); right:calc(var(--wins) + var(--gut)); top:6px; height:36px; z-index:9; padding:0 16px;
+.strip{position:fixed; left:calc(var(--gut) * 2 + var(--sidew)); right:calc(var(--wins) + var(--gut)); top:6px; height:36px; z-index:9; padding:0 16px;
   display:flex; align-items:center; gap:12px; border-radius:var(--r-key); background-color:var(--today); box-shadow:var(--sh-float)}
 .strip.bad .s-msg{color:var(--late)}
 .strip .s-msg{flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;
@@ -327,7 +374,8 @@ body.offline .r, body.offline .cc{pointer-events:none}
 body.offline .main{opacity:.6}
 
 /* ══════════ 오른쪽 자리: 고른 화면 ══════════ */
-.main{position:fixed; left:calc(var(--gut) * 2 + var(--side)); top:48px; right:var(--gut); bottom:var(--gut); z-index:1}
+.main{position:fixed; left:calc(var(--gut) * 2 + var(--sidew)); top:48px; right:var(--gut); bottom:var(--gut); z-index:1;
+  transition:left 460ms var(--move)}
 .v{position:absolute; inset:0}
 .pane{position:relative; min-width:0; min-height:0; display:flex; flex-direction:column}
 .card{position:relative; flex:1; min-height:0; display:flex; flex-direction:column}
@@ -358,7 +406,7 @@ body.offline .main{opacity:.6}
 .v-today .pane.L .card::before{content:""; position:absolute; inset:1px; z-index:-1; border-radius:calc(var(--r-panel) - 1px); pointer-events:none;
   background:var(--gl-today), color-mix(in srgb, var(--bg) 20%, var(--today)); filter:blur(.7px)}
 /* 윗면의 반무광 입자: 흐린 층 위에 따로 얹고 가장자리 12 에서 사그라뜨린다 (흐림이 입자를 지우지 않게) */
-.v-today .pane.L .card::after{content:""; position:absolute; inset:1px; z-index:-1; border-radius:calc(var(--r-panel) - 2px); pointer-events:none; background:url(tex/satin.png) 0 0/256px 256px;
+.v-today .pane.L .card::after{content:""; position:absolute; inset:1px; z-index:-1; border-radius:calc(var(--r-panel) - 2px); pointer-events:none; background:var(--satin) 0 0/var(--gsz) var(--gsz);
   -webkit-mask-image:linear-gradient(90deg, transparent, #000 12px, #000 calc(100% - 12px), transparent), linear-gradient(180deg, transparent, #000 12px, #000 calc(100% - 12px), transparent);
   -webkit-mask-composite:source-in; mask-composite:intersect}
 .mnd{position:absolute; inset:0; z-index:-2; pointer-events:none; transition:opacity 1500ms cubic-bezier(.45,0,.2,1) 300ms}
@@ -372,7 +420,7 @@ body.boot .mnd{opacity:0}
 /* 넘치면 띠: 위 · 아래 끝(= 판의 틈)에서 줄이 굴대를 돌아 틈으로 들어가고 나온다 (device.js 의 Belt). 흐려 지우지 않는다 */
 /* 언제든 쟁반: 판에 파인 홈. 높이는 app.js (내용만큼, 넘치면 정한 줄 수) */
 .shelf{position:relative; flex:0 0 var(--shelf); height:var(--shelf); margin-top:var(--gut); padding:calc(8px + 2px) 0; overflow:hidden; display:flex; flex-direction:column;
-  border-radius:var(--r-panel); background:url(tex/grain.png) 0 0/256px 256px, linear-gradient(180deg, var(--tray), var(--tray2) 40%); box-shadow:var(--sh-tray);
+  border-radius:var(--r-panel); background:var(--grain) 0 0/var(--gsz) var(--gsz), linear-gradient(180deg, var(--tray), var(--tray2) 40%); box-shadow:var(--sh-tray);
   transition:height var(--t-move) var(--move), flex-basis var(--t-move) var(--move), margin-top var(--t-move) var(--move), opacity var(--t-slow) var(--ease)}
 .slist{position:relative; flex:1; min-height:0; overflow:hidden}
 /* 띠가 구르는 동안 (device.js 의 rolling) 줄은 손을 받지 않는다 - 손 밑을 지나가는 줄마다 떠올라 글자가 겹쳐 번지지 않게.
@@ -490,7 +538,7 @@ body.seaming{cursor:row-resize}
 /* 렌즈 (서명): 오늘 판에서 한 단 더 솟은 같은 재료의 단 (84, 판 끝에서 8 안 · 모서리 4 = 판 12 - 8). 면에 맑은 청록.
    첫 줄 [동그라미 · 다음 일 18 · 시각 18 (미루기)], 둘째 줄 남은 때 낱말, 셋째 줄 홈 막대 (남은 만큼 청록) */
 .lensbg{position:absolute; left:8px; right:8px; top:0; height:calc(var(--lensh) - 12px); z-index:1; pointer-events:none; border-radius:var(--r-lens);
-  background:url(tex/satin.png) 0 0/256px 256px, linear-gradient(135deg, var(--plate), var(--plate2) 58%, var(--plate3)); box-shadow:var(--sh-lens);
+  background:var(--satin) 0 0/var(--gsz) var(--gsz), linear-gradient(135deg, var(--plate), var(--plate2) 58%, var(--plate3)); box-shadow:var(--sh-lens);
   transition:transform var(--t-move) var(--move), opacity var(--t-slow) var(--ease)}
 .drum .r.lens{align-items:flex-start; padding-top:calc(16px + 4px); background-color:transparent}
 .drum .r.lens .nm{min-height:28px}
@@ -539,7 +587,7 @@ body.seaming{cursor:row-resize}
 
 /* ══════════ 앞날: 낮게 솟은 판 하나, 띠 ══════════
    일이 있는 날만 줄이 되고, 날 숫자는 그날 첫 줄과 같은 선에 선다. 날 사이 · 주 사이는 판 홈 (2 · 3). 위아래 끝의 틈으로 띠가 감긴다 */
-.v-today .pane.R .card{border-radius:var(--r-panel); background:url(tex/grain.png) 0 0/256px 256px, var(--gl), var(--surface); box-shadow:var(--sh-low)}
+.v-today .pane.R .card{border-radius:var(--r-panel); background:var(--grain) 0 0/var(--gsz) var(--gsz), var(--gl), var(--surface); box-shadow:var(--sh-low)}
 .up{position:absolute; left:8px; right:8px; top:4px; bottom:8px; overflow:hidden}
 .up .fc{position:relative; padding:8px 8px 0}
 .up .fc > *, .up .dgn, .up .dgr > .r{transform-origin:0 0}
@@ -600,7 +648,7 @@ body.seaming{cursor:row-resize}
 
 /* ══════════ 달력: 솟은 판 하나 ══════════
    주말 두 칸은 좁게 (1 : 2 : 2 : 2 : 2 : 2 : 1). 칸 사이는 가는 선, 오늘은 날짜를 렌즈와 같은 청록 단 위에 */
-.v-cal{border-radius:var(--r-panel); background:url(tex/grain.png) 0 0/256px 256px, var(--gl), var(--surface); box-shadow:var(--sh-panel); padding:0 var(--doc) var(--doc);
+.v-cal{border-radius:var(--r-panel); background:var(--grain) 0 0/var(--gsz) var(--gsz), var(--gl), var(--surface); box-shadow:var(--sh-panel); padding:0 var(--doc) var(--doc);
   display:grid; grid-template-rows:56px 32px minmax(0, 1fr); overflow:hidden}
 .calh{display:flex; align-items:center; gap:8px}
 .cal-ym{margin-left:8px; margin-right:4px; font-size:var(--fs-lead); letter-spacing:var(--tr-lead); font-weight:var(--w-pri); color:var(--text)}
@@ -671,8 +719,8 @@ body.seaming{cursor:row-resize}
 
 /* ══════════ 전체 · 설정: 솟은 판 둘 ══════════ */
 .v-all, .v-set{display:grid; grid-template-columns:minmax(0, 1fr) minmax(0, 1fr); column-gap:var(--gut)}
-.v-all .pane, .v-set .pane{border-radius:var(--r-panel); background:url(tex/grain.png) 0 0/256px 256px, var(--gl), var(--surface); box-shadow:var(--sh-panel)}
-.v-all .pane.R{background:url(tex/satin.png) 0 0/256px 256px, var(--gl-today), var(--today); box-shadow:var(--sh-today)}
+.v-all .pane, .v-set .pane{border-radius:var(--r-panel); background:var(--grain) 0 0/var(--gsz) var(--gsz), var(--gl), var(--surface); box-shadow:var(--sh-panel)}
+.v-all .pane.R{background:var(--satin) 0 0/var(--gsz) var(--gsz), var(--gl-today), var(--today); box-shadow:var(--sh-today)}
 /* 묶음 머리: 작은 글 + 판 홈 하나 */
 .gh{flex:0 0 40px; height:40px; margin:0 var(--doc); display:flex; align-items:center; gap:12px; white-space:nowrap;
   font-size:var(--fs-label); letter-spacing:.1em; text-transform:uppercase; font-weight:var(--w-pri); color:var(--text2)}
@@ -743,7 +791,7 @@ body.seaming{cursor:row-resize}
 .sl span.bad{color:var(--late)}
 
 /* ══════════ 아래 가운데 한 줄 (되돌리기 · 알림말): 오른쪽 자리 위에 뜬 작은 판 ══════════ */
-.undo{position:fixed; z-index:30; left:calc(var(--gut) * 2 + var(--side)); right:var(--gut); bottom:calc(var(--gut) + 16px); margin:0 auto; width:min(440px, calc(100vw - 32px));
+.undo{position:fixed; z-index:30; left:calc(var(--gut) * 2 + var(--sidew)); right:var(--gut); bottom:calc(var(--gut) + 16px); margin:0 auto; width:min(440px, calc(100vw - 32px));
   height:44px; padding:0 8px 0 16px; display:flex; align-items:center; gap:12px; white-space:nowrap; overflow:hidden;
   border-radius:var(--r-key); background:var(--gl-today), var(--today); color:var(--text); box-shadow:var(--sh-float);
   font-size:var(--fs-label); letter-spacing:var(--tr-label);
@@ -1134,7 +1182,7 @@ body.rise .lensbg{transition:transform var(--t-move) var(--move), opacity var(--
   .r.done .dot{background-color:Highlight !important}
   .seg button.on, .key.on{border:1px solid Highlight !important; color:Highlight !important}
   .veil{background-color:Canvas !important}
-  #peg{display:none}
+  #peg, #peg-old{display:none}
 }
 @media (prefers-reduced-motion: reduce){
   *, *::before, *::after{transition-duration:.01ms !important; transition-delay:0ms !important; animation-duration:.01ms !important;
@@ -1143,7 +1191,7 @@ body.rise .lensbg{transition:transform var(--t-move) var(--move), opacity var(--
 
 /* ── 어디서든 새 항목: 전역 단축키로 뜨는 작은 창 (ui.open_capture). 문장 칸과 그 아래 판만 ── */
 html.capture body{background:var(--gl-today), var(--today)}
-html.capture .main, html.capture .side, html.capture #peg, html.capture .wins, html.capture .strip, html.capture .grip,
+html.capture .main, html.capture .side, html.capture #peg, html.capture #peg-old, html.capture .wins, html.capture .strip, html.capture .grip,
 html.capture #f-more, html.capture #f-del, html.capture .undo{display:none !important}
 html.capture .head{background:transparent}
 html.capture .field, html.capture .field.open{left:var(--doc); right:var(--doc)}

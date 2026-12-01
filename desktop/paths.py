@@ -51,6 +51,7 @@ OLD_DATA_DIRS = [os.path.join(_base, "lazy scheduler"),
                  os.path.join(_base, "To-Do Manager"),
                  os.path.join(_base, "오늘")]
 DATA_FILE = os.path.join(DATA_DIR, "data.json")      # 내 일정 (나중에 다른 기기와 동기화할 대상)
+WINDOW_FILE = os.path.join(DATA_DIR, "window.json")  # 이 PC 의 창: 계기판을 접어 줄인 폭 (desktop/ui.py)
 STATE_FILE = os.path.join(DATA_DIR, "state.json")    # 이 PC 에만 해당하는 상태 (띄운 알림 기록)
 BACKUP_DIR = os.path.join(DATA_DIR, "backups")
 TOKEN_FILE = os.path.join(DATA_DIR, "ipc.key")

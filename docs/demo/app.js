@@ -3802,6 +3802,94 @@ $('#daynight').addEventListener('click', () => {
   saveSetting({theme:v}, '#s-theme');
 });
 
+/* ══════════ 계기판 접기 (해시계 밑 오른쪽 끝) ══════════
+   2026-12-01 사용자: 접으면 창 자체가 좁아지고, 단추 넷과 낮 · 밤 스위치만 세로 띠(64)로 남는다 (style.css 의 body.folded,
+   창은 ui.py 의 fold_to). 접기: 시계 칸 · 해시계가 그림자를 거두며 판 뒤로 내려앉고, 단추 넷은 제자리에서 미끄러져 띠의 세로 줄로
+   모인다 (FLIP). 오른쪽 판들은 폭을 그대로 둔 채(.main 의 폭을 잠깐 못 박는다) 왼쪽으로 옮겨 가고, 창의 오른쪽 가장자리가 30ms 늦게
+   같은 곡선으로 따라와 판들이 떠난 빈 바닥만 잘라 낸다 - 화면 안의 것은 한 번도 잘리거나 튀지 않는다. 펴기: 창이 먼저 넓어지고
+   110ms 뒤 판들이 따라 나오며 단추가 가로줄로 돌아가고 시계 칸 · 해시계가 솟는다. 구멍 판은 옮겨 가는 동안 잠깐 숨었다가 새 자리에
+   다시 뚫린다. 최대화 중이거나 브라우저에서는 창이 그대로라 오른쪽 판들이 넓어진다. 숨은 것은 키보드로도 닿지 않게 inert.
+   접힘은 이 PC 에만 (화면은 localStorage, 창 폭은 ui.py 의 window.json) */
+const FOLD_MS = 460, FOLD_LEAD = 110;    /* 펼 때 창이 먼저 나가는 시간 (실제 WebView2 창은 흉내보다 늦게 따라온다 - 70 이면 판이 가장자리에 0.8 까지 닿았다) */
+let _folding = false;
+function setFold(on, quiet){
+  const B = document.body;
+  if(!quiet && (B.classList.contains('folded') === on || _folding)) return;
+  const a = window.pywebview && window.pywebview.api, fa = !!(a && a.fold);
+  const anim = !quiet && !calm();
+  const nat = anim && fa && !B.classList.contains('maxed');           /* 창 자체가 움직인다 */
+  const main = $('#main'), peg = $('#peg'), keys = $$('#keys .key');
+  const G = [[$('#home')], [$('#dial'), $('#dial .disc')]];
+  /* 그림자는 지금 솟은 모양 그대로를 읽어 두었다가 판면(none)까지 거두거나, none 에서 다시 솟게 한다 */
+  const SH = G.map(g => g.filter(Boolean).map(e => [e, getComputedStyle(e).boxShadow]));
+  const K0 = keys.map(k => k.getBoundingClientRect());
+  const go = () => {
+    B.classList.toggle('folded', on);
+    ['#home', '#dial'].forEach(q => { const e = $(q); if(e) e.inert = on; });
+    const b = $('#fold');
+    b.setAttribute('aria-expanded', String(!on));
+    b.title = on ? '계기판 펴기' : '계기판 접기';
+    b.setAttribute('aria-label', b.title);
+    if(!anim) return;
+    /* 단추 넷: 옛 자리에서 새 자리로 (접을 때는 + 부터, 펼 때는 설정부터 24ms 씩) */
+    keys.forEach((k, i) => {
+      const r = k.getBoundingClientRect(), dx = K0[i].left - r.left, dy = K0[i].top - r.top;
+      if(Math.abs(dx) + Math.abs(dy) < .5) return;
+      k.animate([{translate:dx + 'px ' + dy + 'px'}, {translate:'0px 0px'}],
+        {duration:FOLD_MS + 20, delay:(on ? 40 + i * 24 : (3 - i) * 24), easing:MOVE, fill:'backwards'});
+    });
+    /* 시계 칸 · 해시계: 접을 때 함께 내려앉고, 펼 때는 단추가 비켜 준 뒤에 시계 칸 → 해시계 차례로 솟는다 */
+    const up = {opacity:1, transform:'none', visibility:'visible'}, down = {opacity:0, transform:'translateX(-14px) scale(.985)', visibility:'visible'};
+    G.forEach((g, gi) => {
+      const box = g[0];
+      if(!box) return;
+      const dl = on ? 0 : 90 + gi * 60;
+      box.getAnimations().forEach(x => x.cancel());
+      box.animate(on ? [up, down] : [down, up], {duration:on ? 300 : 520, delay:dl, easing:on ? 'cubic-bezier(.4,0,.2,1)' : MOVE, fill:'backwards'});
+      SH[gi].forEach(([e, sh]) => { if(!sh || sh === 'none') return;
+        e.animate(on ? [{boxShadow:sh}, {boxShadow:'none'}] : [{boxShadow:'none'}, {boxShadow:sh}],
+          {duration:on ? 240 : 620, delay:dl + (on ? 0 : 120), easing:'cubic-bezier(.45,0,.2,1)', fill:'backwards'}); });
+    });
+  };
+  lsSet('ls.fold', on ? '1' : '');
+  if(!anim){
+    go();
+    if(fa) a.fold(on, true).catch(() => {});
+    PEG.paint(quiet ? 0 : 120);
+    return;
+  }
+  _folding = true;
+  if(nat){ main.style.width = main.getBoundingClientRect().width + 'px'; main.style.right = 'auto'; }
+  /* 구멍 판: 크기를 못 박아(창이 줄어도 늘어나 찌그러지지 않게) 잠깐 숨긴다 */
+  peg.style.width = peg.getBoundingClientRect().width + 'px';
+  peg.classList.remove('back');
+  peg.classList.add('away');
+  let p = null;
+  if(on){ go(); if(fa) p = a.fold(true, false); }
+  else { if(fa) p = a.fold(false, false); if(nat) setTimeout(go, FOLD_LEAD); else go(); }
+  const wait = [new Promise(r => setTimeout(r, FOLD_MS + 40 + (on || !nat ? 0 : FOLD_LEAD)))];
+  if(p) wait.push(Promise.race([p.catch(() => false), new Promise(r => setTimeout(r, 1500))]));
+  Promise.all(wait).then(() => {
+    main.style.width = main.style.right = '';
+    peg.style.width = '';
+    PEG.now();
+    peg.classList.remove('away');
+    peg.classList.add('back');
+    setTimeout(() => peg.classList.remove('back'), 320);
+    _folding = false;
+  });
+}
+$('#fold').addEventListener('click', () => setFold(!document.body.classList.contains('folded')));
+/* 처음 접힘: 앱 창에서는 서비스가 심어 준 data-fold (창의 window.json - 창의 폭과 화면의 접힘이 한 곳에서 나온다),
+   그 값이 없는 곳(브라우저로 연 파일)에서만 localStorage */
+{ const f = document.documentElement.dataset.fold;
+  if(f === '1' || (f !== '0' && lsGet('ls.fold') === '1')) setFold(true, true); }
+/* 창(ui.py)과 맞춘다 - 창이 기억한 폭과 이 화면의 접힘이 어긋났으면(창을 새로 띄웠거나 다른 쪽을 지웠다) 화면을 따른다 */
+window.addEventListener('pywebviewready', () => {
+  const a = window.pywebview && window.pywebview.api;
+  if(a && a.fold) a.fold(document.body.classList.contains('folded'), true).catch(() => {});
+});
+
 /* ══════════ 동기화 ══════════
    로그인은 브라우저에서 사람이 마쳐야 끝난다. 시작만 부탁하고, 설정을 보는 동안 1.5초마다 진행을 묻는다. */
 let syncPoll = null;

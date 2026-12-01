@@ -41,70 +41,70 @@ LIGHT = {
     # 백자 - 바탕은 노랑 · 파랑 기울기의 가운데. 색(옥빛)은 뜻이 있는 곳에만 (지금 · 끝냄 · 새로 만들기 · 렌즈).
     # 유약 면(오늘 · 렌즈 · 시계 창)은 매끈한 반무광, 무유 면(바탕 · 쟁반 · 앞날 · 단추 · 해시계 테)은 고운 입자 (web/tex)
     "panel":    "#ebece9",   # 솟은 판 (앞날 · 시계 칸 · 달력 · 전체 · 설정)
-    "night":    "#3a3b3b",
+    "night":    "#6e6f6d",
     "base":     "#e4e5e1",   # 구멍 판 (창 바탕, 단추 면)
-    "base-n":   "#333434",
+    "base-n":   "#696a69",
     "today":    "#f8f9f6",   # 가장 높은 판 (오늘 · 떠 있는 종이 · 차림표)
-    "today-n":  "#444546",
+    "today-n":  "#72736f",
     "tray":     "#dbdcd9",   # 파인 쟁반의 바닥 (위 = 그늘)
-    "tray-n":   "#2c2d2d",
+    "tray-n":   "#55635a",
     "tray2":    "#e0e1de",   # 쟁반 바닥 (아래)
-    "tray2-n":  "#2f302f",
+    "tray2-n":  "#59675d",
     "face":     "#e2eadd",   # 해시계 판면 (파인 접시, 아주 옅은 옥빛 유약)
-    "face-n":   "#384039",
+    "face-n":   "#5c6a5f",
     # 시계 창: 시계 칸(바탕 판의 테) 안에 한 단 내려앉은 미색 법랑 문자판 - 윤 없이 위아래 2% 만 (밤에는 어두운 창)
     "dial":     "#f6f5f0",
-    "dial-n":   "#2e2f2f",
+    "dial-n":   "#536157",
     "dial2":    "#f2f1ec",
-    "dial2-n":  "#2a2b2b",
+    "dial2-n":  "#4e5c52",
     # 렌즈: 오늘 판에서 한 단 더 솟은 같은 재료, 면에 파스텔 옥빛 (왼쪽 위에서 오른쪽 아래로 빛이 흐른다)
     "plate":    "#d6e6d2",
-    "plate-n":  "#556a55",
+    "plate-n":  "#6b7d6f",
     "plate2":   "#c9dec4",
-    "plate2-n": "#4d614d",
+    "plate2-n": "#657769",
     "plate3":   "#bfd8ba",
-    "plate3-n": "#475b47",
+    "plate3-n": "#607264",
     # 글자 (오늘 판 #f8f9f6 에서: ink 14:1 · ink2 5.9:1 / 밤 판 #444546 에서: pale 9.6:1 · pale2 5.1:1)
     "ink":      "#282a29",
-    "pale":     "#eeeee9",
+    "pale":     "#fafaf2",
     "ink2":     "#606361",
-    "pale2":    "#b5b5ad",
+    "pale2":    "#e9eae2",
     # 옥빛: 글자 · 선 (teal) 과 면 · 홈 막대 (accent)
     "teal":     "#5a8466",
-    "teal-lit": "#bbdac0",
+    "teal-lit": "#dcf0df",
     "accent":   "#8fb89a",
-    "accent-lit": "#a3c8aa",
+    "accent-lit": "#c3e2c8",
     # 새긴 글자의 바닥 (낮 = 칠 없는 홈, 따뜻한 회색) · 밤 = 밝은 칠을 채운 홈
     "eng":      "#777972",   # 시계 (미색 창 위의 깊은 새김)
-    "eng-n":    "#dcdcd5",
+    "eng-n":    "#fafaf2",
     "eng2":     "#777972",   # 날짜
-    "eng2-n":   "#c4c4bd",
+    "eng2-n":   "#eff0e8",
     "engk":     "#5f625d",   # 단추 그림
-    "engk-n":   "#d1d1c9",
+    "engk-n":   "#eeefe6",
     "engkh":    "#464944",   # 단추 그림 (손이 머물 때)
-    "engkh-n":  "#eeeee9",
+    "engkh-n":  "#fbfbf3",
     "enga":     "#6c977a",   # + (새로 만드는 것은 옥빛이 말한다)
-    "enga-n":   "#b9d8be",
+    "enga-n":   "#e4f1e5",
     "engl":     "#3c6147",   # 렌즈의 다음 일
-    "engl-n":   "#f5f5ef",
+    "engl-n":   "#fdfdf6",
     "num":      "#7a8376",   # 해시계 눈금 숫자
-    "num-n":    "#a1a69c",
+    "num-n":    "#e2e5db",
     # 끝냄 동그라미 (새긴 고랑 · 칠한 구덩이)
     "ring":     "#a3a59c",
-    "ring-n":   "#8d8d86",
+    "ring-n":   "#d5d8ce",
     "ok":       "#bcd9c0",   # 끝냄 = 파스텔 옥빛
-    "ok-n":     "#739b7a",
+    "ok-n":     "#a9cdb0",
     "hovf":     "#d9e9da",   # 손이 머문 줄: 가운데가 옅은 옥빛으로 찬다
-    "hovf-n":   "#4f5f50",
+    "hovf-n":   "#7a897d",
     "lated":    "#e8bcb2",   # 늦음 = 파스텔 장밋빛 칠
     "lated-n":  "#c6988e",
     # 빨강은 하나다 (늦음 = 공휴일 = 되돌릴 수 없는 일) - 차분한 장밋빛 먹
     "late":       "#a86c60",
-    "late-lit":   "#e9b6ab",
+    "late-lit":   "#f8d6ce",
     "hol":        "#a86c60",
-    "hol-lit":    "#e9b6ab",
+    "hol-lit":    "#f8d6ce",
     "danger":     "#a86c60",
-    "danger-lit": "#e9b6ab",
+    "danger-lit": "#f8d6ce",
     # 중요: 형광펜. 이름 아랫부분(56~90%)에만 칠한다
     "imp":        "#f1dc9c",
     "imp-lit":    "#6b6243",
@@ -118,26 +118,32 @@ LIGHT = {
     "lid":      "#f4f4f0",
     "lid-n":    "#7a7a73",
     "hat":      "#9cc2a6",
-    "hat-n":    "#a3c8aa",
+    "hat-n":    "#c3e2c8",
     "brim":     "#f8f8f4",
     "brim-n":   "#f1f1eb",
     "shc":      "#2e3328",   # 해시계 그림자 (한 덩어리로 칠한 뒤 한 번 옅게 - DEPTH 의 sha)
     "shc-n":    "#000000",
     "arc":      "#8fb89a",   # 지금 → 다음 일 (남은 시간의 호)
-    "arc-n":    "#a3c8aa",
+    "arc-n":    "#d3ecd7",
     "donem":    "#b0d2b6",   # 끝낸 일의 표
-    "donem-n":  "#739b7a",
+    "donem-n":  "#a9cdb0",
     "holef":    "#dcddd9",   # 구멍의 바닥
-    "holef-n":  "#2c2d2d",
+    "holef-n":  "#616261",
     # 낮 · 밤 스위치의 작은 하늘 (2026-11-30 캔버스 B '하늘 창'): 낮은 옅은 옥빛 하늘, 밤은 깊은 옥빛 하늘. 손잡이는 해 · 달, 별 셋
+    # 2026-12-01 밤 화면 = 낮밤 스위치 B '하늘 창' 움직임 판의 105ms 장면 (사용자: '그 색, 달빛이 은은하게 쬐는 느낌까지, 그 깔끔함'):
+    # 판 #767776 의 회색 사다리, 파인 곳(쟁반 · 시계 창 · 해시계 접시)은 홈의 옥빛 #69776b, 글자 · 새김은 달의 미색 #f3f3e9.
+    # 같은 날 대비를 올렸다 (사용자: '어두운 곳은 210ms 색을 살짝'): 사다리 한 단 아래(판 #696a69), 파인 곳은 210ms 홈 쪽 옥빛,
+    # 글자는 한 단 밝게 - 본문 글자 대비 4.5 이상
+    # 달빛은 DEPTH 의 moon(판 위로 비스듬히 드는 옅은 빛) · glow(미색 글자의 은은한 번짐). 밤에는 입자가 없다 (grain · satin)
     "sky1":     "#e6efe2",
-    "sky1-n":   "#2c3b32",
+    "sky1-n":   "#6d7b6f",
     "sky2":     "#c7ddc2",
-    "sky2-n":   "#1f2923",
+    "sky2-n":   "#657367",
     "sun":      "#fffbf0",
-    "sun-n":    "#eceee4",
+    "sun-n":    "#f3f3e9",
     "star":     "#e6eee2",
     "star-n":   "#e6eee2",
+    "mshd":     "#24312a",   # 달 그늘 (스위치 손잡이 위를 덮는 원 - 하늘 창 아트보드의 색, 밤에 .62 로 비친다)
 }
 
 # 빛과 그늘 (반투명 · 겹친 그림자). 섞지 않고 낮 · 밤 둘 중 하나를 고른다 (sky.js 가 글자를 뒤집는 같은 순간에).
@@ -146,64 +152,64 @@ LIGHT = {
 DEPTH = {
     # 판 면의 아주 옅은 빛 결 (왼쪽 위가 밝다) - 판 · 오늘
     "gl":     ("linear-gradient(135deg,rgba(255,254,249,.4),rgba(255,254,249,0) 42%,rgba(67,69,60,.035))",
-               "linear-gradient(135deg,rgba(255,255,255,.035),rgba(255,255,255,0) 42%,rgba(0,0,0,.06))"),
+               "linear-gradient(135deg,rgba(255,255,255,0.07),rgba(255,255,255,0) 42%,rgba(0,0,0,0.048))"),
     "gl-today": ("linear-gradient(135deg,rgba(255,254,249,.35),rgba(255,254,249,0) 45%)",
-                 "linear-gradient(135deg,rgba(255,255,255,.04),rgba(255,255,255,0) 45%)"),
-    "hi":     ("rgba(255,254,249,.92)", "rgba(255,255,255,.065)"),
-    "lo":     ("rgba(97,99,86,.22)",  "rgba(0,0,0,.38)"),
+                 "linear-gradient(135deg,rgba(255,255,255,0.08),rgba(255,255,255,0) 45%)"),
+    "hi":     ("rgba(255,254,249,.92)", "rgba(255,255,255,0.13)"),
+    "lo":     ("rgba(97,99,86,.22)",  "rgba(0,0,0,0.304)"),
     "sh-panel": ("-4px -4px 9px rgba(255,254,249,0.644),4px 5px 10px rgba(97,99,86,0.154),1px 1px 1.5px rgba(97,99,86,0.126),inset 1px 1px 0 rgba(255,254,249,0.665),inset -1px -1px 0 rgba(67,69,60,0.07),inset 3px 3px 7px rgba(255,254,249,0.28),inset -3px -3px 7px rgba(90,92,80,0.032),-4.5px -4.5px 10px rgba(255,254,249,0.368),4.5px 4.5px 10px rgba(90,92,80,0.076),-9px -9px 22px rgba(255,254,249,0.166),9px 9px 22px rgba(90,92,80,0.034)",
-              "-4px -4px 9px rgba(255,255,255,0.028),4px 5px 10px rgba(0,0,0,0.315),1px 1px 1.5px rgba(0,0,0,0.266),inset 1px 1px 0 rgba(255,255,255,0.056),inset -1px -1px 0 rgba(0,0,0,0.21),inset 3px 3px 7px rgba(255,252,240,0.025),inset -3px -3px 7px rgba(0,0,0,0.096),-4.5px -4.5px 10px rgba(255,252,240,0.03),4.5px 4.5px 10px rgba(0,0,0,0.175),-9px -9px 22px rgba(255,252,240,0.015),9px 9px 22px rgba(0,0,0,0.084)"),
+              "-4px -4px 9px rgba(255,255,255,0.056),4px 5px 10px rgba(0,0,0,0.252),1px 1px 1.5px rgba(0,0,0,0.213),inset 1px 1px 0 rgba(255,255,255,0.112),inset -1px -1px 0 rgba(0,0,0,0.168),inset 3px 3px 7px rgba(255,252,240,0.025),inset -3px -3px 7px rgba(0,0,0,0.077),-4.5px -4.5px 10px rgba(255,252,240,0.03),4.5px 4.5px 10px rgba(0,0,0,0.14),-9px -9px 22px rgba(255,252,240,0.015),9px 9px 22px rgba(0,0,0,0.067)"),
     # 오늘: 가장자리가 안으로 둥글게 말려 옆면으로 내려가고, 그 옆면이 곧 바닥의 그늘로 잇는다 (한 덩어리를 빚은 판)
     # 오늘: 가장자리가 부드러운 둔덕으로 바닥에 이어진다 - 안쪽의 빛 · 그늘이 넓게 번져 면이 둥글게 말려 내려가고, 바깥의 빛 · 그늘도
     # 넓고 옅게 번져 판면으로 그대로 녹아든다 (또렷한 모서리 선이 없다 - 한 덩어리를 빚어 올린 둔덕)
     "sh-today": ("inset 6px 6px 12px rgba(255,254,249,.8),inset -6px -6px 14px rgba(67,69,60,.10),-10px -10px 22px rgba(255,254,249,.92),11px 13px 26px rgba(97,99,86,.21),3px 4px 9px rgba(97,99,86,.11)",
-                 "inset 6px 6px 12px rgba(255,255,255,.06),inset -6px -6px 14px rgba(0,0,0,.3),-10px -10px 22px rgba(255,255,255,.04),11px 13px 26px rgba(0,0,0,.5),3px 4px 9px rgba(0,0,0,.3)"),
+                 "inset 6px 6px 12px rgba(255,255,255,0.12),inset -6px -6px 14px rgba(0,0,0,0.24),-10px -10px 22px rgba(255,255,255,0.08),11px 13px 26px rgba(0,0,0,0.4),3px 4px 9px rgba(0,0,0,0.24)"),
     "sh-low": ("-3px -3px 7px rgba(255,254,249,0.63),2px 3px 5px rgba(97,99,86,0.14),.5px .5px 1px rgba(97,99,86,0.14),inset 1px 1px 0 rgba(255,254,249,0.665),inset -1px -1px 0 rgba(67,69,60,0.07),inset 2.4px 2.4px 5.6px rgba(255,254,249,0.26),inset -2.4px -2.4px 5.6px rgba(90,92,80,0.028),-3.6px -3.6px 8px rgba(255,254,249,0.36),3.6px 3.6px 8px rgba(90,92,80,0.068),-7.2px -7.2px 17.6px rgba(255,254,249,0.162),7.2px 7.2px 17.6px rgba(90,92,80,0.031)",
-            "-3px -3px 7px rgba(255,255,255,0.025),2px 3px 5px rgba(0,0,0,0.28),.5px .5px 1px rgba(0,0,0,0.28),inset 1px 1px 0 rgba(255,255,255,0.056),inset -1px -1px 0 rgba(0,0,0,0.21),inset 2.4px 2.4px 5.6px rgba(255,252,240,0.023),inset -2.4px -2.4px 5.6px rgba(0,0,0,0.084),-3.6px -3.6px 8px rgba(255,252,240,0.029),3.6px 3.6px 8px rgba(0,0,0,0.156),-7.2px -7.2px 17.6px rgba(255,252,240,0.014),7.2px 7.2px 17.6px rgba(0,0,0,0.075)"),
+            "-3px -3px 7px rgba(255,255,255,0.05),2px 3px 5px rgba(0,0,0,0.224),.5px .5px 1px rgba(0,0,0,0.224),inset 1px 1px 0 rgba(255,255,255,0.112),inset -1px -1px 0 rgba(0,0,0,0.168),inset 2.4px 2.4px 5.6px rgba(255,252,240,0.023),inset -2.4px -2.4px 5.6px rgba(0,0,0,0.067),-3.6px -3.6px 8px rgba(255,252,240,0.029),3.6px 3.6px 8px rgba(0,0,0,0.125),-7.2px -7.2px 17.6px rgba(255,252,240,0.014),7.2px 7.2px 17.6px rgba(0,0,0,0.06)"),
     "sh-tray": ("inset 3px 4px 8px rgba(97,99,86,0.168),inset 1px 1px 1.5px rgba(97,99,86,0.14),inset -3px -3px 7px rgba(255,254,249,0.595),0 1px 0 rgba(255,254,249,0.63),0 -1px 0 rgba(97,99,86,0.07),inset 4.5px 4.5px 10px rgba(90,92,80,0.08),inset 9px 9px 22px rgba(90,92,80,0.032),inset -4.5px -4.5px 10px rgba(255,254,249,0.34)",
-             "inset 3px 4px 8px rgba(0,0,0,0.35),inset 1px 1px 1.5px rgba(0,0,0,0.28),inset -3px -3px 7px rgba(255,255,255,0.025),0 1px 0 rgba(255,255,255,0.035),0 -1px 0 rgba(0,0,0,0.21),inset 4.5px 4.5px 10px rgba(0,0,0,0.176),inset 9px 9px 22px rgba(0,0,0,0.08),inset -4.5px -4.5px 10px rgba(255,252,240,0.024)"),
+             "inset 3px 4px 8px rgba(0,0,0,0.28),inset 1px 1px 1.5px rgba(0,0,0,0.224),inset -3px -3px 7px rgba(255,255,255,0.05),0 1px 0 rgba(255,255,255,0.07),0 -1px 0 rgba(0,0,0,0.168),inset 4.5px 4.5px 10px rgba(0,0,0,0.141),inset 9px 9px 22px rgba(0,0,0,0.064),inset -4.5px -4.5px 10px rgba(255,252,240,0.024)"),
     "sh-lens": ("-4px -4px 8px rgba(255,254,249,.95),4px 5px 11px rgba(90,92,80,.32),1px 1.5px 2px rgba(90,92,80,.26),inset 1px 1px 0 rgba(255,254,249,.9),inset -1px -1px 0 rgba(90,92,80,.16)",
-             "-4px -4px 8px rgba(255,252,240,.05),4px 5px 11px rgba(0,0,0,.55),1px 1.5px 2px rgba(0,0,0,.45),inset 1px 1px 0 rgba(255,252,240,.16),inset -1px -1px 0 rgba(0,0,0,.3)"),
+             "-4px -4px 8px rgba(255,252,240,.05),4px 5px 11px rgba(0,0,0,0.44),1px 1.5px 2px rgba(0,0,0,0.36),inset 1px 1px 0 rgba(255,252,240,.16),inset -1px -1px 0 rgba(0,0,0,0.24)"),
     # 누르는 것 (단추 · 작은 단): 솟은 때와 눌린 때가 같은 일곱 겹이다 - 바깥 셋 · 테 둘 · 안쪽 둘. 겹의 수와 안팎이 같아야
     # 그림자가 한 번에 뒤집히지 않고 이어서 흘러간다 (솟은 단이 판면까지 내려가 파이는 사이가 모두 그려진다)
-    "sh-key":   ("-2.5px -2.5px 5px rgba(255,254,249,.92),2.5px 2.5px 5px rgba(97,99,86,.22),.5px .5px 1px rgba(97,99,86,.22),inset .5px .5px 0 rgba(255,254,249,.75),inset -.5px -.5px 0 rgba(67,69,60,.1),inset 0 0 0 rgba(97,99,86,0),inset 0 0 0 rgba(255,254,249,0)", "-2.5px -2.5px 5px rgba(255,255,255,.065),2.5px 2.5px 5px rgba(0,0,0,.38),.5px .5px 1px rgba(0,0,0,.38),inset .5px .5px 0 rgba(255,255,255,.09),inset -.5px -.5px 0 rgba(0,0,0,.3),inset 0 0 0 rgba(0,0,0,0),inset 0 0 0 rgba(255,255,255,0)"),
-    "sh-press": ("0 0 0 rgba(255,254,249,0),0 0 0 rgba(97,99,86,0),0 0 0 rgba(97,99,86,0),inset 0 0 0 rgba(255,254,249,0),inset 0 0 0 rgba(97,99,86,0),inset 2px 2px 5px rgba(97,99,86,.22),inset -2px -2px 5px rgba(255,254,249,.92)", "0 0 0 rgba(255,255,255,0),0 0 0 rgba(0,0,0,0),0 0 0 rgba(0,0,0,0),inset 0 0 0 rgba(255,255,255,0),inset 0 0 0 rgba(0,0,0,0),inset 2px 2px 5px rgba(0,0,0,.38),inset -2px -2px 5px rgba(255,255,255,.065)"),
+    "sh-key":   ("-2.5px -2.5px 5px rgba(255,254,249,.92),2.5px 2.5px 5px rgba(97,99,86,.22),.5px .5px 1px rgba(97,99,86,.22),inset .5px .5px 0 rgba(255,254,249,.75),inset -.5px -.5px 0 rgba(67,69,60,.1),inset 0 0 0 rgba(97,99,86,0),inset 0 0 0 rgba(255,254,249,0)", "-2.5px -2.5px 5px rgba(255,255,255,0.13),2.5px 2.5px 5px rgba(0,0,0,0.304),.5px .5px 1px rgba(0,0,0,0.304),inset .5px .5px 0 rgba(255,255,255,0.18),inset -.5px -.5px 0 rgba(0,0,0,0.24),inset 0 0 0 rgba(0,0,0,0),inset 0 0 0 rgba(255,255,255,0)"),
+    "sh-press": ("0 0 0 rgba(255,254,249,0),0 0 0 rgba(97,99,86,0),0 0 0 rgba(97,99,86,0),inset 0 0 0 rgba(255,254,249,0),inset 0 0 0 rgba(97,99,86,0),inset 2px 2px 5px rgba(97,99,86,.22),inset -2px -2px 5px rgba(255,254,249,.92)", "0 0 0 rgba(255,255,255,0),0 0 0 rgba(0,0,0,0),0 0 0 rgba(0,0,0,0),inset 0 0 0 rgba(255,255,255,0),inset 0 0 0 rgba(0,0,0,0),inset 2px 2px 5px rgba(0,0,0,0.304),inset -2px -2px 5px rgba(255,255,255,0.13)"),
     # 시계 칸 (= 홈 단추): 솟은 판이 눌리면 판면 가까이 내려앉는다 (단추보다 얕게)
-    "sh-band":  ("-4px -4px 9px rgba(255,254,249,.92),4px 5px 10px rgba(97,99,86,.22),1px 1px 1.5px rgba(97,99,86,.18),inset 1px 1px 0 rgba(255,254,249,.95),inset -1px -1px 0 rgba(67,69,60,.1),inset 0 0 0 rgba(97,99,86,0),inset 0 0 0 rgba(255,254,249,0)", "-4px -4px 9px rgba(255,255,255,.04),4px 5px 10px rgba(0,0,0,.45),1px 1px 1.5px rgba(0,0,0,.38),inset 1px 1px 0 rgba(255,255,255,.08),inset -1px -1px 0 rgba(0,0,0,.3),inset 0 0 0 rgba(0,0,0,0),inset 0 0 0 rgba(255,255,255,0)"),
-    "sh-band-dn": ("-1px -1px 3px rgba(255,254,249,.7),1px 1.5px 3px rgba(97,99,86,.14),.5px .5px 1px rgba(97,99,86,.14),inset 1px 1px 0 rgba(255,254,249,.5),inset -1px -1px 0 rgba(67,69,60,.06),inset 2px 2.5px 6px rgba(97,99,86,.2),inset -2px -2px 6px rgba(255,254,249,.8)", "-1px -1px 3px rgba(255,255,255,.03),1px 1.5px 3px rgba(0,0,0,.3),.5px .5px 1px rgba(0,0,0,.3),inset 1px 1px 0 rgba(255,255,255,.04),inset -1px -1px 0 rgba(0,0,0,.2),inset 2px 2.5px 6px rgba(0,0,0,.34),inset -2px -2px 6px rgba(255,255,255,.04)"),
+    "sh-band":  ("-4px -4px 9px rgba(255,254,249,.92),4px 5px 10px rgba(97,99,86,.22),1px 1px 1.5px rgba(97,99,86,.18),inset 1px 1px 0 rgba(255,254,249,.95),inset -1px -1px 0 rgba(67,69,60,.1),inset 0 0 0 rgba(97,99,86,0),inset 0 0 0 rgba(255,254,249,0)", "-4px -4px 9px rgba(255,255,255,0.08),4px 5px 10px rgba(0,0,0,0.36),1px 1px 1.5px rgba(0,0,0,0.304),inset 1px 1px 0 rgba(255,255,255,0.16),inset -1px -1px 0 rgba(0,0,0,0.24),inset 0 0 0 rgba(0,0,0,0),inset 0 0 0 rgba(255,255,255,0)"),
+    "sh-band-dn": ("-1px -1px 3px rgba(255,254,249,.7),1px 1.5px 3px rgba(97,99,86,.14),.5px .5px 1px rgba(97,99,86,.14),inset 1px 1px 0 rgba(255,254,249,.5),inset -1px -1px 0 rgba(67,69,60,.06),inset 2px 2.5px 6px rgba(97,99,86,.2),inset -2px -2px 6px rgba(255,254,249,.8)", "-1px -1px 3px rgba(255,255,255,0.06),1px 1.5px 3px rgba(0,0,0,0.24),.5px .5px 1px rgba(0,0,0,0.24),inset 1px 1px 0 rgba(255,255,255,0.08),inset -1px -1px 0 rgba(0,0,0,0.16),inset 2px 2.5px 6px rgba(0,0,0,0.272),inset -2px -2px 6px rgba(255,255,255,0.08)"),
     # 떠 있는 것 (차림표 · 작은 창 · 시각 판 · 되돌리기): 오늘 판보다 한 단 높게 - 그늘이 더 멀리
     "sh-float": ("inset 1px 1px 0 rgba(255,254,249,.95),inset -1px -1px 0 rgba(67,69,60,.08),0 0 0 .5px rgba(67,69,60,.1),2px 3px 4px rgba(97,99,86,.16),8px 14px 30px -4px rgba(67,69,60,.3)",
-                 "inset 1px 1px 0 rgba(255,255,255,.08),inset -1px -1px 0 rgba(0,0,0,.3),0 0 0 .5px rgba(0,0,0,.5),2px 3px 4px rgba(0,0,0,.4),8px 14px 30px -4px rgba(0,0,0,.6)"),
+                 "inset 1px 1px 0 rgba(255,255,255,0.16),inset -1px -1px 0 rgba(0,0,0,0.24),0 0 0 .5px rgba(0,0,0,0.4),2px 3px 4px rgba(0,0,0,0.32),8px 14px 30px -4px rgba(0,0,0,0.48)"),
     "sh-dial": ("-5px -5px 12px rgba(255,254,249,0.644),5px 5px 12px rgba(97,99,86,0.154),inset 3.3px 3.3px 7.7px rgba(255,254,249,0.28),inset -3.3px -3.3px 7.7px rgba(90,92,80,0.032),-4.95px -4.95px 11px rgba(255,254,249,0.368),4.95px 4.95px 11px rgba(90,92,80,0.076),-9.9px -9.9px 24.2px rgba(255,254,249,0.166),9.9px 9.9px 24.2px rgba(90,92,80,0.034)",
-             "-5px -5px 12px rgba(255,255,255,0.045),5px 5px 12px rgba(0,0,0,0.266),inset 3.3px 3.3px 7.7px rgba(255,252,240,0.025),inset -3.3px -3.3px 7.7px rgba(0,0,0,0.096),-4.95px -4.95px 11px rgba(255,252,240,0.03),4.95px 4.95px 11px rgba(0,0,0,0.175),-9.9px -9.9px 24.2px rgba(255,252,240,0.015),9.9px 9.9px 24.2px rgba(0,0,0,0.084)"),
+             "-5px -5px 12px rgba(255,255,255,0.09),5px 5px 12px rgba(0,0,0,0.213),inset 3.3px 3.3px 7.7px rgba(255,252,240,0.025),inset -3.3px -3.3px 7.7px rgba(0,0,0,0.077),-4.95px -4.95px 11px rgba(255,252,240,0.03),4.95px 4.95px 11px rgba(0,0,0,0.14),-9.9px -9.9px 24.2px rgba(255,252,240,0.015),9.9px 9.9px 24.2px rgba(0,0,0,0.067)"),
     "sh-face": ("inset 3px 3px 7px rgba(97,99,86,0.154),inset -3px -3px 7px rgba(255,254,249,0.644),inset 4.05px 4.05px 9px rgba(90,92,80,0.08),inset 8.1px 8.1px 19.8px rgba(90,92,80,0.032),inset -4.05px -4.05px 9px rgba(255,254,249,0.36)",
-             "inset 3px 3px 7px rgba(0,0,0,0.266),inset -3px -3px 7px rgba(255,255,255,0.045),inset 4.05px 4.05px 9px rgba(0,0,0,0.176),inset 8.1px 8.1px 19.8px rgba(0,0,0,0.08),inset -4.05px -4.05px 9px rgba(255,252,240,0.025)"),
+             "inset 3px 3px 7px rgba(0,0,0,0.213),inset -3px -3px 7px rgba(255,255,255,0.09),inset 4.05px 4.05px 9px rgba(0,0,0,0.141),inset 8.1px 8.1px 19.8px rgba(0,0,0,0.064),inset -4.05px -4.05px 9px rgba(255,252,240,0.025)"),
     # 입력칸 · 고르는 칸의 바닥 (얕게 파인 홈)
     "sh-well": ("inset 1.5px 1.5px 3px rgba(97,99,86,0.154),inset -1.5px -1.5px 2px rgba(255,254,249,0.63),inset 1.8px 1.8px 4px rgba(90,92,80,0.08),inset 3.6px 3.6px 8.8px rgba(90,92,80,0.032),inset -1.8px -1.8px 4px rgba(255,254,249,0.34)",
-             "inset 1.5px 1.5px 3px rgba(0,0,0,0.315),inset -1.5px -1.5px 2px rgba(255,255,255,0.035),inset 1.8px 1.8px 4px rgba(0,0,0,0.176),inset 3.6px 3.6px 8.8px rgba(0,0,0,0.08),inset -1.8px -1.8px 4px rgba(255,252,240,0.024)"),
+             "inset 1.5px 1.5px 3px rgba(0,0,0,0.252),inset -1.5px -1.5px 2px rgba(255,255,255,0.07),inset 1.8px 1.8px 4px rgba(0,0,0,0.141),inset 3.6px 3.6px 8.8px rgba(0,0,0,0.064),inset -1.8px -1.8px 4px rgba(255,252,240,0.024)"),
     # 판 홈 (그늘 벽 · 바닥 · 빛 받는 벽) · 앞날의 틈 · 굴대의 그늘
-    "grv":    ("rgba(97,99,86,.32)", "rgba(0,0,0,.45)"),
-    "grv2":   ("rgba(97,99,86,.15)", "rgba(0,0,0,.22)"),
-    "lip":    ("rgba(255,254,249,.95)", "rgba(255,255,255,.07)"),
-    "slit":   ("rgba(70,72,62,.28)", "rgba(0,0,0,.6)"),
-    "roll":   ("rgba(97,99,86,.10)", "rgba(0,0,0,.26)"),
+    "grv":    ("rgba(97,99,86,.32)", "rgba(0,0,0,0.36)"),
+    "grv2":   ("rgba(97,99,86,.15)", "rgba(0,0,0,0.176)"),
+    "lip":    ("rgba(255,254,249,.95)", "rgba(255,255,255,0.14)"),
+    "slit":   ("rgba(70,72,62,.28)", "rgba(0,0,0,0.48)"),
+    "roll":   ("rgba(97,99,86,.10)", "rgba(0,0,0,0.208)"),
     # 렌즈의 홈 막대 (남은 시간)
-    "slot":   ("rgba(71,73,63,.13)", "rgba(0,0,0,.22)"),
-    "slotsh": ("rgba(54,56,48,.3)", "rgba(0,0,0,.45)"),
-    "slotlip": ("rgba(255,254,249,.6)", "rgba(255,255,255,.06)"),
+    "slot":   ("rgba(71,73,63,.13)", "rgba(0,0,0,0.176)"),
+    "slotsh": ("rgba(54,56,48,.3)", "rgba(0,0,0,0.36)"),
+    "slotlip": ("rgba(255,254,249,.6)", "rgba(255,255,255,0.12)"),
     "tk":     ("rgba(38,39,34,.18)", "rgba(229,238,237,.18)"),
     "late-h": ("rgba(201,120,116,.18)", "rgba(214,150,146,.2)"),
     # 해시계: 눈금선 · 그림자의 짙기 · 구멍
     "tline": ("rgba(70,72,62,.36)",
-           "rgba(0,0,0,.55)"),
+           "rgba(0,0,0,0.44)"),
     "tline0": ("rgba(70,72,62,.36)",
-            "rgba(0,0,0,.55)"),
+            "rgba(0,0,0,0.44)"),
     "sha":    (".4", ".5"),
-    "hatsh":  ("rgba(41,42,36,.32)", "rgba(0,0,0,.3)"),
-    "stonehl": ("rgba(255,254,249,.17)", "rgba(255,255,255,.5)"),
-    "holed":  ("rgba(70,72,62,.30)", "rgba(0,0,0,.55)"),
-    "holel":  ("rgba(255,254,249,.95)", "rgba(255,255,255,.08)"),
-    "hole-a": (".5", ".52"),
+    "hatsh":  ("rgba(41,42,36,.32)", "rgba(0,0,0,0.24)"),
+    "stonehl": ("rgba(255,254,249,.17)", "rgba(255,255,255,0.5)"),
+    "holed":  ("rgba(70,72,62,.30)", "rgba(0,0,0,0.44)"),
+    "holel":  ("rgba(255,254,249,.95)", "rgba(255,255,255,0.16)"),
+    "hole-a": ('.5', '.24'),     # 밤: 회색 판에서 구멍이 도드라지지 않게 (2026-12-01)
     # 새긴 글자: 크기마다 다른 홈 (index.html 의 SVG 필터 - 낮은 칠 없는 홈, 밤은 밝은 칠 + 아주 얕은 벽)
     "e-l":    ("url(#eLD)", "url(#eLN)"),
     "e-m":    ("url(#eMD)", "url(#eMN)"),
@@ -212,19 +218,21 @@ DEPTH = {
     # 오늘 판 (반 언덕, 사용자 6 · 7차): 판 자체의 그림자는 원래의 .35 만 남겨 윤곽을 조금 살리고, 둥근 비탈은 판 뒤의 흐린 층이 만든다
     # (style.css 의 .mnd · .card::before - box-shadow 는 판의 경계에서 잘려 어떤 값이든 경계선(= 벽)이 남는다)
     "sh-mound": ("inset 1px 1px 0 rgba(255,254,249,.85),inset -1px -1px 0 rgba(90,92,80,.12),1px 1.5px 2px rgba(90,92,80,.16),inset 6px 6px 12px rgba(255,254,249,0.28),inset -6px -6px 14px rgba(67,69,60,0.035),-10px -10px 22px rgba(255,254,249,0.322),11px 13px 26px rgba(97,99,86,0.073),3px 4px 9px rgba(97,99,86,0.038)",
-                 "inset 1px 1px 0 rgba(255,255,255,.07),inset -1px -1px 0 rgba(0,0,0,.3),1px 1.5px 2px rgba(0,0,0,.4),inset 6px 6px 12px rgba(255,255,255,0.021),inset -6px -6px 14px rgba(0,0,0,0.105),-10px -10px 22px rgba(255,255,255,0.014),11px 13px 26px rgba(0,0,0,0.175),3px 4px 9px rgba(0,0,0,0.105)"),
-    "mshade":  ("rgba(90,92,80,.22)", "rgba(0,0,0,.46)"),        # 오른쪽 아래 비탈 (판 모양을 밀어 흐린 그늘)
+                 "inset 1px 1px 0 rgba(255,255,255,0.14),inset -1px -1px 0 rgba(0,0,0,0.24),1px 1.5px 2px rgba(0,0,0,0.32),inset 6px 6px 12px rgba(255,255,255,0.042),inset -6px -6px 14px rgba(0,0,0,0.084),-10px -10px 22px rgba(255,255,255,0.028),11px 13px 26px rgba(0,0,0,0.14),3px 4px 9px rgba(0,0,0,0.084)"),
+    "mshade":  ("rgba(90,92,80,.22)", "rgba(0,0,0,0.368)"),        # 오른쪽 아래 비탈 (판 모양을 밀어 흐린 그늘)
     "mlight":  ("rgba(255,254,249,.85)", "rgba(255,252,240,.12)"),
     # 낮 · 밤 스위치: 하늘 홈 (파임) · 해의 빛무리 / 달의 옅은 빛
-    "sh-sky":  ("inset 1.5px 1.5px 3px rgba(70,92,74,.28),inset -1px -1px 2px rgba(255,254,249,.8)",
-                "inset 1.5px 1.5px 3px rgba(0,0,0,.6),inset -1px -1px 1.5px rgba(255,255,255,.06)"),
-    "sh-sun":  ("0 0 0 3px rgba(255,251,240,.5),0 0 12px 3px rgba(255,248,225,.85),1px 2px 3px rgba(90,92,80,.22)",
-                "0 0 0 3px rgba(236,238,228,0),0 0 8px 1px rgba(236,238,228,.22),1px 2px 3px rgba(0,0,0,.45)"), # 왼쪽 위 비탈 (판 모양을 밀어 흐린 빛)
-    # 시계 창: 테 안으로 한 단 내려앉은 문자판 (위 안쪽에 짧은 그늘 · 아래 테에 빛 한 줄)
-    "sh-win":  ("inset 0 1.5px 2.5px rgba(90,92,80,.24),inset 0 -1px 0 rgba(255,254,249,.85),inset 0 0 0 .5px rgba(90,92,80,.14)",
-                "inset 0 1.5px 2.5px rgba(0,0,0,.5),inset 0 -1px 0 rgba(255,255,255,.06),inset 0 0 0 .5px rgba(0,0,0,.4)"),
+    "sh-sky": ('inset 1.5px 1.5px 3px rgba(70,92,74,.28),inset -1px -1px 2px rgba(255,254,249,.8)', 'inset 1.5px 1.5px 3px rgba(0,0,0,.456),inset -1px -1px 2px rgba(255,254,249,.06)'),
+    "sh-sun": ('0 0 0 3px rgba(255,251,240,.5),0 0 12px 3px rgba(255,248,225,.85),1px 2px 3px rgba(90,92,80,.22)', '0 0 0 0px rgba(255,251,240,0),0 0 9.5px 1.8px rgba(255,248,225,.45),1px 2px 3px rgba(0,0,0,.3)'),
     # 뒤를 가리는 막 (작은 창 뒤)
-    "veil":   ("rgba(52,53,46,.22)", "rgba(0,0,0,.42)"),
+    # 면의 입자 (web/tex): 낮은 고운 입자 · 반무광, 밤은 없음 - 하늘 창 장면처럼 평평한 면
+    "grain":  ("url(tex/grain.png)", "none"),
+    "satin":  ("url(tex/satin.png)", "none"),
+    # 달빛 (밤): 왼쪽 위에서 판 위로 비스듬히 드는 옅은 빛, 그리고 미색 글자의 은은한 번짐 (스위치의 달 둘레 빛과 같은 색)
+    "moon":   ("radial-gradient(120% 95% at 14% -8%,rgba(255,250,235,0),rgba(255,250,235,0) 70%)",
+               "radial-gradient(120% 95% at 14% -8%,rgba(255,250,235,.13),rgba(255,250,235,0) 70%)"),
+    "glow":   ("0 0 6px rgba(255,248,225,0)", "0 0 6px rgba(255,248,225,.2)"),
+    "veil":   ("rgba(52,53,46,.22)", "rgba(0,0,0,0.336)"),
 }
 
 

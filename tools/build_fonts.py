@@ -1,13 +1,15 @@
 # -*- coding: utf-8 -*-
-"""원본 TTF 에서 창 화면이 쓸 woff2 를 만든다.
+"""원본 TTF 에서 창 화면이 쓸 woff2 와 알림 카드 · 트레이가 쓸 TTF 를 만든다.
 
     python tools/build_fonts.py
     python tools/build_fonts.py --check    다시 만들어야 하면 1 로 끝난다
 
 글꼴이 두 벌 필요하다.
 
-    Paperlogy-*.ttf        알림 카드(toast.py)와 트레이(tray.py)가 PIL 로 직접
-                           그릴 때 쓴다. PIL 은 woff2 를 읽지 못한다.
+    LazyScheduler-Card-*.ttf   알림 카드(toast.py)와 트레이 · 작업 표시줄 숫자가 PIL 로 직접
+                           그릴 때 쓴다. PIL 은 woff2 를 읽지 못하고, 글꼴을 이어 쓰지(대체) 못한다 -
+                           그래서 Paperlogy 에 Manrope 의 숫자 · 영문 글리프를 옮겨 심은 한 벌을 만든다
+                           (창 화면의 "Manrope L" + Paperlogy 와 같은 글자). 고친 글꼴이라 이름을 바꾼다 (SIL OFL 1.1).
     web/fonts/*.woff2      창 화면(WebView2)이 쓴다. TTF 를 그대로 물리면
                            한 벌에 660KB 라 첫 그림이 늦다. woff2 는 160KB.
 
@@ -37,6 +39,13 @@ FACES = [
     ("Paperlogy-5Medium.ttf",  "paperlogy-500.woff2", 500),
 ]
 
+
+# 알림 카드 · 트레이의 TTF: (Paperlogy 원본, 내놓을 이름, Manrope 굵기). assets/fonts/ 에 만든다 (빌드가 싣는다)
+CARD = [
+    ("Paperlogy-3Light.ttf",   "LazyScheduler-Card-300.ttf", 300),
+    ("Paperlogy-4Regular.ttf", "LazyScheduler-Card-400.ttf", 400),
+    ("Paperlogy-5Medium.ttf",  "LazyScheduler-Card-500.ttf", 500),
+]
 
 # 숫자 · 영문 한 벌: (원본, 내놓을 이름). 글자는 LATIN_RANGE 만 - style.css 의 unicode-range 와 같아야 한다
 LATIN = ("Manrope[wght].ttf", "manrope-latin.woff2")
@@ -100,17 +109,94 @@ def tabular_digits(f):
     assert len(widths) == 1, "tnum 을 박지 못했다: 숫자 너비 %s" % sorted(widths)
 
 
+def card(src, dst, weight):
+    """Paperlogy 에 Manrope(weight, 같은 너비 숫자)의 숫자 · 영문 · 문장 부호를 옮겨 심는다 (공백 · 가운뎃점은 Paperlogy).
+
+    크기는 창 화면의 size-adjust 와 같은 셈: Manrope 의 대문자 높이를 Paperlogy 의 대문자 높이에 맞춘다.
+    """
+    import copy
+    import io
+    from fontTools.ttLib import TTFont
+    from fontTools.ttLib.scaleUpem import scale_upem
+    from fontTools.varLib import instancer
+    p = TTFont(src)
+    m = instancer.instantiateVariableFont(TTFont(os.path.join(ROOT, "assets", "fonts", LATIN[0])), {"wght": weight})
+    tabular_digits(m)
+    buf = io.BytesIO()
+    m.save(buf)
+    buf.seek(0)
+    m = TTFont(buf)
+    pu, mu = p["head"].unitsPerEm, m["head"].unitsPerEm
+    cap_p = p["OS/2"].sCapHeight / pu
+    cap_m = m["OS/2"].sCapHeight / mu
+    scale_upem(m, round(mu * cap_p / cap_m * pu / mu))
+    mg, mh, mcm = m["glyf"], m["hmtx"], m.getBestCmap()
+    order = list(p.getGlyphOrder())
+    have = set(order)
+    vdef = p["vmtx"][p.getBestCmap()[0x30]] if "vmtx" in p else None
+    moved = {}
+
+    def take(name):
+        if name in moved:
+            return moved[name]
+        new = "mr." + name
+        moved[name] = new
+        g = copy.deepcopy(mg[name])
+        if g.isComposite():
+            for c in g.components:
+                c.glyphName = take(c.glyphName)
+        p["glyf"].glyphs[new] = g
+        if new not in have:
+            order.append(new)
+            have.add(new)
+        p["hmtx"].metrics[new] = mh[name]
+        if vdef is not None:
+            p["vmtx"].metrics[new] = vdef
+        return new
+
+    cps = [c for a, b in LATIN_RANGE for c in range(a, b + 1) if c in mcm]
+    for c in cps:
+        take(mcm[c])
+    p.setGlyphOrder(order)
+    p["glyf"].glyphOrder = order
+    for t in p["cmap"].tables:
+        if t.isUnicode():
+            for c in cps:
+                t.cmap[c] = moved[mcm[c]]
+    if "DSIG" in p:
+        del p["DSIG"]
+    fam = "LazyScheduler Card"
+    for r in p["name"].names:
+        if r.nameID in (1, 16):
+            r.string = fam
+        elif r.nameID in (4,):
+            r.string = "%s %d" % (fam, weight)
+        elif r.nameID == 6:
+            r.string = "LazyScheduler-Card-%d" % weight
+        elif r.nameID == 3:
+            r.string = "LazyScheduler-Card-%d" % weight
+        elif r.nameID == 0:
+            r.string = str(r.toUnicode()) + " · Manrope: Copyright 2018 The Manrope Project Authors"
+    p.save(dst)
+    p.close()
+
+
 def main():
     check = "--check" in sys.argv
     os.makedirs(OUT, exist_ok=True)
     stale = []
-    jobs = [(n, o, w, convert) for n, o, w in FACES] + [(LATIN[0], LATIN[1], 0, convert_latin)]
-    for name, out_name, weight, conv in jobs:
-        src = os.path.join(ROOT, "assets", "fonts", name)
-        dst = os.path.join(OUT, out_name)
-        if not os.path.exists(src):
-            sys.exit("원본 글꼴이 없다: %s" % src)
-        fresh = os.path.exists(dst) and os.path.getmtime(dst) >= os.path.getmtime(src)
+    FONTS = os.path.join(ROOT, "assets", "fonts")
+    jobs = [([n], os.path.join(OUT, o), w, convert) for n, o, w in FACES] + \
+           [([LATIN[0]], os.path.join(OUT, LATIN[1]), 0, convert_latin)] + \
+           [([n, LATIN[0]], os.path.join(FONTS, o), w, lambda s, d, w=w: card(s, d, w)) for n, o, w in CARD]
+    for names, dst, weight, conv in jobs:
+        out_name = os.path.basename(dst)
+        srcs = [os.path.join(FONTS, n) for n in names]
+        src = srcs[0]
+        for s_ in srcs:
+            if not os.path.exists(s_):
+                sys.exit("원본 글꼴이 없다: %s" % s_)
+        fresh = os.path.exists(dst) and os.path.getmtime(dst) >= max(os.path.getmtime(s_) for s_ in srcs)
         if check:
             if not fresh:
                 stale.append(out_name)
@@ -125,7 +211,7 @@ def main():
         if stale:
             print("다시 만들어야 한다: %s → python tools/build_fonts.py" % ", ".join(stale))
             return 1
-        print("web/fonts 는 최신이다.")
+        print("web/fonts · 카드 글꼴은 최신이다.")
     return 0
 
 

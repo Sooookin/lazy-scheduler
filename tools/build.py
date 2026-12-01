@@ -284,10 +284,11 @@ def main():
             "--icon", os.path.join(ROOT, "assets", "app.ico"),
             "--add-data", f"web{os.pathsep}web",
             "--add-data", f"assets/app.ico{os.pathsep}.",
-            # 알림 카드(toast.py)가 Pillow 로 직접 그리므로 글꼴 파일이 필요하다 (SIL OFL 1.1)
-            "--add-data", f"assets/fonts/Paperlogy-3Light.ttf{os.pathsep}fonts",
-            "--add-data", f"assets/fonts/Paperlogy-5Medium.ttf{os.pathsep}fonts",
-            "--add-data", f"assets/fonts/Paperlogy-4Regular.ttf{os.pathsep}fonts",
+            # 알림 카드(toast.py) · 트레이가 Pillow 로 직접 그리므로 글꼴 파일이 필요하다 (SIL OFL 1.1).
+            # Paperlogy 에 Manrope 의 숫자 · 영문을 심은 카드 글꼴 (tools/build_fonts.py 가 만든다)
+            "--add-data", f"assets/fonts/LazyScheduler-Card-300.ttf{os.pathsep}fonts",
+            "--add-data", f"assets/fonts/LazyScheduler-Card-500.ttf{os.pathsep}fonts",
+            "--add-data", f"assets/fonts/LazyScheduler-Card-400.ttf{os.pathsep}fonts",
             ]
     # 동기화 설정 (저장소에는 없다. 없으면 동기화 없이 빌드된다)
     cloud = os.path.join(ROOT, "firebase", "config.local.json")

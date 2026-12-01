@@ -98,3 +98,12 @@ def test_weights_match_the_fonts_we_actually_ship():
 
     used = set(int(w) for w in re.findall(r"font-weight:(\d{3})", css_text()))
     assert used <= shipped, "쓸 수 없는 굵기: %s" % sorted(used - shipped)
+
+
+def test_depth_pairs_blend_number_by_number():
+    """밤낮이 바뀌는 동안 sky.js 의 depthAt 은 낮 · 밤 두 값의 숫자만 섞는다 - 겹 수 · inset · 단위가 같아야 한다.
+    꼴이 다르면 그 그늘은 가운데서 한 번에 뒤집혀 튄다. 새김 필터 이름(url(#…))만 그래도 된다."""
+    nums = re.compile(r"-?\d*\.?\d+")
+    bad = [k for k, (d, n) in tokens.DEPTH.items()
+           if not d.startswith("url(") and nums.split(d) != nums.split(n)]
+    assert not bad, "낮 · 밤 꼴이 다른 그늘: %s" % bad

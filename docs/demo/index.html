@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ko" data-os="win">
+<html lang="ko" data-os="win" data-fold="0">
 <head>
 <meta charset="utf-8">
 <meta name="robots" content="noindex">
@@ -48,6 +48,8 @@
   </nav>
   <div class="dial" id="dial" aria-hidden="true"></div>
   <!-- 낮 · 밤 스위치: 해시계 밑 왼쪽 끝. 홈은 작은 하늘, 손잡이는 해 · 달 -->
+  <!-- 계기판 접기: 해시계 밑 오른쪽 끝. 접으면 왼쪽 열은 판 뒤로 내려앉고, 이 단추와 낮 · 밤 스위치만 64 폭의 띠에 남는다 -->
+  <button type="button" class="fold" id="fold" aria-expanded="true" aria-label="계기판 접기" title="계기판 접기"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M9.8 4.2 6 8l3.8 3.8"/></svg></button>
   <button type="button" class="dn" id="daynight" role="switch" aria-checked="false" aria-label="밤 화면" title="밤으로"><i class="st"></i><i class="st"></i><i class="st"></i><i class="kb"><i class="sh"></i></i></button>
 </aside>
 

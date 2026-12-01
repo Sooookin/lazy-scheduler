@@ -111,7 +111,7 @@ def _badge_image(base, n):
     d.rectangle((big - r, 0, big - 1, r - 1), fill=tuple(int(red[i:i + 2], 16) for i in (1, 3, 5)) + (255,))
     label = "9+" if n > 9 else str(n)
     font = None
-    for path in paths.font_paths("Paperlogy-5Medium.ttf"):
+    for path in paths.font_paths("LazyScheduler-Card-500.ttf"):
         try:
             font = ImageFont.truetype(path, int(r * (0.86 if len(label) == 1 else 0.62)))
             break

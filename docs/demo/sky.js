@@ -4,8 +4,8 @@
    여기는 STATE · THEME 을 읽기만 한다. 불러오는 차례: when.js → device.js → app.js → sky.js.
 
    화면 모드는 셋 - 자동(Windows 의 앱 모드를 따른다) · 낮 · 밤. 색은 이 둘 사이를 바뀔 때 한 번만 흘러간다 (dk: 0 낮 ~ 1 밤).
-   2026-11 해시계 판: 재료(면 · 새긴 글자의 바닥 · 돌멩이 …)는 낮 이름과 밤 이름(-n) 짝으로 섞고, 글자는 한 번에 뒤집고,
-   빛과 그늘(겹친 그림자 · 새김 필터 · 구멍의 짙기)은 tokens.DEPTH 에서 낮 · 밤 하나를 고른다 - 글자가 뒤집히는 같은 순간에. */
+   2026-11 해시계 판: 재료(면 · 새긴 글자의 바닥 · 돌멩이 …)는 낮 이름과 밤 이름(-n) 짝으로 섞는다. 2026-12-01 부터 글자와
+   빛과 그늘(tokens.DEPTH 의 겹친 그림자 · 구멍의 짙기)도 숫자까지 섞는다 - 꼴이 다른 새김 필터 이름만 가운데서 고른다. */
 
 const hx = c => { c = c.replace('#',''); return [0,2,4].map(i => parseInt(c.slice(i,i+2),16)); };
 const mixc = (a,b,t) => { const A = hx(a), B = hx(b);
@@ -22,7 +22,7 @@ const LIT = (() => {
    'engkh','engkh-n','enga','enga-n','engl','engl-n','num','num-n','ring','ring-n','ok','ok-n','hovf','hovf-n','lated','lated-n',
    'late','late-lit','hol','hol-lit','danger','danger-lit','imp','imp-lit','stone','stone-n','eye','eye-n','pupil','pupil-n',
    'lid','lid-n','hat','hat-n','brim','brim-n','shc','shc-n','arc','arc-n','donem','donem-n','holef','holef-n',
-   'sky1','sky1-n','sky2','sky2-n','sun','sun-n','star','star-n']
+   'sky1','sky1-n','sky2','sky2-n','sun','sun-n','star','star-n','mshd']
     .forEach(k => { o[k] = cs.getPropertyValue('--lit-' + k).trim(); });
   return o;
 })();
@@ -34,6 +34,23 @@ const DP = (() => {
   return o;
 })();
 
+/* 빛과 그늘도 섞는다 (2026-12-01): 낮 · 밤 두 값이 숫자만 다르고 꼴(겹 수 · inset · 단위)이 같으면 숫자를 dk 만큼 섞는다 -
+   겹친 그림자 · 그라디언트 · rgba 가 모두 그렇다. 꼴이 다른 것(새김 필터 이름)만 글자 밝기가 넘어가는 가운데서 고른다 */
+const NUMS = /-?\d*\.?\d+/g;
+const DPM = {};
+Object.keys(DP).forEach(k => {
+  const [d, n] = DP[k], sa = d.split(NUMS), sb = n.split(NUMS);
+  DPM[k] = sa.length > 1 && sa.length === sb.length && sa.every((x, i) => x === sb[i])
+    ? {s:sa, a:d.match(NUMS).map(Number), b:n.match(NUMS).map(Number)} : null;
+});
+function depthAt(k, dk, flip){
+  const m = DPM[k];
+  if(!m) return DP[k][flip];
+  if(dk <= 0 || dk >= 1) return DP[k][dk >= 1 ? 1 : 0];
+  let o = m.s[0];
+  for(let i = 0; i < m.a.length; i++) o += (Math.round((m.a[i] + (m.b[i] - m.a[i]) * dk) * 1000) / 1000) + m.s[i + 1];
+  return o;
+}
 /* 뿌리(:root)의 변수를 하나라도 쓰면 브라우저는 화면 전체의 스타일을 다시 셈한다. 값이 그대로인 것은 쓰지 않는다. */
 const _lit = {};
 function setLit(k, v){
@@ -52,49 +69,81 @@ let FLIP = -1;
 function applyLight(dk){
   const surface = mixc(LIT.panel, LIT.night, dk);
   const flip = lum(surface) < .3 ? 1 : 0;
-  const txt = flip ? LIT.pale : LIT.ink;
+  const T = (d, n) => mixc(d, n, dk), A = (d, n) => (d + (n - d) * dk).toFixed(3);
+  const txt = T(LIT.ink, LIT.pale), txt2 = T(LIT.ink2, LIT.pale2);
   setLit('--surface', surface);
   setLit('--bg',      mixc(LIT.base, LIT['base-n'], dk));
   /* 재료: 낮 이름 · 밤 이름(-n) 짝을 dk 만큼 섞는다 (판 · 쟁반 · 렌즈 · 새긴 글자의 바닥 · 돌멩이 …) */
   Object.keys(LIT).forEach(k => { if(LIT[k + '-n']) setLit('--' + k, mixc(LIT[k], LIT[k + '-n'], dk)); });
-  /* 글자는 섞지 않고 한 번에 뒤집는다 - 섞으면 그 사이에 회색 글자가 생긴다 */
+  /* 글자도 같은 걸음으로 섞는다 (2026-12-01). 예전에는 가운데서 한 번에 뒤집어 그 순간 화면 전체가 튀었다 -
+     섞는 동안 잠깐 옅어지는 것이 두 화면을 겹쳐 흘릴 때와 같은 모습이다 */
   setLit('--text',    txt);
-  setLit('--text2',   flip ? LIT.pale2 : LIT.ink2);
-  setLit('--faint',   mixc(flip ? LIT.pale2 : LIT.ink2, surface, .32));
-  setLit('--teal',    flip ? LIT['teal-lit'] : LIT.teal);
-  setLit('--accent',  flip ? LIT['accent-lit'] : LIT.accent);
-  setLit('--late',    flip ? LIT['late-lit'] : LIT.late);
-  setLit('--hol',     flip ? LIT['hol-lit'] : LIT.hol);
-  setLit('--danger',  flip ? LIT['danger-lit'] : LIT.danger);
-  setLit('--imp',     flip ? LIT['imp-lit'] : LIT.imp);
-  setLit('--on-teal', flip ? LIT.night : '#fff');
+  setLit('--text2',   txt2);
+  setLit('--faint',   mixc(txt2, surface, .32));
+  setLit('--teal',    T(LIT.teal, LIT['teal-lit']));
+  setLit('--accent',  T(LIT.accent, LIT['accent-lit']));
+  setLit('--late',    T(LIT.late, LIT['late-lit']));
+  setLit('--hol',     T(LIT.hol, LIT['hol-lit']));
+  setLit('--danger',  T(LIT.danger, LIT['danger-lit']));
+  setLit('--imp',     T(LIT.imp, LIT['imp-lit']));
+  setLit('--on-teal', T('#ffffff', '#3d403e'));        /* 밤의 옥빛 단추는 옅어서 그 위 글자는 짙게 */
   const ink = hx(txt).join(',');
-  setLit('--hair',     'rgba(' + ink + ',' + (flip ? '.12' : '.09') + ')');
-  setLit('--hair2',    'rgba(' + ink + ',' + (flip ? '.2' : '.18') + ')');
-  setLit('--hover',    'rgba(' + ink + ',' + (flip ? '.04' : '.035') + ')');
-  setLit('--hover-hi', 'rgba(' + ink + ',' + (flip ? '.08' : '.07') + ')');
-  /* 빛과 그늘: 낮 · 밤 하나를 고른다 (겹친 그림자는 섞으면 층 수가 맞지 않는다) */
-  Object.keys(DP).forEach(k => setLit('--' + k, DP[k][flip]));
+  setLit('--hair',     'rgba(' + ink + ',' + A(.09, .12) + ')');
+  setLit('--hair2',    'rgba(' + ink + ',' + A(.18, .2) + ')');
+  setLit('--hover',    'rgba(' + ink + ',' + A(.035, .04) + ')');
+  setLit('--hover-hi', 'rgba(' + ink + ',' + A(.07, .08) + ')');
+  /* 빛과 그늘: 숫자를 섞는다 (위의 depthAt) */
+  Object.keys(DP).forEach(k => setLit('--' + k, depthAt(k, dk, flip)));
   document.body.classList.toggle('night-ink', flip === 1);
   document.documentElement.style.colorScheme = flip ? 'dark' : 'light';
-  /* 구멍 판 · 해시계는 캔버스라 뒤집힐 때 한 번 다시 그린다 (device.js) */
+  /* 밝기가 넘어가는 순간을 알린다 (구멍 판 다시 그리기 - device.js. 섞는 동안에는 relight 가 걸음마다 그린다) */
   if(FLIP !== flip){ FLIP = flip; document.dispatchEvent(new CustomEvent('lightflip', {detail:flip})); }
 }
 
-/* 밝기를 바꾸면 화면이 한 번에 뒤집히지 않고 0.6초 동안 흘러간다. 움직임을 꺼 두었으면 한 번에 */
-let DK = null, _lightA = 0;
+/* 밤낮이 바뀔 때 (2026-12-01 사용자: 아트보드처럼 - 스위치가 굴러가는 동안 화면 전체가 함께, 어색하지 않게).
+   화면의 빛을 한 걸음(rAF)씩 섞는다: 재료 · 글자 · 그늘(겹친 그림자의 숫자까지) · 구멍 판 · 해시계가 같은 곡선으로 LIGHT_MS.
+   스위치 손잡이는 제 transition(합성기, 0.42초 --move)으로 따로 굴러가므로 화면을 섞는 일이 무거워도 흔들리지 않는다.
+   View Transitions(화면을 한 장으로 찍어 겹쳐 흘리기, 11-30)는 버렸다 - 그동안 화면 전체가 누를 수 없는 그림이 되어
+   방금 누른 스위치 위에서 손가락 커서가 화살표로 바뀌고 다른 것도 눌리지 않았다. 움직임을 꺼 두었으면 한 번에 */
+const LIGHT_MS = 560, LIGHT_STEP = 30;
+const LIGHT_EASE = (() => {                     /* cubic-bezier(.3,.55,.25,1): 손잡이(--move)보다 조금 느긋하게 시작해 같이 닿는다 */
+  const x1 = .3, y1 = .55, x2 = .25, y2 = 1, at = (t, a, b) => 3 * (1 - t) * (1 - t) * t * a + 3 * (1 - t) * t * t * b + t * t * t;
+  return u => { let lo = 0, hi = 1; for(let i = 0; i < 22; i++){ const t = (lo + hi) / 2; if(at(t, x1, x2) < u) lo = t; else hi = t; } return at((lo + hi) / 2, y1, y2); };
+})();
+let DK = null, _lightA = 0, _lightTo = null;
+/* 창(ui.py)의 바탕도 지금 빛으로 - 창을 넓히는 순간 새로 드러난 곳이 낮 빛으로 번쩍이지 않게 */
+function tellBg(){ const a = window.pywebview && window.pywebview.api; if(a && a.set_bg && DK !== null) a.set_bg(mixc(LIT.base, LIT['base-n'], DK)).catch(() => {}); }
+window.addEventListener('pywebviewready', tellBg);
+/* 낮의 입자 그림을 미리 풀어 둔다 - 밤에는 쓰지 않아 받지도 않았다가, 처음 낮으로 바꾸는 순간 받고 풀어 한 번 크게 멈췄다 */
+['tex/grain.png', 'tex/satin.png'].forEach(src => { const im = new Image(); im.src = src; if(im.decode) im.decode().catch(() => {}); });
+function lightNow(dk){ DK = dk; applyLight(dk); if(typeof PEG !== 'undefined') PEG.now(); tellBg(); }
 function relight(){
   if(typeof paintDN === 'function') paintDN();
   const want = wantDark();
-  if(DK === null || calm()){ DK = want; cancelAnimationFrame(_lightA); _lightA = 0; applyLight(DK); return; }
-  if(DK === want || _lightA) return;
-  const from = DK, t0 = performance.now(), dur = 600;
+  if(DK === null || calm() || document.hidden){ cancelAnimationFrame(_lightA); _lightA = 0; _lightTo = null; if(DK !== want) lightNow(want); return; }
+  if(_lightA ? _lightTo === want : DK === want) return;
+  /* 가는 도중에 다시 누르면 지금 빛에서 돌아선다 (남은 거리만큼의 시간) */
+  cancelAnimationFrame(_lightA);
+  const from = DK, t0 = performance.now(), dur = LIGHT_MS * Math.max(.35, Math.abs(want - from));
+  _lightTo = want;
+  /* 구멍 판: 새 빛으로 한 번 그리고 옛 그림을 같은 곡선으로 걷어 낸다 (device.js 의 PEG.fadeTo) */
+  if(typeof PEG !== 'undefined' && PEG.fadeTo){
+    const w = want ? 1 : 0;
+    PEG.fadeTo({d:DP.holed[w], l:DP.holel[w], f:w ? LIT['holef-n'] : LIT.holef, a:DP['hole-a'][w]}, dur, 'cubic-bezier(.3,.55,.25,1)');
+  }
+  /* 색은 LIGHT_STEP(30ms) 마다 한 번 바꾼다 - 화면 주사율과 상관없이 고른 걸음 (60Hz 는 두 장, 75 · 120Hz 는 세 · 네 장에 한 번).
+     바꾸는 걸음은 화면 전체(판 그늘 · 글자)를 다시 그려 한 장 넘게 걸리므로, 걸음마다 바꾸면 실제 창에서 프레임이 들쭉날쭉 밀렸다
+     (2026-12-01 측정). 그 사이 장들은 비어 있어 손잡이는 합성기에서 매 장 굴러가고, 구멍 판은 PEG.fadeTo 가 합성기에서 옅어진다 */
+  let last = -1e9;
   const step = t => {
-    const u = Math.min(1, (t - t0) / dur), e = u < .5 ? 4 * u * u * u : 1 - Math.pow(-2 * u + 2, 3) / 2;
-    DK = from + (wantDark() - from) * e;
-    applyLight(DK);
-    _lightA = u < 1 ? requestAnimationFrame(step) : 0;
-    if(!_lightA) DK = wantDark();
+    const u = Math.min(1, (t - t0) / dur);
+    if(u >= 1){ _lightA = 0; _lightTo = null; lightNow(want); return; }
+    if(t - last >= LIGHT_STEP - 4){
+      last = t;
+      DK = from + (want - from) * LIGHT_EASE(u);
+      applyLight(DK);
+    }
+    _lightA = requestAnimationFrame(step);
   };
   _lightA = requestAnimationFrame(step);
 }

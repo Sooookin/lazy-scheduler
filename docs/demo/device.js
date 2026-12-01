@@ -93,7 +93,7 @@ const PEG = (() => {
   const HP = 24, HX = 8, HY = 8, HR = 1.8;
   let cv = null, raf = 0, tmo = 0;
   const KEEP = [
-    ['#side .band', 8], ['#side .key', 6], ['#side .dn', 6], ['.wins', 2],
+    ['body:not(.folded) #side .band', 8], ['#side .key', 6], ['#side .dn', 6], ['#side .fold', 6], ['.wins', 2],
     ['#v-today:not([hidden]) .pane.L .card', 10], ['#v-today:not([hidden]) .shelf', 8], ['#v-today:not([hidden]) .pane.R .card', 10],
     ['.v-cal:not([hidden])', 10], ['.v-all:not([hidden]) .pane', 10], ['.v-set:not([hidden]) .pane', 10],
     ['.modal.sheet.on', 10], ['.strip:not([hidden])', 4],
@@ -108,7 +108,7 @@ const PEG = (() => {
     x.fillStyle = t.f; x.beginPath(); x.arc(o, o, R - f * .5, 0, 6.2832); x.fill();
     return c;
   }
-  function paint(){
+  function paint(tn){
     raf = 0;
     cv = cv || document.getElementById('peg');
     if(!cv || document.documentElement.classList.contains('capture')) return;
@@ -125,9 +125,9 @@ const PEG = (() => {
       const r = e.getBoundingClientRect(); if(!r.width || !r.height) return;
       B.push([(r.left - R.left) / z - mg, (r.top - R.top) / z - mg, (r.right - R.left) / z + mg, (r.bottom - R.top) / z + mg]);
     }));
-    const d = document.querySelector('#dial .disc');
+    const d = document.querySelector('body:not(.folded) #dial .disc');
     if(d){ const r = d.getBoundingClientRect(); if(r.width) C.push([(r.left + r.width / 2 - R.left) / z, (r.top + r.height / 2 - R.top) / z, r.width / z / 2 + 8]); }
-    const t = {d:devCss('--holed'), l:devCss('--holel'), f:devCss('--holef')};
+    const t = tn || {d:devCss('--holed'), l:devCss('--holel'), f:devCss('--holef')};
     const sp = sprite(s, t), S = sp.width;
     const nx = Math.floor((W - HX) / HP) + 1, ny = Math.floor((H - HY) / HP) + 1, ok = new Uint8Array(nx * ny);
     for(let j = 0; j < ny; j++) for(let i = 0; i < nx; i++){
@@ -138,7 +138,7 @@ const PEG = (() => {
       ok[j * nx + i] = in_ ? 1 : 0;
     }
     const q = (i, j) => i >= 0 && j >= 0 && i < nx && j < ny && ok[j * nx + i];
-    x.globalAlpha = +devCss('--hole-a') || .42;
+    x.globalAlpha = +(tn ? tn.a : devCss('--hole-a')) || .42;
     for(let j = 0; j < ny; j++) for(let i = 0; i < nx; i++){
       if(!q(i, j) || !(q(i-1,j) || q(i+1,j) || q(i,j-1) || q(i,j+1) || q(i-1,j-1) || q(i+1,j-1) || q(i-1,j+1) || q(i+1,j+1))) continue;
       x.drawImage(sp, Math.round((HX + i * HP) * s - S / 2), Math.round((HY + j * HP) * s - S / 2));
@@ -153,7 +153,26 @@ const PEG = (() => {
   addEventListener('resize', () => soon(120));
   document.addEventListener('lightflip', () => soon());
   if(document.fonts) document.fonts.ready.then(() => soon());
-  return {paint:soon};
+  /* 밤낮이 바뀔 때 (sky.js 의 relight): 새 빛의 구멍을 한 번만 그리고, 옛 그림은 위에 겹친 채 같은 곡선으로 옅어진다.
+     걸음마다 다시 그리면 창 크기의 캔버스를 매번 GPU 로 올려 실제 창에서 프레임을 놓쳤다 (2026-12-01 측정) - 이제 합성기 일 */
+  let old = null;
+  function fadeTo(tn, ms, easing){
+    cv = cv || document.getElementById('peg');
+    if(!cv || !cv.width) { paint(tn); return; }
+    if(!old){
+      old = document.createElement('canvas');
+      old.id = 'peg-old';
+      old.setAttribute('aria-hidden', 'true');
+      cv.after(old);
+    }
+    old.getAnimations().forEach(a => a.cancel());
+    old.width = cv.width; old.height = cv.height;
+    old.getContext('2d').drawImage(cv, 0, 0);
+    old.hidden = false;
+    paint(tn);
+    old.animate([{opacity:1}, {opacity:0}], {duration:ms, easing:easing, fill:'forwards'}).onfinish = () => { old.hidden = true; old.width = old.height = 0; };
+  }
+  return {paint:soon, now:paint, fadeTo};
 })();
 
 /* ══════════ 해시계 ══════════

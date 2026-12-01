@@ -45,7 +45,7 @@ def test_toast_finds_a_real_font_for_every_weight():
 
 def test_tray_and_toast_look_in_the_same_places():
     """목록을 각자 들고 있으면 글꼴을 옮길 때 한쪽만 고쳐진다."""
-    assert toast._font_paths(500) == paths.font_paths("Paperlogy-5Medium.ttf")
+    assert toast._font_paths(500) == paths.font_paths("LazyScheduler-Card-500.ttf")
     src = io.open(os.path.join(ROOT, "platforms", "win", "tray.py"), encoding="utf-8").read()
     assert "paths.font_paths(" in src, "tray 가 제 목록을 다시 들고 있다"
 
@@ -53,7 +53,8 @@ def test_tray_and_toast_look_in_the_same_places():
 def test_build_ships_the_fonts_and_the_icon():
     """빌드 명령이 옮긴 자리를 가리키는지. 여기가 어긋나면 빌드본에만 글꼴이 빠진다."""
     src = io.open(os.path.join(ROOT, "tools", "build.py"), encoding="utf-8").read()
-    for name, _out, _w in _shipped():
+    import build_fonts
+    for _src, name, _w in build_fonts.CARD:
         assert "assets/fonts/%s" % name in src, "build.py 가 %s 를 싣지 않는다" % name
     assert "assets/app.ico" in src
 

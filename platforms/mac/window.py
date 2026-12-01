@@ -103,6 +103,51 @@ def toggle_max():
     return not was
 
 
+# ── 계기판 접기: 창 자체가 좁아지고 넓어진다 (desktop/ui.py 의 fold_to, Windows 쪽의 설명) ──
+# macOS 는 창 틀이 제 움직임으로 옮겨 준다 (setFrame:display:animate:). 화면은 왼쪽 위에 붙어 그려지므로 오른쪽만 움직인다.
+_fold = [0]
+
+
+def fold_width(d):
+    _fold[0] = max(0, int(d))
+
+
+def fold(delta, quiet=False, ease=None, delay=0.0, dur=0.4):
+    _fold[0] = max(0, _fold[0] - int(delta))
+    n = _native()
+    if n is None or n.isZoomed():
+        return False
+    done = threading.Event()
+
+    def run():
+        try:
+            fr = n.frame()
+            w = fr.size.width + delta
+            x = fr.origin.x
+            scr = n.screen()
+            if scr is not None and delta > 0:
+                vf = scr.visibleFrame()
+                if x + w > vf.origin.x + vf.size.width:
+                    x = max(vf.origin.x, vf.origin.x + vf.size.width - w)
+            n.setContentMinSize_(Foundation.NSMakeSize(MIN_W - _fold[0], MIN_H))
+            n.setFrame_display_animate_(Foundation.NSMakeRect(x, fr.origin.y, w, fr.size.height), True, not quiet)
+        finally:
+            done.set()
+    if delay and not quiet:
+        time.sleep(delay)
+    _main(run, "fold")
+    done.wait(1.5)
+    return True
+
+
+def set_bg(color):
+    n = _native()
+    if n is None:
+        return
+    r, g, b = (int(color[i:i + 2], 16) / 255.0 for i in (1, 3, 5))
+    _main(lambda: n.setBackgroundColor_(AppKit.NSColor.colorWithSRGBRed_green_blue_alpha_(r, g, b, 1.0)), "bg")
+
+
 def begin_move():
     """제목줄을 눌렀다. 마우스를 뗄 때까지 창이 따라온다 (Windows 와 같은 방법: 마우스 자리만 본다)."""
     threading.Thread(target=_move_loop, daemon=True).start()
@@ -176,7 +221,7 @@ def _place_once(n):
     if scr is None:
         return
     vf = scr.visibleFrame()
-    w, h = min(DEFAULT_W, vf.size.width), min(DEFAULT_H, vf.size.height)
+    w, h = min(DEFAULT_W - _fold[0], vf.size.width), min(DEFAULT_H, vf.size.height)
     x = vf.origin.x + (vf.size.width - w) / 2
     y = vf.origin.y + (vf.size.height - h) / 2
     n.setFrame_display_(Foundation.NSMakeRect(x, y, w, h), True)

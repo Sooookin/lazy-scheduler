@@ -118,9 +118,13 @@ def set_scale(scale):
 # ---------------- 글꼴 ----------------
 def _font_paths(weight):
     # 300 은 큰 글자에만. Bold 는 한글에서 획이 붙어 뭉툭해 보여 쓰지 않는다.
-    name = {300: "Paperlogy-3Light.ttf",
-            400: "Paperlogy-4Regular.ttf"}.get(weight, "Paperlogy-5Medium.ttf")
-    return paths.font_paths(name)
+    # 카드 글꼴 = Paperlogy 에 Manrope 의 숫자 · 영문을 옮겨 심은 것 (tools/build_fonts.py) - 창 화면과 같은 숫자
+    return paths.font_paths(card_font(weight))
+
+
+def card_font(weight):
+    """알림 카드 · 트레이 · 작업 표시줄 숫자가 쓰는 글꼴 파일 이름."""
+    return "LazyScheduler-Card-%d.ttf" % (weight if weight in (300, 400) else 500)
 
 
 @functools.lru_cache(maxsize=256)
@@ -363,7 +367,8 @@ def _vline(card, x, y, h, color=RULE1):
 # 숫자 바로 뒤에 한글이 붙으면 ("10분 뒤") Paperlogy 는 둘 사이가 거의 맞닿는다 - 숫자의 오른쪽
 # 빈 자리와 한글의 왼쪽 빈 자리가 모두 좁아서다. 그 자리에만 틈을 조금 벌린다 (100% 기준 px).
 # 글꼴에 없는 좁은 공백 문자를 끼우면 네모(□)가 찍히므로, 글자를 조각내어 따로 놓는다.
-DIGIT_GAP = 2.6
+# 2026-11-30: 숫자가 Manrope(같은 너비 숫자, 옆 빈 자리가 넉넉하다)로 바뀌어 벌릴 틈이 없어졌다 - 0. 자리는 남겨 둔다
+DIGIT_GAP = 0
 
 
 def _pieces(text):

@@ -99,6 +99,108 @@ def is_max():
     return bool(h and _U.IsZoomed(h))
 
 
+# ── 계기판 접기: 창 자체가 좁아지고 넓어진다 (desktop/ui.py 의 fold_to) ──
+# 화면은 왼쪽에 붙어 그려지므로 오른쪽 가장자리만 움직인다 - 창 왼쪽이 옮겨 가면 WebView2 가 새로 그리기 전
+# 한두 장 동안 옛 그림이 옮겨진 자리에 남아 화면 전체가 떨린다. 오른쪽에서 잘리는 것은 판들이 이미 떠난 빈 바닥이다.
+_fold = [0]                 # 지금 접어서 줄인 폭 (논리 px) - 처음 놓을 때 · 가장 작은 크기에서 뺀다
+_fold_gen = [0]
+
+
+def fold_width(d):
+    """창을 만들기 전에: 접어 둔 폭 (place_once · 가장 작은 크기가 이만큼 좁다)."""
+    _fold[0] = max(0, int(d))
+
+
+def _min_size(h, s):
+    """WinForms 의 가장 작은 크기도 접은 만큼 줄인다 - 그대로면 SetWindowPos 가 그 아래로 줄어들지 않는다."""
+    win = _WIN[0]
+    form = getattr(win, "native", None) if win else None
+    if form is None:
+        return
+    try:
+        from System import Func, Type
+        from System.Drawing import Size
+        mw, mh = int((MIN_W - _fold[0]) * s), int(MIN_H * s)
+
+        def _set():
+            form.MinimumSize = Size(mw, mh)
+        form.Invoke(Func[Type](_set))
+    except Exception:
+        paths.log("ui.fold 최소 크기 실패: " + traceback.format_exc())
+
+
+def fold(delta, quiet=False, ease=None, delay=0.0, dur=0.4):
+    """오른쪽 가장자리를 delta(논리 px, 음수 = 당김)만큼. 움직임이 끝날 때까지 기다린다. 창이 움직였으면 True."""
+    _fold[0] = max(0, _fold[0] - int(delta))
+    _fold_gen[0] += 1
+    gen = _fold_gen[0]
+    h = hwnd()
+    if not h:
+        return False
+    s = _scale(h)
+    dw = int(round(delta * s))
+    if _U.IsZoomed(h):
+        # 최대화 중에는 화면 안에서만 넓어진다. 되돌아갈 크기만 맞춰 둔다
+        n = _normal[0]
+        if n:
+            _normal[0] = (n[0], n[1], n[2] + dw, n[3])
+        _min_size(h, s)
+        return False
+    if delta < 0:
+        _min_size(h, s)              # 줄이기 전에
+    L, T, W, H = _rect(h)
+    W1, L1 = W + dw, L
+    if dw > 0:
+        # 넓히다 화면 밖으로 나가면 창을 그만큼 왼쪽으로 (함께 옮겨지므로 화면은 떨리지 않는다)
+        try:
+            mi = win32.monitor_info(_U.MonitorFromWindow(h, MONITOR_DEFAULTTONEAREST))
+            if mi is not None and L + W1 > mi.rcWork.right:
+                L1 = max(mi.rcWork.left, mi.rcWork.right - W1)
+        except Exception:
+            pass
+    if quiet or not _U.IsWindowVisible(h) or not dur:
+        _U.SetWindowPos(h, None, L1, T, W1, H, SWP_NOZORDER | SWP_NOACTIVATE)
+    else:
+        _busy[0] = True
+        try:
+            time.sleep(delay)
+            t0, last = time.perf_counter(), None
+            while gen == _fold_gen[0]:
+                u = min(1.0, (time.perf_counter() - t0) / dur)
+                e = ease(u) if ease else u
+                box = (int(round(L + (L1 - L) * e)), int(round(W + (W1 - W) * e)))
+                if box != last:
+                    last = box
+                    _U.SetWindowPos(h, None, box[0], T, box[1], H, SWP_NOZORDER | SWP_NOACTIVATE)
+                if u >= 1:
+                    break
+                time.sleep(0.004)
+        finally:
+            _busy[0] = False
+    if delta > 0:
+        _min_size(h, s)              # 넓힌 뒤에
+    return True
+
+
+def set_bg(color):
+    """창 바탕 (WinForms 와 WebView2 가 새 그림 전에 칠하는 빛)."""
+    win = _WIN[0]
+    form = getattr(win, "native", None) if win else None
+    if form is None:
+        return
+    try:
+        from System import Func, Type
+        from System.Drawing import Color
+        r, g, b = int(color[1:3], 16), int(color[3:5], 16), int(color[5:7], 16)
+
+        def _set():
+            form.BackColor = Color.FromArgb(255, r, g, b)
+            form.browser.webview.DefaultBackgroundColor = Color.FromArgb(255, r, g, b)
+        form.Invoke(Func[Type](_set))
+    except Exception:
+        paths.log("ui.set_bg 실패: " + traceback.format_exc())
+
+
 def begin_move():
     """제목줄을 눌렀다. 마우스를 뗄 때까지 창이 따라온다 (최대화 중이면 먼저 복원)."""
     threading.Thread(target=_move_loop, daemon=True).start()
@@ -236,7 +338,7 @@ def _resize_loop(edge):
         return
     L, T, R, B, x0, y0 = r.left, r.top, r.right, r.bottom, p.x, p.y
     s = _scale(h)
-    mw, mh = int(MIN_W * s), int(MIN_H * s)
+    mw, mh = int((MIN_W - _fold[0]) * s), int(MIN_H * s)
     last = None
     _busy[0] = True
     try:
@@ -324,7 +426,7 @@ def place_once():
         # 크기도 여기서 바로잡는다. pywebview(WinForms)는 배율 125% 에서 요청한 크기보다
         # 6% 가량 작은 창을 만든다 (900×560 을 달라 했는데 885×522 로 떠 있었다).
         s = _scale(h)
-        wide, high = int(round(DEFAULT_W * s)), int(round(DEFAULT_H * s))
+        wide, high = int(round((DEFAULT_W - _fold[0]) * s)), int(round(DEFAULT_H * s))
         work = mi.rcWork
         x = work.left + (work.right - work.left - wide) // 2
         y = work.top + (work.bottom - work.top - high) // 2
@@ -485,7 +587,7 @@ def badge_image(n, size):
     d.rectangle((0, 0, big - 1, big - 1), fill=tuple(int(red[i:i + 2], 16) for i in (1, 3, 5)) + (255,))
     label = "9+" if n > 9 else str(n)
     font = None
-    for path in paths.font_paths("Paperlogy-5Medium.ttf"):
+    for path in paths.font_paths("LazyScheduler-Card-500.ttf"):
         try:
             font = ImageFont.truetype(path, int(big * (0.78 if len(label) == 1 else 0.6)))
             break
