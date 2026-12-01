@@ -371,9 +371,9 @@ def test_upcoming_has_every_round_of_non_daily_routines():
     """다가오는 날(UPCOMING_DAYS)에는 할 일과 함께 매주 · 매월 루틴의 회차가 모두 선다 (주마다 회의가 선다). 매일 루틴은 없다."""
     from datetime import date, datetime, timedelta
     t = date.today()
-    wd = (t + timedelta(days=2)).weekday()
+    # 월 · 목 (예전에는 오늘 + 2일의 요일과 그 이틀 뒤라, 금요일에 돌리면 일요일이 끼어 영업일 셈으로 회차가 모자랐다 - 2026-12-02)
     store.add({"title": "주간 회의", "kind": "routine", "due_time": "10:00",
-               "rule": {"period": "week", "weekdays": [wd, (wd + 2) % 7], "interval": 1}})
+               "rule": {"period": "week", "weekdays": [0, 3], "interval": 1}})
     store.add({"title": "매일 점검", "kind": "routine", "rule": {"period": "day", "business_only": False}})
     store.add({"title": "보고서", "kind": "deadline", "due_date": (t + timedelta(days=3)).isoformat()})
     o = store.overview(now=datetime.combine(t, datetime.min.time()).replace(hour=8))

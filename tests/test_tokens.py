@@ -39,7 +39,7 @@ def test_stylesheet_matches_tokens():
 
 
 def test_toast_colours_come_from_tokens():
-    """알림 카드가 자기 색을 따로 들고 있지 않아야 한다 - 창 화면의 낮 한 벌(tokens.DAY)을 입는다."""
+    """알림 카드가 자기 색을 따로 들고 있지 않아야 한다 - 창 화면의 밤 한 벌(tokens.NIGHT)을 입는다 (2026-12-02, 늘 밤 색)."""
     pairs = [
         (toast.SURFACE, "surface"),
         (toast.TEXT, "text"), (toast.TEXT2, "text2"), (toast.FAINT, "faint"),
@@ -47,7 +47,7 @@ def test_toast_colours_come_from_tokens():
         (toast.ON_PILL, "bg"),
     ]
     for got, key in pairs:
-        assert got == tokens.DAY[key], "toast.%s 가 tokens.DAY 와 다르다" % key
+        assert got == tokens.NIGHT[key], "toast.%s 가 tokens.NIGHT 와 다르다" % key
 
 
 def test_the_night_set_is_what_the_window_shows_at_midnight():

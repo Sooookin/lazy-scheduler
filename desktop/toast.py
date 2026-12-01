@@ -2,7 +2,7 @@
 """화면 오른쪽 아래에 뜨는 알림 카드 — 창 화면과 같은 XX 문법 (2026-11).
 
 모서리 0, 위 2px 선 하나가 종류를 말한다 (청록 = 곧 · 빨강 = 지남) - 창의 렌즈 윗변(지금 선)과 같은 말이다.
-시각은 24시간 그대로, 단추는 셋: 끝냄 · 빈 때 (오늘 다음으로 비는 시각, 없으면 10분 뒤) · 다음 영업일 (카드에서 바로 미룬다. 미룰 수 없는 카드는 열기).
+시각은 24시간 그대로, 단추는 셋: 끝냄 · 30분 뒤 (SNOOZE_MIN) · 다음 영업일 (카드에서 바로 미룬다. 미룰 수 없는 카드는 열기).
 
 카드 전체를 Pillow 로 그린 뒤, 운영체제의 투명 창에 그림 그대로 올린다 (cards: Windows 는
 레이어드 윈도우, macOS 는 투명 NSPanel). 픽셀 단위 알파라 모서리와 그림자가 계단 없이
@@ -27,9 +27,10 @@ from core import tokens
 from platforms import cards
 
 # ---------------- 색 ----------------
-# tokens.py 가 유일한 출처다. 카드는 창 화면의 한낮 색(tokens.DAY)을 입는다 - 창의 일정 판과
-# 같은 옅은 종이 한 장이다. 밤 색(짙은 회색 판)은 바탕화면 위에서 무겁게 떠서 바꿨다.
-_N        = tokens.DAY
+# tokens.py 가 유일한 출처다. 카드는 창 화면의 밤 한 벌(tokens.NIGHT)을 입는다 - 2026-12-02 사용자: 알림은 낮이든 밤이든
+# '우리 밤 색'으로 (낮밤 스위치 105ms 장면의 회색 판 · 달빛 미색 글자 · 옅은 옥빛 띠). 예전(11월)에는 낮 종이 한 장이었다.
+_N        = tokens.NIGHT
+SNOOZE_MIN = 30     # 미루기 단추 글자 ('30분 뒤') - desktop/app.py 의 SNOOZE_MIN 과 같다
 SURFACE   = _N["surface"]
 TEXT      = _N["text"]        # 시각 · 제목 · 본문
 TEXT2     = _N["text2"]       # 보조 단추 · 접힌 줄
@@ -516,7 +517,7 @@ def _draw_normal(item, hover):
     if item.get("on_done"):
         acts.append(("done", "끝냄", "late" if item.get("late") else "primary"))
     if item.get("on_snooze"):
-        acts.append(("snooze", item.get("snooze_label") or "10분 뒤", "ghost"))
+        acts.append(("snooze", item.get("snooze_label") or "%d분 뒤" % SNOOZE_MIN, "ghost"))
     if item.get("on_later"):
         acts.append(("later", "다음 영업일", "ghost"))
     elif item.get("can_open") and _open_handler is not None and item.get("on_done"):

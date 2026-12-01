@@ -123,10 +123,12 @@ compositing at 60fps); slow ambient motion is stepped from JS timers that stop w
   nearly vertical with only a short rounded shoulder (the user found the full mound too round). Light comes from the top left. Colours (2026-11-30, the user picked 'A3 백자와 파스텔 옥빛' on the canvas
   https://claude.ai/artifact/MqeJ5pp4teAHDSno44LAbg): the material is near-neutral porcelain (board #e4e5e1, between a yellow and a blue tilt),
   colour only where it means something - pastel jade (`--accent` #8fb89a, `--teal` #5a8466 for text) for now · done · new · the lens;
-  late = one muted rose (`--late`, pastel `--lated` for filled dots). Shadows are warm grey (90,92,80), not teal. Two textures, never
-  eye-catching: unglazed surfaces (board, tray, Upcoming, keys, dial rim, cal/all/settings panels) carry a fine grain (`web/tex/grain.png`,
-  high-pass noise σ .45 at alpha .03, a 512 tile drawn at `--gsz` 160 CSS px - barely visible; none at night; holes `hole-a` .5 stay readable through it); glazed surfaces (Today, the lens, the clock window, the 전체 right pane) a finer,
-  half-strength satin grain (`web/tex/satin.png`). Panel shadows (`sh-panel/low/dial/tray/face/well`) are 'between wall and fillet':
+  late = one muted rose (`--late`, pastel `--lated` for filled dots). Shadows are warm grey (90,92,80), not teal. One texture, day and
+  night, never eye-catching: hanji paper fibre (`web/tex/hanji.webp`, 2026-12-02 the user picked 'B 한지 섬유' at strength 2.8 on the
+  texture board https://claude.ai/artifact/5y14VUfLE6cQwXQA4TJbY1): a 1024 tile of short, thin, near-straight fibres plus a little
+  high-pass noise, white/black at alpha ≤ .085 (mean .0085), lossless WebP 435 KB, drawn at `--gsz` 512 CSS px. Unglazed (`--grain`)
+  and glazed (`--satin`) surfaces use the same one image (one decode, one GPU texture); served with a one-day cache like fonts.
+  (Before: grain.png + satin.png by day, nothing at night.) Panel shadows (`sh-panel/low/dial/tray/face/well`) are 'between wall and fillet':
   the old wall layers ×.7 plus a rounded-shoulder layer set ×.4 (generated literally into tokens.DEPTH).
   Spacing: one gap, 16, for the window margin and between panels; header 48 (window buttons only, drag region).
   Radii are concentric by inset: window 28 > panel 12 (16 in) > lens 4 (8 in); keys 10, small 6 (`tokens.RADIUS`).
@@ -137,10 +139,14 @@ compositing at 60fps); slow ambient motion is stepped from JS timers that stop w
   the tray and the taskbar badge draw with PIL, which has no font fallback, so `build_fonts.py` also writes
   `assets/fonts/LazyScheduler-Card-{300,400,500}.ttf` = Paperlogy with Manrope's digits/Latin grafted in (scaled to the same cap
   height, renamed per OFL); those are what the build ships. Sizes 36 (clock) · 16 (lens) ·
-  13 (names, times, date, small heads) · 12 - names went 14 → 13 at the user's request (long names fit, less ink). Fixed markings are engraved, not printed: clock, date, lens text, dial numerals and finish dots use the SVG lighting filters in `index.html` (`--e-l/m/s/d`): a blurred glyph
-  height map lit by a distant top-left light, only the deviation from flat kept (lit wall / shaded wall) plus floor AO.
-  Day = unpainted cut (floor in shaded mid-teal), night = cut filled with light paint and very shallow walls (legibility
-  is a floor). Engraved text is weight 500 thickened with a same-colour `-webkit-text-stroke` (clock 1px, lens .35, date
+  13 (names, times, date, small heads) · 12 - names went 14 → 13 at the user's request (long names fit, less ink). Fixed markings are engraved, not printed: clock, date, lens text and month names carry
+  `text-shadow: var(--tx-l|--tx-m)` (a soft shade off the upper-left lip, a light line on the lower-right lip; light from the top
+  left), dial numerals `filter: var(--fx-s)` (the same as two drop-shadows - SVG text takes no text-shadow), dots a static relief
+  layer `.r .dot::after` (`--eng-dot`) under their state shadows. All DEPTH pairs, so they blend with the light. Until 2026-12-01
+  these were SVG lighting filters (a blurred glyph height map lit per pixel): in the real window (1.15 device px per CSS px) they
+  left staircases on curves and re-ran a ten-step filter on every repaint - the user asked for state-of-the-art anti-aliasing and
+  speed, so they are gone; do not bring filters back for text. Day = unpainted cut, night = cut filled with light paint and very
+  shallow walls (legibility is a floor). Engraved text is weight 500 thickened with a same-colour `-webkit-text-stroke` (clock 1px, lens .35, date
   .2 - more clogs small Hangul). Spacing of engraved digits is optical (`OPT` in `device.js`: ink side-bearings measured
   on a canvas, gaps = G × side-shape factors, round sides ~.86, open 4/7 ~.8, period .6); task names stay printed.
   Rows: [dot 16] 12 [name 14] … [time 14, right]; row 36 (`RH`), lens slot 96 (`WH`). Dots are engraved and matte: open =
@@ -150,31 +156,44 @@ compositing at 60fps); slow ambient motion is stepped from JS timers that stop w
   baselined with the digits (Hangul weekdays looked busy at 13);
   a Braun-like bezel: the cell is board material and an off-white enamel window `--dial/--dial2` sits 6 inside it, recessed by
   `--sh-win` (inner shading only), no gloss. The frame is a real transparent `border:6px` on `.band::before`, never an inset box:
-  at zoom 0.92 x a fractional DPR an inset box snaps its two edges separately and one side ends up a device pixel thicker; the digits are a deep warm-grey engraving, `#eLD` blur 1.3 · surfaceScale 3.8 · elevation 50),
+  at zoom 0.92 x a fractional DPR an inset box snaps its two edges separately and one side ends up a device pixel thicker; the digits are a deep warm-grey engraving, `--tx-l`),
   four keys 44 (+ · 달력 · 전체 · 설정 - plain jade strokes 1.4, not engraved (2026-11-30); the settings glyph is a toggle switch; the current view's key stays pressed in;
-  pressing it again returns to today), the sundial centred in the rest above the day/night switch (`.dn`, 64×32 at the bottom-left of
+  pressing it again returns to today), the sundial centred in the rest above the day/night switch (`.dn`, 80×40 at the bottom-left of
   the column, bottom = the panels' bottom; canvas B '하늘 창' the user picked: the groove is a little sky - pale jade by day with a glowing
   sun knob, deep jade at night with three stars and a crescent made by a sky-coloured disc sliding over the knob; sky/sun colours are
   LIGHT pairs `sky1/sky2/sun/star` so sky.js blends them with everything else; clicking pins 낮 or 밤 (`paintDN`, called from
-  `relight`), '자동' stays only in settings). The switch animates from its own `.on` state with raw day/night values
+  `relight`); settings no longer has a screen-mode row (2026-12-02) - a stored `theme: auto` still follows Windows until the switch is pressed). The switch animates from its own `.on` state with raw day/night values
   (`--lit-*`, `--dp-*-0/1`), never the blended ones; its values and motion are the artboard's exactly (knob, shade disc, sky 420 ms
-  `--move`, stars 260 ms; the knob has its own layer so it rolls on the compositor). Changing the light (`relight` in sky.js) blends
+  `--move`, stars 260 ms), scaled ×1.25 to 80×40 (2026-12-01: at 64×32 it was 74 device px in the real window and looked coarse next
+  to the 3× artboard). Everything in it is compositor work: the knob only translates, the sun and moon faces with their glows are two
+  stacked discs (`.kd` / `.kn`) crossfading, the night sky and its inset shadow are one `::before` fading in (the inset used to sit
+  under the night layer, so the groove looked flat at night); box-shadow/background transitions stuttered while the page blended.
+  Never stack two layers on the same antialiased edge (each edge pixel goes half-transparent per layer and the lower one shows as a
+  ragged fringe - the user saw it at 1.15 device px): the `.dn` itself paints only the groove rim (`--dp-dnrim`), the day sky
+  (`::after`) and night sky (`::before`) sit .6 inside it, and the moon's shade is clipped by a circle .5 inside the face (`.km`).
+  Changing the light (`relight` in sky.js) blends
   for 0.56 s: materials, text and the DEPTH shadows number by number (`depthAt`; only the engraving filter ids switch
   at the midpoint - `test_depth_pairs_blend_number_by_number` keeps the pairs blendable). One colour step re-styles the whole page
   (any root variable change ≈ 11 ms in the real window, all of them ≈ 15-30 ms), so steps are spaced `LIGHT_STEP` 30 ms apart and
-  the frames between stay free for the compositor (knob, pegboard). The pegboard is painted once in the new light and the old
-  picture fades out on top (`PEG.fadeTo`, `#peg-old`) - repainting it each step uploaded a window-sized canvas per frame. Measured in
+  the frames between stay free for the compositor. The pegboard is repainted on each colour step with that step's tones; the hole
+  floor is translucent (`holeff`) so it follows the board, and sky.js blends the holes' visible CONTRAST, not their alpha (`holeTone`:
+  alpha × hole-a × distance from the board, re-derived from the current board) - blending alphas, or crossfading old and new hole
+  pictures, made the day highlights pop on the still-grey board mid-way (the user: holes darkening then vanishing). Measured: hole
+  shade and highlight change monotonically both ways. Measured in
   the real WebView2 window with `long-animation-frame`: no missed frames after the first switch of a session; the very first use of a
   motion on a fresh install hitches ~100 ms while the GPU compiles shaders (Dawn), cached on disk since private mode is off.
   No View Transitions: while one runs the whole page is an unclickable picture, so the cursor over the switch just pressed turned
   into an arrow (the user noticed). `lightNow` also tells the window its background (`set_bg`) so a widening window never flashes.
   Right of the switch, a round fold key (`.fold`, 32) folds the column and the WINDOW itself (2026-12-01): `setFold` in app.js +
   `ui.fold_to` / `window.fold`. Band and dial sink (shadows withdrawn, opacity, -14px), the four keys FLIP into a vertical row at the
-  top of a 64 strip (`body.folded .keyrow`), the fold key moves above the switch; `.main` keeps its width (pinned inline) and slides
-  176 left while the window's RIGHT edge follows on the same `--move` curve 30 ms later, so only bare board is ever cut (moving the
+  top of an 80 strip (`body.folded .keyrow`), the fold key moves above the switch; `.main` keeps its width (pinned inline) and slides
+  160 left (its `left` jumps and a WAAPI `transform` carries it - animating `left` re-laid-out the whole bay every frame) while the
+  window's RIGHT edge follows on the same `--move` curve 30 ms later, so only bare board is ever cut (moving the
   left edge makes WebView2 shake the whole picture for a frame). Unfolding: the edge goes first, the panels follow `FOLD_LEAD` 110 ms
   later (70 let the panel touch the edge in the real window). Measured in the real WebView2 window: margin never under 15 px. The
-  pegboard hides while things move and is repainted once. Maximized or in a browser the window stays and `.main` widens instead.
+  holes stay where they are on the board while the panels slide over them (`PEG.hold`, the canvas pinned at its width), then cross
+  to the new layout's holes (`PEG.fade`, old picture on `#peg-old`, symmetric). Every layout repaint (`PEG.paint`) is such a soft
+  crossfade, never a pop. Maximized or in a browser the window stays and `.main` widens instead.
   The folded width lives in `%APPDATA%\LazyScheduler\window.json` (`paths.WINDOW_FILE`): the window opens narrow from the start, its
   min size / `place_once` subtract it, zoom is computed as if unfolded, and the service injects `data-fold` into index.html - the
   window and page come from one record. The window's WebView2 is NOT in private mode (`webview.start(private_mode=False,
@@ -208,13 +227,29 @@ compositing at 60fps); slow ambient motion is stepped from JS timers that stop w
   a 3px groove (`.dd`), weeks by a wider groove (`.wk`), month names in teal above.
   Calendar, 전체, settings and the Form sheet live in the same bay as raised panels; inputs and segmented choices are
   shallow wells (`--sh-well`) with the chosen segment as a raised key; primary buttons are teal keys.
+- Fold order (2026-12-02, the user loved the unfold - clock cell and sundial sinking in, then the column folding - and asked for
+  folding to be its exact reverse): folding mirrors the unfold timeline in time (`FOLD_SEQ` 430): shadows withdraw first (sundial 0,
+  clock 60), sundial sinks at 120, clock cell at 180, keys gather 338 + 24i (+ first), panels slide and the window edge follows at 430.
+  Disappearing parts use a soft ease-in-out (the literal reversed curve started so slowly that the keys seemed to move first);
+  moving parts keep `--move`. Measured visible order: sundial 245 ms → clock 298 → + key 352 → panels 445.
+- Speed (2026-12-01, the user: "a plain to-do app must be light, no latency"; measured in the real window via CDP - long-animation-
+  frame, Event Timing, tracing, LayerTree): idle = one clock timer, ~0% CPU. Resting things are never composited layers: drum rows
+  sit with 2D `translate` (they used `translate3d` + `backface-visibility`, which made every row a layer and dragged the panels,
+  header and clock cell into layers by overlap: 30 → 16 layers); rows get `will-change` only while their belt rolls (`.rolling`),
+  transitions promote themselves. Hover sweeps and belt scrolling: no frame over 20 ms either way. Hover feedback waits only 40 ms
+  (it waited 90-110). `replay` forces a reflow only when the animation is still running. While the window is hidden the WebView2
+  memory target drops to Low (`window._memory`, renderer 105 → ~5-30 MB) and returns to Normal just before it is shown.
+  Pixel grid: at 0.92 × 125% = 1.15 device px per CSS px controls landed on half pixels and their edges smeared over two rows;
+  `snapPx` (app.js) nudges the switch, fold key, clock cell and four keys with a fraction-of-a-pixel `translate` so their top-left
+  sits on a device pixel (re-run on resize, zoom, fold; skipped while they move). Judge anti-aliasing against a 4× supersampled
+  render of the same screen (headless at DPR 4.6, box-downsampled), not by eye on the live window.
 - Motion: one curve `--move` cubic-bezier(.22,1,.36,1); everything by transform/opacity/shadow. Pressables (keys, the clock
   cell, buttons, segments) use `--sh-key`/`--sh-press` (`--sh-band`/`--sh-band-dn`): the raised and pressed shadows have
   the SAME seven layers (3 outer · 2 rims · 2 inset) so box-shadow interpolates instead of jumping. Press = 70ms `--press`
   down to the board plus translateY(.5px) scale(.985), icon nudged away from the light; release = `--spring`
   (cubic-bezier(.3,1.45,.5,1)) rising a hair past rest and settling (~360ms). The current view's key stays down. On the first render the
   panels rise once from flat (`rise()`: band, keys, tray, Upcoming, Today, then the lens). Drum rows still move by
-  `translate3d` (`drawDrum`, `HOLD` before the list moves), `patchKids` FLIPs kept rows; the clock rolls each changed
+  2D `translate` (`drawDrum`, `HOLD` before the list moves), `patchKids` FLIPs kept rows; the clock rolls each changed
   digit strip and slides the optical gaps with it (`CLOCK`). Nothing runs while idle.
 - Window: opens at 1100×620 at zoom 0.92 (`ui.ZOOM_MAX`, the whole UI one step smaller; inside = 1196×674 CSS px) (`ui.DEFAULT_W/H`; native background = `tokens.LIGHT["base"]`); growing shows more,
   shrinking below `BASE` 960×592 zooms out (`ui.zoom_for`). `ui._zoom` starts at 1.0 (WebView2's own start) and every page load
@@ -235,8 +270,7 @@ compositing at 60fps); slow ambient motion is stepped from JS timers that stop w
   `moon` (a faint warm light falling from the top left, body layer) and `glow` (a 6px cream halo on printed text; engraved text
   exempt). Night DEPTH whites ×2 and blacks ×.8 so the relief reads on mid grey; holes `hole-a` .24. Two earlier tries were rejected:
   everything deep jade (the end-state sky), then the darker 210 ms greys - the user wants the 105 ms colours themselves.
-  Grain: `var(--grain)` / `var(--satin)` (DEPTH pairs: the texture by day, `none` at night - flat like the artboard), the day tile
-  drawn finer (`--gsz` 160, was 256); the user would rather drop the texture than lose this cleanness.
+  Texture: the hanji fibre above, the same by day and night (`--grain` / `--satin` in style.css, no longer DEPTH pairs).
 - `tools/shots.py` screen names must match `shotHook` in `web/app.js`.
 - Holidays: `core/recur.py`'s table is hand-written and ends 2027. `.github/workflows/holidays.yml` (weekly; repo secret
   `HOLIDAY_API_KEY` = data.go.kr 특일 정보 key) runs `tools/fetch_holidays.py` and commits `docs/holidays.json` + `.sha256`
@@ -245,11 +279,12 @@ compositing at 60fps); slow ambient motion is stepped from JS timers that stop w
   `holidays` (so they sync to the phone), taking back only dates it added itself (device-local cache `holidays.json`).
   Settings shows "공휴일 YYYY년까지 · 받은 날" under 영업일 기준.
 - Outside the window: reminder cards (`desktop/toast.py`) use the same material - corners 12, a 2px top line that follows
-  the corners (teal / rose late, `_topline`), a teal-tinted shadow, 24-hour times, buttons 끝냄 · the next free slot today ("16:30", `app.next_gap` = the window's `gapAfter`; 10분 뒤
-  when there is none) · 다음 영업일 (`app._later`; 열기 only when a card can't move). The tray icon
+  the corners (teal / rose late, `_topline`), a teal-tinted shadow, 24-hour times. They always wear the NIGHT set (`tokens.NIGHT`,
+  2026-12-02 the user: cards in "our night colours" whatever the window shows). Buttons 끝냄 · 30분 뒤 (`app.SNOOZE_MIN`; the next free
+  slot search was dropped, `next_gap` stays for the window's '빈 시간') · 다음 영업일 (`app._later`; 열기 only when a card can't move). The tray icon
   carries the late count (red square) and the lens sentence as its tooltip (`app.glance`); the window's taskbar button
   gets the same count (`window.set_overlay`, ITaskbarList3; Dock badge on macOS). The global hotkey (setting `hotkey`,
-  default ctrl+alt+space, per device) is registered on the card message loop (`cards.set_hotkey`, WM_HOTKEY); pressing it
+  default ctrl+alt+space, per device; no settings row since 2026-12-02 - the stored value keeps working) is registered on the card message loop (`cards.set_hotkey`, WM_HOTKEY); pressing it
   asks the window process for a small always-on-top `#capture` window (`ui.open_capture`, body.capture shows only the
   field + panel); Enter adds and hides it, returning focus. macOS has no global hotkey yet (`hotkey_state().unsupported`).
 

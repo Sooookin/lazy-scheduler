@@ -478,11 +478,32 @@ def hwnd():
     return _hwnd_cache
 
 
+def _memory(low):
+    """숨은 동안 WebView2 에 메모리를 덜 쓰라고 한다 (MemoryUsageTargetLevel). 트레이 앱이라 창은 대개 숨어 있다 -
+    그동안 렌더러 · GPU 가 쥐고 있던 그림 조각을 내려놓는다. 보이기 직전에 되돌린다 (2026-12-01, 가볍게)."""
+    win = _WIN[0]
+    form = getattr(win, "native", None) if win else None
+    if form is None:
+        return
+    try:
+        from System import Func, Type
+        from Microsoft.Web.WebView2.Core import CoreWebView2MemoryUsageTargetLevel as Level
+
+        def _set():
+            core = form.browser.webview.CoreWebView2
+            if core is not None:
+                core.MemoryUsageTargetLevel = Level.Low if low else Level.Normal
+        form.Invoke(Func[Type](_set))
+    except Exception:
+        paths.log("ui.memory 실패: " + traceback.format_exc())
+
+
 def hide():
     """숨겼으면 True."""
     h = hwnd()
     if h:
         _U.ShowWindow(h, SW_HIDE)
+        _memory(True)
         return True
     return False
 
@@ -494,6 +515,7 @@ def focus():
         paths.log("ui.focus: 창 핸들을 찾지 못했다")
         return
     place_once()                 # 보이기 전에 자리를 잡는다 (처음 한 번만)
+    _memory(False)
     _U.ShowWindow(h, SW_SHOW)
     # SW_RESTORE 를 무조건 부르면 최대화해 둔 창이 원래 크기로 줄어든다.
     # 최소화된 것만 되돌린다.

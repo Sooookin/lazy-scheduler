@@ -21,7 +21,7 @@ const LIT = (() => {
    'plate3','plate3-n','ink','pale','ink2','pale2','teal','teal-lit','accent','accent-lit','eng','eng-n','eng2','eng2-n','engk','engk-n',
    'engkh','engkh-n','enga','enga-n','engl','engl-n','num','num-n','ring','ring-n','ok','ok-n','hovf','hovf-n','lated','lated-n',
    'late','late-lit','hol','hol-lit','danger','danger-lit','imp','imp-lit','stone','stone-n','eye','eye-n','pupil','pupil-n',
-   'lid','lid-n','hat','hat-n','brim','brim-n','shc','shc-n','arc','arc-n','donem','donem-n','holef','holef-n',
+   'lid','lid-n','hat','hat-n','brim','brim-n','shc','shc-n','arc','arc-n','donem','donem-n',
    'sky1','sky1-n','sky2','sky2-n','sun','sun-n','star','star-n','mshd']
     .forEach(k => { o[k] = cs.getPropertyValue('--lit-' + k).trim(); });
   return o;
@@ -65,6 +65,16 @@ const DARK_OS = matchMedia('(prefers-color-scheme: dark)');
 const wantDark = () => (typeof SHOT_MIN !== 'undefined' && SHOT_MIN === 0) ? 1
   : THEME === 'dark' ? 1 : THEME === 'light' ? 0 : (DARK_OS.matches ? 1 : 0);
 
+const gray = c => { const v = hx(c); return (v[0] + v[1] + v[2]) / 3; };
+const rgbaOf = t => t.slice(t.indexOf('(') + 1, t.indexOf(')')).split(',').map(Number);
+function holeTone(k, dk, lb, ha){
+  const p0 = rgbaOf(DP[k][0]), p1 = rgbaOf(DP[k][1]), a0 = +DP['hole-a'][0], a1 = +DP['hole-a'][1];
+  const g = p => (p[0] + p[1] + p[2]) / 3;
+  const c0 = p0[3] * a0 * Math.abs(g(p0) - gray(LIT.base)), c1 = p1[3] * a1 * Math.abs(g(p1) - gray(LIT['base-n']));
+  const rgb = [0, 1, 2].map(i => p0[i] + (p1[i] - p0[i]) * dk);
+  const al = Math.min(1, (c0 + (c1 - c0) * dk) / Math.max(1, ha * Math.abs(g(rgb) - lb)));
+  return 'rgba(' + rgb.map(Math.round).join(',') + ',' + al.toFixed(3) + ')';
+}
 let FLIP = -1;
 function applyLight(dk){
   const surface = mixc(LIT.panel, LIT.night, dk);
@@ -94,6 +104,12 @@ function applyLight(dk){
   setLit('--hover-hi', 'rgba(' + ink + ',' + A(.07, .08) + ')');
   /* 빛과 그늘: 숫자를 섞는다 (위의 depthAt) */
   Object.keys(DP).forEach(k => setLit('--' + k, depthAt(k, dk, flip)));
+  /* 구멍의 그늘 · 빛 · 바닥: 알파를 그대로 섞으면 낮의 진한 흰 빛이 아직 회색인 판 위에 올라와 가운데서 구멍이 한 번 도드라졌다.
+     판 위에서 보이는 세기(대비 = 알파 × hole-a × 판과의 밝기 차)를 섞고, 지금 판의 밝기로 알파를 되짚는다 - 양 끝은 tokens 값 그대로 */
+  if(dk > 0 && dk < 1){
+    const lb = gray(mixc(LIT.base, LIT['base-n'], dk)), ha = +depthAt('hole-a', dk, flip);
+    ['holed', 'holel', 'holeff'].forEach(k => setLit('--' + k, holeTone(k, dk, lb, ha)));
+  }
   document.body.classList.toggle('night-ink', flip === 1);
   document.documentElement.style.colorScheme = flip ? 'dark' : 'light';
   /* 밝기가 넘어가는 순간을 알린다 (구멍 판 다시 그리기 - device.js. 섞는 동안에는 relight 가 걸음마다 그린다) */
@@ -115,7 +131,7 @@ let DK = null, _lightA = 0, _lightTo = null;
 function tellBg(){ const a = window.pywebview && window.pywebview.api; if(a && a.set_bg && DK !== null) a.set_bg(mixc(LIT.base, LIT['base-n'], DK)).catch(() => {}); }
 window.addEventListener('pywebviewready', tellBg);
 /* 낮의 입자 그림을 미리 풀어 둔다 - 밤에는 쓰지 않아 받지도 않았다가, 처음 낮으로 바꾸는 순간 받고 풀어 한 번 크게 멈췄다 */
-['tex/grain.png', 'tex/satin.png'].forEach(src => { const im = new Image(); im.src = src; if(im.decode) im.decode().catch(() => {}); });
+['tex/hanji.webp'].forEach(src => { const im = new Image(); im.src = src; if(im.decode) im.decode().catch(() => {}); });
 function lightNow(dk){ DK = dk; applyLight(dk); if(typeof PEG !== 'undefined') PEG.now(); tellBg(); }
 function relight(){
   if(typeof paintDN === 'function') paintDN();
@@ -126,11 +142,9 @@ function relight(){
   cancelAnimationFrame(_lightA);
   const from = DK, t0 = performance.now(), dur = LIGHT_MS * Math.max(.35, Math.abs(want - from));
   _lightTo = want;
-  /* 구멍 판: 새 빛으로 한 번 그리고 옛 그림을 같은 곡선으로 걷어 낸다 (device.js 의 PEG.fadeTo) */
-  if(typeof PEG !== 'undefined' && PEG.fadeTo){
-    const w = want ? 1 : 0;
-    PEG.fadeTo({d:DP.holed[w], l:DP.holel[w], f:w ? LIT['holef-n'] : LIT.holef, a:DP['hole-a'][w]}, dur, 'cubic-bezier(.3,.55,.25,1)');
-  }
+  /* 구멍 판은 색 걸음마다 그 걸음의 빛(섞인 holed · holel · holeff · hole-a)으로 다시 그린다 - 바닥이 반투명이라 판을 그대로 따라가고,
+     그늘과 빛이 판과 같은 걸음으로 바뀌어 구멍이 진해졌다 옅어지지 않는다 (2026-12-01 사용자). 옛 · 새 그림을 겹쳐 흘리면
+     가운데서 낮의 흰 빛이 아직 회색인 판 위에 올라와 구멍이 한 번 도드라졌다. 걸음이 30ms 라 다시 그리기도 그만큼만 */
   /* 색은 LIGHT_STEP(30ms) 마다 한 번 바꾼다 - 화면 주사율과 상관없이 고른 걸음 (60Hz 는 두 장, 75 · 120Hz 는 세 · 네 장에 한 번).
      바꾸는 걸음은 화면 전체(판 그늘 · 글자)를 다시 그려 한 장 넘게 걸리므로, 걸음마다 바꾸면 실제 창에서 프레임이 들쭉날쭉 밀렸다
      (2026-12-01 측정). 그 사이 장들은 비어 있어 손잡이는 합성기에서 매 장 굴러가고, 구멍 판은 PEG.fadeTo 가 합성기에서 옅어진다 */
@@ -142,6 +156,7 @@ function relight(){
       last = t;
       DK = from + (want - from) * LIGHT_EASE(u);
       applyLight(DK);
+      if(typeof PEG !== 'undefined') PEG.now();
     }
     _lightA = requestAnimationFrame(step);
   };

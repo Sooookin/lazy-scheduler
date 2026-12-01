@@ -76,7 +76,7 @@ const CLOCK = (() => {
     const s = hhmm.replace(':', '');
     const quick = fast || !v || DEV_REDUCE() || document.hidden;
     space(s, quick);
-    DG.forEach((g, i) => { g.style.transitionDuration = quick ? '0ms' : ''; g.style.transform = 'translate3d(0,' + (-LH * +s[i]) + 'px,0)'; });
+    DG.forEach((g, i) => { g.style.transitionDuration = quick ? '0ms' : ''; g.style.transform = 'translate(0,' + (-LH * +s[i]) + 'px)'; });
     el.setAttribute('aria-label', hhmm);
     v = hhmm;
   }
@@ -105,6 +105,9 @@ const PEG = (() => {
     const f = Math.max(.35, R * .3);
     x.fillStyle = t.d; x.beginPath(); x.arc(o - f, o - f, R, 0, 6.2832); x.fill();
     x.fillStyle = t.l; x.beginPath(); x.arc(o + f, o + f, R, 0, 6.2832); x.fill();
+    /* 바닥: 두 초승달이 겹친 가운데를 비우고 반투명으로 칠한다 - 판의 빛이 바뀌어도 판을 그대로 따라간다 */
+    x.globalCompositeOperation = 'destination-out'; x.beginPath(); x.arc(o, o, R - f * .5, 0, 6.2832); x.fill();
+    x.globalCompositeOperation = 'source-over';
     x.fillStyle = t.f; x.beginPath(); x.arc(o, o, R - f * .5, 0, 6.2832); x.fill();
     return c;
   }
@@ -127,7 +130,7 @@ const PEG = (() => {
     }));
     const d = document.querySelector('body:not(.folded) #dial .disc');
     if(d){ const r = d.getBoundingClientRect(); if(r.width) C.push([(r.left + r.width / 2 - R.left) / z, (r.top + r.height / 2 - R.top) / z, r.width / z / 2 + 8]); }
-    const t = tn || {d:devCss('--holed'), l:devCss('--holel'), f:devCss('--holef')};
+    const t = tn || {d:devCss('--holed'), l:devCss('--holel'), f:devCss('--holeff')};
     const sp = sprite(s, t), S = sp.width;
     const nx = Math.floor((W - HX) / HP) + 1, ny = Math.floor((H - HY) / HP) + 1, ok = new Uint8Array(nx * ny);
     for(let j = 0; j < ny; j++) for(let i = 0; i < nx; i++){
@@ -145,34 +148,46 @@ const PEG = (() => {
     }
     x.globalAlpha = 1;
   }
-  /* 지금 그리거나 (rAF 하나), 판이 다 옮겨 간 뒤 (ms) 한 번 */
+  /* 다시 그리기는 언제나 옛 구멍에서 새 구멍으로 고르게 겹쳐 흘린다 (fade) - 판이 열리고 닫혀 구멍 자리가 바뀌어도 툭 생기거나
+     사라지지 않는다 (2026-12-01 사용자: '모든 게 이어지고 부드럽게'). 처음 한 번만 곧바로 그린다.
+     지금 그리거나 (rAF 하나), 판이 다 옮겨 간 뒤 (ms) 한 번. 계기판을 접는 동안은 붙들어 둔다 (hold) */
+  let hold = false;
   function soon(ms){
     if(ms){ clearTimeout(tmo); tmo = setTimeout(soon, ms); return; }
-    if(!raf) raf = requestAnimationFrame(paint);
+    if(!raf) raf = requestAnimationFrame(() => { raf = 0; if(!hold) fade(SOFT, 'ease'); });
   }
   addEventListener('resize', () => soon(120));
-  document.addEventListener('lightflip', () => soon());
   if(document.fonts) document.fonts.ready.then(() => soon());
-  /* 밤낮이 바뀔 때 (sky.js 의 relight): 새 빛의 구멍을 한 번만 그리고, 옛 그림은 위에 겹친 채 같은 곡선으로 옅어진다.
-     걸음마다 다시 그리면 창 크기의 캔버스를 매번 GPU 로 올려 실제 창에서 프레임을 놓쳤다 (2026-12-01 측정) - 이제 합성기 일 */
+  /* 겹쳐 흘리기: 옛 그림을 위 캔버스(#peg-old)에 옮겨 두고 새 구멍을 그린 뒤, 새 것은 0 → 1, 옛 것은 1 → 0 을 같은 곡선으로.
+     밤낮이 바뀔 때(sky.js 의 relight)는 새 빛의 구멍으로, 판이 옮겨 갔을 때는 새 자리의 구멍으로. 걸음마다 다시 그리면 창 크기의
+     캔버스를 매번 GPU 로 올려 실제 창에서 프레임을 놓쳤다 (2026-12-01 측정) - 이제 합성기 일. 예전에는 새 구멍을 다 그려 둔 위에
+     옛 것을 옅게 해 그 사이 구멍이 두 겹으로 진해졌다. prep: 옛 그림을 옮긴 뒤 · 새로 그리기 전에 할 일 (접기의 폭 풀기) */
+  const SOFT = 280;
   let old = null;
-  function fadeTo(tn, ms, easing){
+  function fade(ms, easing, tn, prep){
     cv = cv || document.getElementById('peg');
-    if(!cv || !cv.width) { paint(tn); return; }
+    if(!cv) return;
+    if(!cv.width || !ms || (typeof calm === 'function' && calm())){ if(prep) prep(); paint(tn); return; }
     if(!old){
       old = document.createElement('canvas');
       old.id = 'peg-old';
       old.setAttribute('aria-hidden', 'true');
       cv.after(old);
     }
+    const R = cv.getBoundingClientRect();
     old.getAnimations().forEach(a => a.cancel());
+    cv.getAnimations().forEach(a => a.cancel());
     old.width = cv.width; old.height = cv.height;
     old.getContext('2d').drawImage(cv, 0, 0);
+    old.style.width = R.width + 'px'; old.style.height = R.height + 'px';
     old.hidden = false;
+    if(prep) prep();
     paint(tn);
-    old.animate([{opacity:1}, {opacity:0}], {duration:ms, easing:easing, fill:'forwards'}).onfinish = () => { old.hidden = true; old.width = old.height = 0; };
+    const o = {duration:ms, easing:easing};
+    cv.animate([{opacity:0}, {opacity:1}], o);
+    old.animate([{opacity:1}, {opacity:0}], Object.assign({fill:'forwards'}, o)).onfinish = () => { old.hidden = true; old.width = old.height = 0; };
   }
-  return {paint:soon, now:paint, fadeTo};
+  return {paint:soon, now:paint, fade, fadeTo:(tn, ms, easing) => fade(ms, easing, tn), hold:on => { hold = on; }};
 })();
 
 /* ══════════ 해시계 ══════════

@@ -159,7 +159,7 @@ class ApiError(Exception):
 
 
 STATIC_TYPES = {"html": "text/html; charset=utf-8", "css": "text/css; charset=utf-8",
-                "js": "text/javascript; charset=utf-8", "png": "image/png",
+                "js": "text/javascript; charset=utf-8", "png": "image/png", "webp": "image/webp",
                 "svg": "image/svg+xml", "ico": "image/x-icon"}
 
 
@@ -415,7 +415,7 @@ class Handler(BaseHTTPRequestHandler):
         # 한 벌에 160KB 짜리 한글 세 벌이라 창을 열 때마다 480KB 를 다시 받고
         # 다시 해석하고 있었다. 글꼴은 좀처럼 바뀌지 않으므로 하루 동안 들고 있게 한다
         # (바꿔야 하면 tools/build_fonts.py 의 파일 이름을 바꾸면 곧바로 반영된다).
-        cache = "public, max-age=86400" if ext == "woff2" else "no-store"
+        cache = "public, max-age=86400" if ext in ("woff2", "webp") else "no-store"     # 면 결 그림도 글꼴처럼 (이름을 바꾸면 곧바로)
         return self._send(200, data, STATIC_TYPES.get(ext, "application/octet-stream"), cache)
 
     def _post(self):
@@ -635,7 +635,7 @@ def _later(i):
     nudge_ui()
 
 
-SNOOZE_MIN = 10
+SNOOZE_MIN = 30           # 알림 카드의 미루기 (2026-12-02 사용자: 기본 30분 뒤. 예전에는 오늘의 다음 빈 때 · 없으면 10분 뒤)
 _SNOOZED = set()                # 미뤄 둔 알림 (프로그램을 내리면 사라지므로 이때는 업데이트하지 않는다)
 # 창이 알려 오는 사정 (POST /api/ui). 창은 떠 있는 동안 45초마다 스스로 목록을 다시 읽으므로 요청이
 # 왔다는 것만으로는 사람이 쓰는지 알 수 없다 - 실제 입력과 보이는지를 따로 받는다.
@@ -672,20 +672,13 @@ def next_gap(todays, now_min, skip=None, base=None, end="18:00", dur=None, title
 
 
 def _snooze_at(i, now=None):
-    """이 카드의 가운데 단추가 미룰 때 ('16:30'). 오늘 빈 때가 없으면 None (그때는 10분 뒤)."""
-    now = now or datetime.now()
-    try:
-        o = store.overview(now=now)
-        end = store.settings().get("day_end") or "18:00"
-        return next_gap(o["todays"], now.hour * 60 + now.minute, skip=(i.get("id"), i.get("date")), end=end,
-                        dur=store.durations(), title=i.get("title"))
-    except Exception:
-        log("빈 때 계산 실패: " + traceback.format_exc())
-        return None
+    """이 카드의 가운데 단추가 미룰 때. 2026-12-02 사용자: 미루기는 늘 30분 뒤 (SNOOZE_MIN) - 오늘의 다음 빈 때('16:30')를 찾아
+    미루던 것은 그만뒀다. None = 30분 뒤 (단추 글자는 toast 가 '30분 뒤'). next_gap 은 창 화면의 '빈 시간'이 그대로 쓴다."""
+    return None
 
 
 def _snooze(i, at=None):
-    """알림 카드의 가운데 단추. 빈 때(at, '16:30')가 있으면 그때, 없으면 10분 뒤에 같은 알림을 한 번 더 띄운다.
+    """알림 카드의 가운데 단추. 시각(at, '16:30')을 주면 그때, 아니면 30분 뒤(SNOOZE_MIN)에 같은 알림을 한 번 더 띄운다.
 
     그 사이 완료했거나 지웠으면 띄우지 않는다. 프로그램을 끄면 미룬 알림도 사라진다.
     """
