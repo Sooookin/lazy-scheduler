@@ -129,6 +129,172 @@ def _min_size(h, s):
         paths.log("ui.fold 최소 크기 실패: " + traceback.format_exc())
 
 
+# ── 접고 펴는 동안 웹 보기(WebView2)는 그대로, 창 테두리만 움직인다 (2026-12-02) ──
+# 예전에는 걸음마다 창과 함께 웹 보기의 크기도 바뀌었다 - 그때마다 브라우저가 그림판(swap chain)을 새로 만들고 화면 전체를 다시
+# 배치해, 실제 창에서 합성기가 40 ~ 55ms 씩 장을 놓쳤다 (가장자리가 덜컥거렸다). 이제 접힌 채로도 웹 보기는 펼친 폭 그대로 창 오른쪽
+# 밖으로 뻗어 있고 (창이 잘라 낸다 - 화면은 body 를 --clip 만큼 좁혀 보이는 곳에만 놓는다), 접고 펴는 동안에는 웹 보기 폭을 넓은
+# 쪽에 묶어 둔다 - 움직이는 것은 창 테두리(잘라 내는 틀) 하나뿐이고, 브라우저는 크기를 바꾸지도 다시 배치하지도 않는다.
+# 테두리는 화면이 한 장 그려질 때마다 한 걸음 (DwmFlush) - 걸음 사이가 고르다.
+_morph = [0]                # 접고 펴는 동안 웹 보기 폭 (장치 px, 0 = 묶지 않음)
+_hooked = [False]
+
+
+def _wv():
+    win = _WIN[0]
+    form = getattr(win, "native", None) if win else None
+    br = getattr(form, "browser", None) if form is not None else None
+    return form, getattr(br, "webview", None)
+
+
+def _layout_child():
+    """(창 스레드) 웹 보기를 창 왼쪽 위에, 폭 = 창 폭 + 접어 둔 폭 (최대화면 창 폭). 움직이는 동안은 _morph 폭."""
+    form, wv = _wv()
+    if wv is None:
+        return
+    from System.Windows.Forms import DockStyle, AnchorStyles, FormWindowState
+    cs = form.ClientSize
+    if _morph[0]:
+        w = _morph[0]
+    else:
+        extra = 0 if form.WindowState == FormWindowState.Maximized else int(round(_fold[0] * _scale(hwnd() or 0)))
+        w = cs.Width + extra
+    none = getattr(DockStyle, "None")                 # 'None' 은 파이썬 낱말이라 getattr 로
+    if wv.Dock != none:
+        wv.Dock = none
+        wv.Anchor = AnchorStyles.Top | AnchorStyles.Left
+    if wv.Left != 0 or wv.Top != 0 or wv.Width != w or wv.Height != cs.Height:
+        wv.SetBounds(0, 0, w, cs.Height)
+
+
+def _on_ui(fn):
+    form, _ = _wv()
+    if form is None:
+        return
+    try:
+        from System import Func, Type
+
+        def run():
+            fn()
+        form.Invoke(Func[Type](run))
+    except Exception:
+        paths.log("ui 창 스레드 일 실패: " + traceback.format_exc())
+
+
+def hook_child():
+    """창이 생긴 뒤 한 번: 웹 보기를 직접 놓고, 창 크기가 바뀔 때마다 다시 놓는다 (사용자가 끌어 늘리기 · 최대화 · 배율)."""
+    if _hooked[0]:
+        _on_ui(_layout_child)
+        return
+    form, wv = _wv()
+    if form is None or wv is None:
+        return
+    try:
+        from System import EventHandler
+
+        def hook():
+            form.Resize += EventHandler(lambda s, e: _layout_child())
+            _layout_child()
+        _on_ui(hook)
+        _hooked[0] = True
+    except Exception:
+        paths.log("ui.hook_child 실패: " + traceback.format_exc())
+
+
+_dwm = [None]
+
+
+def _vsync():
+    """다음 합성(화면 한 장)까지 기다린다. DWM 이 없으면 4ms."""
+    if _dwm[0] is None:
+        try:
+            _dwm[0] = ctypes.windll.dwmapi.DwmFlush
+        except Exception:
+            _dwm[0] = False
+    if _dwm[0]:
+        try:
+            if _dwm[0]() == 0:
+                return
+        except Exception:
+            _dwm[0] = False
+    time.sleep(0.004)
+
+
+_G = ctypes.windll.gdi32
+_G.CreateRectRgn.restype = ctypes.c_void_p
+_U.SetWindowRgn.argtypes = [ctypes.c_void_p, ctypes.c_void_p, ctypes.c_bool]
+
+
+def _region(h, w, H):
+    """창의 보이는 곳을 왼쪽 위에서 폭 w 로 자른다 (w = None: 자르지 않는다). 지역은 시스템이 가져가 지운다."""
+    rg = _G.CreateRectRgn(0, 0, int(w), int(H)) if w is not None else None
+    return _U.SetWindowRgn(ctypes.c_void_p(h), ctypes.c_void_p(rg) if rg else None, True)
+
+
+def _morph_region(h, gen, L, T, W, H, L1, W1, flags, ease, delay, dur):
+    """접고 펴는 움직임. 창 크기는 넓은 쪽에 그대로 두고 (WinForms 의 크기 바뀜 · 파이썬 콜백 · 웹 보기 크기 바꾸기가 한 번도 없다)
+    보이는 곳만 창 지역(SetWindowRgn)으로 화면 한 장마다 한 걸음씩. 예전 걸음마다의 SetWindowPos 는 창 스레드가 크기 바뀜을 처리하느라
+    가끔 14 ~ 28ms 씩 걸려 가장자리가 한두 장을 건너뛰었다 (실제 창 측정, 2026-12-02).
+    펴기: 시작에 창을 한 번 넓히되(보이는 곳은 지역으로 그대로 - 아무것도 바뀌어 보이지 않는다) 지역을 넓혀 간다.
+    접기: 지역을 좁혀 간 뒤 끝에 창을 한 번 줄인다. 화면 끝이라 왼쪽으로 옮겨야 하면 옮기기만 (크기는 그대로) 걸음마다."""
+    Wmax = max(W, W1)
+    if not _region(h, W, H):                          # 지역을 쓸 수 없으면 예전 방법 (크기를 걸음마다)
+        _morph_resize(h, gen, L, T, W, H, L1, W1, flags, ease, delay, dur)
+        return
+    if W1 > W:
+        _U.SetWindowPos(h, None, L, T, Wmax, H, flags)  # 한 번 넓힌다 - 보이는 곳은 지역이 붙든다
+    end = time.perf_counter() + delay
+    while time.perf_counter() < end - .002:
+        time.sleep(.001)
+    t0, last = time.perf_counter(), None
+    trace = [] if os.environ.get("LS_FOLD_TRACE") else None
+    try:
+        while gen == _fold_gen[0]:
+            ta = time.perf_counter()
+            u = min(1.0, (ta - t0) / dur)
+            e = ease(u) if ease else u
+            x, w = int(round(L + (L1 - L) * e)), int(round(W + (W1 - W) * e))
+            if (x, w) != last:
+                if last is None or x != last[0]:
+                    _U.SetWindowPos(h, None, x, T, 0, 0, flags | SWP_NOSIZE)      # 옮기기만 (화면 끝에서 펼 때)
+                _region(h, w, H)
+                last = (x, w)
+            tb = time.perf_counter()
+            if u >= 1:
+                break
+            _vsync()                                  # 화면 한 장에 한 걸음
+            if trace is not None:
+                trace.append((round((ta - t0) * 1000, 1), round((tb - ta) * 1000, 2), round((time.perf_counter() - tb) * 1000, 1)))
+        if trace:
+            paths.log("fold 걸음 (시각, 지역 바꾸기, 기다림 ms): %s" % trace)
+    finally:
+        if gen == _fold_gen[0]:
+            if W1 < W:
+                # 접기의 끝: 창을 제 크기로 한 번 줄인다. 보이는 곳은 이미 그 폭이라 아무것도 바뀌어 보이지 않지만, 웹 보기는 창 크기가
+                # 바뀐 것을 한 번 받아 한 장을 놓친다 - 화면의 판들이 다 옮겨 간 뒤에 (가장자리와 판들은 같은 때 끝난다)
+                time.sleep(0.12)
+            if gen == _fold_gen[0]:
+                _U.SetWindowPos(h, None, L1, T, W1, H, flags)
+                _region(h, None, H)
+
+
+def _morph_resize(h, gen, L, T, W, H, L1, W1, flags, ease, delay, dur):
+    """지역을 못 쓸 때: 창 크기를 걸음마다 (화면 한 장에 한 걸음)."""
+    end = time.perf_counter() + delay
+    while time.perf_counter() < end - .002:
+        time.sleep(.001)
+    t0, last = time.perf_counter(), None
+    while gen == _fold_gen[0]:
+        u = min(1.0, (time.perf_counter() - t0) / dur)
+        e = ease(u) if ease else u
+        box = (int(round(L + (L1 - L) * e)), int(round(W + (W1 - W) * e)))
+        if box != last:
+            last = box
+            _U.SetWindowPos(h, None, box[0], T, box[1], H, flags)
+        if u >= 1:
+            break
+        _vsync()
+
+
 def fold(delta, quiet=False, ease=None, delay=0.0, dur=0.4):
     """오른쪽 가장자리를 delta(논리 px, 음수 = 당김)만큼. 움직임이 끝날 때까지 기다린다. 창이 움직였으면 True."""
     _fold[0] = max(0, _fold[0] - int(delta))
@@ -145,6 +311,7 @@ def fold(delta, quiet=False, ease=None, delay=0.0, dur=0.4):
         if n:
             _normal[0] = (n[0], n[1], n[2] + dw, n[3])
         _min_size(h, s)
+        _on_ui(_layout_child)
         return False
     if delta < 0:
         _min_size(h, s)              # 줄이기 전에
@@ -158,25 +325,27 @@ def fold(delta, quiet=False, ease=None, delay=0.0, dur=0.4):
                 L1 = max(mi.rcWork.left, mi.rcWork.right - W1)
         except Exception:
             pass
-    if quiet or not _U.IsWindowVisible(h) or not dur:
-        _U.SetWindowPos(h, None, L1, T, W1, H, SWP_NOZORDER | SWP_NOACTIVATE)
-    else:
-        _busy[0] = True
-        try:
-            time.sleep(delay)
-            t0, last = time.perf_counter(), None
-            while gen == _fold_gen[0]:
-                u = min(1.0, (time.perf_counter() - t0) / dur)
-                e = ease(u) if ease else u
-                box = (int(round(L + (L1 - L) * e)), int(round(W + (W1 - W) * e)))
-                if box != last:
-                    last = box
-                    _U.SetWindowPos(h, None, box[0], T, box[1], H, SWP_NOZORDER | SWP_NOACTIVATE)
-                if u >= 1:
-                    break
-                time.sleep(0.004)
-        finally:
-            _busy[0] = False
+    rc = ctypes.wintypes.RECT()
+    _U.GetClientRect(h, ctypes.byref(rc))
+    _morph[0] = max(rc.right, rc.right + dw)          # 웹 보기는 넓은 쪽에 묶는다 (접힌 채라면 이미 그 폭이다)
+    _on_ui(_layout_child)
+    flags = SWP_NOZORDER | SWP_NOACTIVATE | 0x0100    # SWP_NOCOPYBITS: 옛 그림을 옮겨 붙이지 않는다
+    try:
+        if quiet or not _U.IsWindowVisible(h) or not dur:
+            _U.SetWindowPos(h, None, L1, T, W1, H, flags)
+        else:
+            _busy[0] = True
+            wm = ctypes.windll.winmm
+            wm.timeBeginPeriod(1)                     # 기다림을 1ms 단위로
+            try:
+                _morph_region(h, gen, L, T, W, H, L1, W1, flags, ease, delay, dur)
+            finally:
+                wm.timeEndPeriod(1)
+                _busy[0] = False
+    finally:
+        if gen == _fold_gen[0]:
+            _morph[0] = 0
+            _on_ui(_layout_child)                     # 접힌 채면 창 폭 + 접은 폭 = 그대로, 펼쳤으면 창 폭 = 그대로
     if delta > 0:
         _min_size(h, s)              # 넓힌 뒤에
     return True

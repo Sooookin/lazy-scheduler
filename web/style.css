@@ -42,7 +42,7 @@
   /* 모서리 */
   --r:0px; --r-win:28px; --r-panel:12px; --r-key:10px; --r-small:6px; --r-lens:4px;
   /* 빛과 그늘: 낮(-0) · 밤(-1). sky.js 가 --dp-keys 의 이름마다 하나를 골라 --이름 으로 쓴다 */
-  --dp-keys:"gl gl-today hi lo sh-panel sh-today sh-low sh-tray sh-lens sh-key sh-press sh-band sh-band-dn sh-float sh-dial sh-face sh-well grv grv2 lip slit roll slot slotsh slotlip tk late-h tline tline0 sha hatsh stonehl holed holel hole-a tx-l tx-m fx-s eng-dot sh-mound mshade mlight dnrim sh-sky sh-sun moon glow holeff veil";
+  --dp-keys:"gl gl-today hi lo sh-panel sh-today sh-low sh-tray sh-lens sh-key sh-press sh-half sh-band-half sh-lens-half sh-groove groove-f sh-band sh-band-dn sh-float sh-dial sh-face sh-well grv grv2 lip slit roll slot slotsh slotlip tk late-h tline tline0 sha hatsh stonehl holed holel hole-a tx-l tx-m fx-s eng-dot sh-mound mshade mlight dnrim sh-sky sh-sun moon glow holeff veil";
   --dp-gl-0:linear-gradient(135deg,rgba(255,254,249,.4),rgba(255,254,249,0) 42%,rgba(67,69,60,.035)); --dp-gl-1:linear-gradient(135deg,rgba(255,255,255,0.07),rgba(255,255,255,0) 42%,rgba(0,0,0,0.048));
   --dp-gl-today-0:linear-gradient(135deg,rgba(255,254,249,.35),rgba(255,254,249,0) 45%); --dp-gl-today-1:linear-gradient(135deg,rgba(255,255,255,0.08),rgba(255,255,255,0) 45%);
   --dp-hi-0:rgba(255,254,249,.92); --dp-hi-1:rgba(255,255,255,0.13);
@@ -54,6 +54,11 @@
   --dp-sh-lens-0:-4px -4px 8px rgba(255,254,249,.95),4px 5px 11px rgba(90,92,80,.32),1px 1.5px 2px rgba(90,92,80,.26),inset 1px 1px 0 rgba(255,254,249,.9),inset -1px -1px 0 rgba(90,92,80,.16); --dp-sh-lens-1:-4px -4px 8px rgba(255,252,240,.05),4px 5px 11px rgba(0,0,0,0.44),1px 1.5px 2px rgba(0,0,0,0.36),inset 1px 1px 0 rgba(255,252,240,.16),inset -1px -1px 0 rgba(0,0,0,0.24);
   --dp-sh-key-0:-2.5px -2.5px 5px rgba(255,254,249,.92),2.5px 2.5px 5px rgba(97,99,86,.22),.5px .5px 1px rgba(97,99,86,.22),inset .5px .5px 0 rgba(255,254,249,.75),inset -.5px -.5px 0 rgba(67,69,60,.1),inset 0 0 0 rgba(97,99,86,0),inset 0 0 0 rgba(255,254,249,0); --dp-sh-key-1:-2.5px -2.5px 5px rgba(255,255,255,0.13),2.5px 2.5px 5px rgba(0,0,0,0.304),.5px .5px 1px rgba(0,0,0,0.304),inset .5px .5px 0 rgba(255,255,255,0.18),inset -.5px -.5px 0 rgba(0,0,0,0.24),inset 0 0 0 rgba(0,0,0,0),inset 0 0 0 rgba(255,255,255,0);
   --dp-sh-press-0:0 0 0 rgba(255,254,249,0),0 0 0 rgba(97,99,86,0),0 0 0 rgba(97,99,86,0),inset 0 0 0 rgba(255,254,249,0),inset 0 0 0 rgba(97,99,86,0),inset 2px 2px 5px rgba(97,99,86,.22),inset -2px -2px 5px rgba(255,254,249,.92); --dp-sh-press-1:0 0 0 rgba(255,255,255,0),0 0 0 rgba(0,0,0,0),0 0 0 rgba(0,0,0,0),inset 0 0 0 rgba(255,255,255,0),inset 0 0 0 rgba(0,0,0,0),inset 2px 2px 5px rgba(0,0,0,0.304),inset -2px -2px 5px rgba(255,255,255,0.13);
+  --dp-sh-half-0:-1.45px -1.45px 2.9px rgba(255,254,249,0.534),1.45px 1.45px 2.9px rgba(97,99,86,0.128),0.29px 0.29px 0.58px rgba(97,99,86,0.128),inset 0.29px 0.29px 0 rgba(255,254,249,0.435),inset -0.29px -0.29px 0 rgba(79,81,70,0.058),inset 0.84px 0.84px 2.1px rgba(97,99,86,0.092),inset -0.84px -0.84px 2.1px rgba(255,254,249,0.386); --dp-sh-half-1:-1.45px -1.45px 2.9px rgba(255,255,255,0.075),1.45px 1.45px 2.9px rgba(0,0,0,0.176),0.29px 0.29px 0.58px rgba(0,0,0,0.176),inset 0.29px 0.29px 0 rgba(255,255,255,0.104),inset -0.29px -0.29px 0 rgba(0,0,0,0.139),inset 0.84px 0.84px 2.1px rgba(0,0,0,0.128),inset -0.84px -0.84px 2.1px rgba(255,255,255,0.055);
+  --dp-sh-band-half-0:-2.65px -2.65px 6.3px rgba(255,254,249,0.821),2.65px 3.42px 6.85px rgba(97,99,86,0.184),0.78px 0.78px 1.27px rgba(97,99,86,0.162),inset 1px 1px 0 rgba(255,254,249,0.747),inset -1px -1px 0 rgba(67,69,60,0.082),inset 0.9px 1.12px 2.7px rgba(97,99,86,0.09),inset -0.9px -0.9px 2.7px rgba(255,254,249,0.36); --dp-sh-band-half-1:-2.65px -2.65px 6.3px rgba(255,255,255,0.071),2.65px 3.42px 6.85px rgba(0,0,0,0.306),0.78px 0.78px 1.27px rgba(0,0,0,0.275),inset 1px 1px 0 rgba(255,255,255,0.124),inset -1px -1px 0 rgba(0,0,0,0.204),inset 0.9px 1.12px 2.7px rgba(0,0,0,0.122),inset -0.9px -0.9px 2.7px rgba(255,255,255,0.036);
+  --dp-sh-lens-half-0:-2px -2px 4.8px rgba(255,254,249,0.95),2px 2.5px 6.6px rgba(90,92,80,0.32),0.5px 0.75px 1.2px rgba(90,92,80,0.26),inset 1px 1px 0 rgba(255,254,249,0.9),inset -1px -1px 0 rgba(90,92,80,0.16); --dp-sh-lens-half-1:-2px -2px 4.8px rgba(255,252,240,0.05),2px 2.5px 6.6px rgba(0,0,0,0.44),0.5px 0.75px 1.2px rgba(0,0,0,0.36),inset 1px 1px 0 rgba(255,252,240,0.16),inset -1px -1px 0 rgba(0,0,0,0.24);
+  --dp-sh-groove-0:inset 1.6px 1.9px 4px rgba(97,99,86,.21),inset -1.5px -1.5px 3.4px rgba(255,254,249,.95),0 0 0 .5px rgba(255,254,249,.24); --dp-sh-groove-1:inset 1.6px 1.9px 4px rgba(0,0,0,.26),inset -1.5px -1.5px 3.4px rgba(255,255,255,.13),0 0 0 .5px rgba(255,255,255,.035);
+  --dp-groove-f-0:rgba(97,99,86,.03); --dp-groove-f-1:rgba(0,0,0,.035);
   --dp-sh-band-0:-4px -4px 9px rgba(255,254,249,.92),4px 5px 10px rgba(97,99,86,.22),1px 1px 1.5px rgba(97,99,86,.18),inset 1px 1px 0 rgba(255,254,249,.95),inset -1px -1px 0 rgba(67,69,60,.1),inset 0 0 0 rgba(97,99,86,0),inset 0 0 0 rgba(255,254,249,0); --dp-sh-band-1:-4px -4px 9px rgba(255,255,255,0.08),4px 5px 10px rgba(0,0,0,0.36),1px 1px 1.5px rgba(0,0,0,0.304),inset 1px 1px 0 rgba(255,255,255,0.16),inset -1px -1px 0 rgba(0,0,0,0.24),inset 0 0 0 rgba(0,0,0,0),inset 0 0 0 rgba(255,255,255,0);
   --dp-sh-band-dn-0:-1px -1px 3px rgba(255,254,249,.7),1px 1.5px 3px rgba(97,99,86,.14),.5px .5px 1px rgba(97,99,86,.14),inset 1px 1px 0 rgba(255,254,249,.5),inset -1px -1px 0 rgba(67,69,60,.06),inset 2px 2.5px 6px rgba(97,99,86,.2),inset -2px -2px 6px rgba(255,254,249,.8); --dp-sh-band-dn-1:-1px -1px 3px rgba(255,255,255,0.06),1px 1.5px 3px rgba(0,0,0,0.24),.5px .5px 1px rgba(0,0,0,0.24),inset 1px 1px 0 rgba(255,255,255,0.08),inset -1px -1px 0 rgba(0,0,0,0.16),inset 2px 2.5px 6px rgba(0,0,0,0.272),inset -2px -2px 6px rgba(255,255,255,0.08);
   --dp-sh-float-0:inset 1px 1px 0 rgba(255,254,249,.95),inset -1px -1px 0 rgba(67,69,60,.08),0 0 0 .5px rgba(67,69,60,.1),2px 3px 4px rgba(97,99,86,.16),8px 14px 30px -4px rgba(67,69,60,.3); --dp-sh-float-1:inset 1px 1px 0 rgba(255,255,255,0.16),inset -1px -1px 0 rgba(0,0,0,0.24),0 0 0 .5px rgba(0,0,0,0.4),2px 3px 4px rgba(0,0,0,0.32),8px 14px 30px -4px rgba(0,0,0,0.48);
@@ -108,6 +113,7 @@
      web/tex/hanji.webp - 1024 타일(흰 · 검은 반투명만, 무손실 WebP 435KB)을 512 CSS px 에 (장치 화소 2 배 촘촘함, 되풀이가 창에 두 번 남짓).
      낮 · 밤 같은 결, 무유 면(--grain) · 유약 면(--satin) 모두 같은 한 장 - 그림 하나를 한 번 풀어 GPU 에 한 장만 둔다 */
   --gsz:512px;
+  --clip:0px;
   --grain:url(tex/hanji.webp); --satin:var(--grain); --moon:none; --glow:none;
   --ko:"Manrope L","Paperlogy","Malgun Gothic",sans-serif;
   --mono:"Manrope L","Paperlogy","Malgun Gothic",sans-serif;
@@ -116,14 +122,21 @@
   --shelf:0px;
   /* 누를 때 (빨리 내려가 멈춘다) · 뗄 때 (조금 넘쳐 솟아 제자리 - 용수철) */
   --press:cubic-bezier(.3,.7,.4,1); --spring:cubic-bezier(.3,1.45,.5,1);
+  /* 손끝의 무게가 얹힐 때 (반쯤 누름): 넘치지 않고 가라앉는다 */
+  --settle:cubic-bezier(.25,.8,.3,1);
 }
 html[data-os="mac"]{--wl:138px}
 
 *{box-sizing:border-box}
 [hidden]{display:none !important}
 html,body{height:100%}
+/* 보이는 곳 = body (2026-12-02). 접은 채 앱 창에서는 웹 보기가 창 오른쪽 밖으로 --clip(160)만큼 더 뻗어 있다 (window.py 의 hook_child -
+   접고 펴는 동안 웹 보기는 크기를 바꾸지 않고 창 테두리만 움직인다). body 는 그만큼 좁혀 보이는 곳에만 놓고, contain:layout 으로
+   fixed 자식(판 · 단추 · 손잡이 · 시트)의 기준이 된다. html 도 같은 바탕이라 창 테두리가 body 보다 먼저 드러내는 띠가 있어도 같은 면 */
+html{background:var(--grain) 0 0/var(--gsz) var(--gsz), var(--moon) fixed, var(--bg)}
 /* 면의 결: --grain (무유 면) · --satin (유약 면) - 지금은 둘 다 한지 결 한 장 (위 :root 의 --gsz) */
-body{margin:0; overflow:hidden; user-select:none; color:var(--text); text-shadow:var(--glow); background:var(--grain) 0 0/var(--gsz) var(--gsz), var(--moon) fixed, var(--bg);
+body{position:fixed; top:0; left:0; bottom:0; right:var(--clip); height:auto; contain:layout;
+  margin:0; overflow:hidden; user-select:none; color:var(--text); text-shadow:var(--glow); background:var(--grain) 0 0/var(--gsz) var(--gsz), var(--moon) fixed, var(--bg);
   font-family:var(--ko); font-weight:var(--w-sec); font-size:var(--fs-body); letter-spacing:var(--tr-body); word-break:keep-all;
   -webkit-font-smoothing:antialiased; text-rendering:geometricPrecision}
 input,textarea{user-select:text}
@@ -212,7 +225,10 @@ kbd{display:inline-flex; align-items:center; justify-content:center; min-width:2
 .side{position:fixed; left:var(--gut); top:48px; bottom:var(--gut); width:var(--side); z-index:2}
 /* 시계 칸: 솟은 판 (윗선 48 = 오른쪽 판들의 윗선). 시각과 날짜는 한 바탕선 위 */
 .band{position:absolute; left:0; top:0; width:100%; height:72px; padding:16px 16px 0; display:flex; justify-content:space-between; align-items:baseline;
-  border-radius:var(--r-panel); background:var(--grain) 0 0/var(--gsz) var(--gsz), var(--gl), var(--surface); box-shadow:var(--sh-panel)}
+  border-radius:var(--r-panel); background:var(--grain) 0 0/var(--gsz) var(--gsz), var(--gl), var(--surface)}
+/* 시계 칸의 그늘은 제 층 (::after) - 접고 펼 때 그늘을 거두고 돋우는 것을 다시 그리지 않고 옅어짐으로 (합성기 일, 2026-12-02) */
+.band::after{content:""; position:absolute; inset:0; border-radius:inherit; pointer-events:none; box-shadow:var(--sh-band); transition:box-shadow 320ms var(--spring)}
+.band:active::after{box-shadow:var(--sh-band-dn); transition:box-shadow 80ms var(--press)}
 /* 시계 창 (사용자 8차 - Braun 탁상시계처럼): 바탕 판의 테 안 6 에 미색 법랑 문자판이 한 단 내려앉는다. 윤 없이 위아래 2% 만, 반무광 입자 */
 /* 테는 진짜 테두리 6 (투명 - 아래 판이 비친다): 위치로 6 을 띄우면 배율 0.92 × 화면 배율에서 양쪽이 따로 화소에 맞춰져 한쪽이 1화소 두꺼워진다.
    테두리 폭은 네 변이 같은 장치 화소로 맞춰지고, 창의 모서리(12 - 6 = 6)도 저절로 동심이 된다. 창의 명암(sh-win)은 안쪽 그림자라 창 안에만 그려진다 */
@@ -220,9 +236,9 @@ kbd{display:inline-flex; align-items:center; justify-content:center; min-width:2
   background:var(--satin) 0 0/var(--gsz) var(--gsz) padding-box, linear-gradient(180deg, var(--dial), var(--dial2)) padding-box; box-shadow:var(--sh-win)}
 .band .clk, .band .date{position:relative}
 /* 시각: 새긴 36 · 500. 글자 열은 칸의 여백(16)에 - 판의 글자 열(--doc 24)보다 8 앞 (칸이 좁다) */
-.band{cursor:pointer; box-shadow:var(--sh-band); transition:box-shadow 320ms var(--spring), transform 360ms var(--spring)}
+.band{cursor:pointer; transition:transform 360ms var(--spring)}
 /* 누르는 동안 칸이 판면 가까이 내려앉는다 (단추보다 얕게 - 넓은 판이라). 떼면 살짝 넘쳐 제자리로 */
-.band:active{box-shadow:var(--sh-band-dn); transform:translateY(.5px) scale(.996); transition:box-shadow 80ms var(--press), transform 80ms var(--press)}
+.band:active{transform:translateY(.5px) scale(.996); transition:transform 80ms var(--press)}
 .band:active .clk, .band:active .date{transform:translate(.3px, .4px)}
 .band .clk, .band .date{transition:transform 320ms var(--spring)}
 .band:active .clk, .band:active .date{transition-duration:80ms; transition-timing-function:var(--press)}
@@ -316,6 +332,9 @@ body.capture .dn, body.capture .fold{display:none}
    펴면 창이 먼저 넓어지고 거꾸로. 최대화 중이거나 창이 없으면(브라우저) 창 크기는 그대로 오른쪽 판들이 넓어진다 (--sidew 240 → 80).
    움직임의 차례는 app.js 의 setFold (여기에 transition 을 두면 시계 칸 · 단추의 누름 움직임을 덮어쓴다) */
 body.folded{--sidew:80px}
+/* 접기 단추를 누르는 순간(pointerdown) 움직일 것들을 미리 제 층에 올린다 - 움직임의 첫 장에 새로 그릴 것이 없게 (app.js 의 setFold) */
+body.prefold .main, body.prefold .side > .band, body.prefold .side > .dial, body.prefold #keys .key, body.prefold .fold, body.prefold .wins{will-change:transform, opacity}
+body.prefold .band::after, body.prefold .dial .disc::after{will-change:opacity}
 body.folded .side{pointer-events:none}
 .side .dn, .side .fold, body.folded .side > .keyrow{pointer-events:auto}
 body.folded .side > .keyrow{left:18px; top:0; width:44px; height:212px; flex-direction:column}
@@ -332,7 +351,8 @@ body.folded .fold svg{transform:rotate(180deg)}
 /* 내려앉은 둘 (끝 상태) */
 body.folded .side > .band, body.folded .side > .dial{opacity:0; transform:translateX(-14px) scale(.985); visibility:hidden}
 
-.dial .disc{position:absolute; inset:0; border-radius:50%; background:var(--grain) 0 0/var(--gsz) var(--gsz), var(--bg); box-shadow:var(--sh-dial)}
+.dial .disc{position:absolute; inset:0; border-radius:50%; background:var(--grain) 0 0/var(--gsz) var(--gsz), var(--bg)}
+.dial .disc::after{content:""; position:absolute; inset:0; border-radius:50%; pointer-events:none; box-shadow:var(--sh-dial)}
 .dial .face{position:absolute; inset:12px; border-radius:50%; background-color:var(--face); box-shadow:var(--sh-face)}
 .dial svg.sd{position:absolute; inset:0; overflow:visible}
 /* 눈금: 테두리에만 새긴 짧은 홈 - 그늘 벽(tk) 과 아래의 빛(tkl) */
@@ -499,11 +519,12 @@ body.seaming{cursor:row-resize}
 #drum .r.slid .nm, #any-list .r.slid .nm, #up .r.slid .nm{-webkit-mask-image:none; mask-image:none}
 #drum .r.slid .nt, #any-list .r.slid .nt, #up .r.slid .nt{text-overflow:ellipsis}
 .r.fold{height:0 !important; opacity:0; overflow:hidden; pointer-events:none; transition:height 240ms var(--move), opacity 160ms var(--ease)}
-/* 손의 자: 손이 머문 줄 밑의 옅은 면 하나가 줄에서 줄로 미끄러진다 (app.js 의 ruleTo). 판 끝에서 8 안쪽, 모서리 6 */
-.ruler{position:absolute; left:0; top:0; width:100%; height:var(--rh); z-index:0; pointer-events:none; opacity:0; clip-path:inset(0 8px round 6px);
-  background-color:var(--hover); transition:transform 100ms var(--move), height 100ms var(--move), opacity var(--t-fast) var(--ease)}
+/* 손의 우물 (2026-12-03, 시안 10): 손이 머문 줄 밑의 판이 얕게 파인다 - 줄에서 줄로 무게 있게 미끄러진다 (app.js 의 ruleTo · device.js 의 Glide:
+   용수철의 궤적을 미리 셈해 합성기에 넘긴다). 판 끝에서 8 안쪽 (앞날은 판 안쪽 폭 전체), 위아래 2, 모서리 6 */
+.ruler{position:absolute; left:0; top:0; width:100%; height:var(--rh); z-index:0; pointer-events:none; opacity:0; border-radius:6px;
+  background-color:var(--groove-f); box-shadow:var(--sh-groove);
+  transition:opacity var(--t-fast) var(--ease), width 220ms var(--move), height 220ms var(--move)}
 .ruler.on{opacity:1}
-#up .ruler{clip-path:inset(0 round 6px)}
 .r:focus-visible{box-shadow:inset 2px 0 0 var(--accent)}
 /* 동그라미 = 끝냄 (16). 판에 새긴 둥근 고랑 - 남은 일은 테 하나, 늦은 일은 파스텔 장밋빛을 채운 구덩이, 끝낸 일은 파스텔 청록 구덩이.
    손을 올리면 가운데가 옅은 청록으로 찬다. 끝낼 때 테가 조리개처럼 안으로 두꺼워져 닫힌다 (그늘 한 겹, 크기 변화 없이) */
@@ -563,6 +584,14 @@ body.seaming{cursor:row-resize}
 .lensbg{position:absolute; left:8px; right:8px; top:0; height:calc(var(--lensh) - 12px); z-index:1; pointer-events:none; border-radius:var(--r-lens);
   background:var(--satin) 0 0/var(--gsz) var(--gsz), linear-gradient(135deg, var(--plate), var(--plate2) 58%, var(--plate3)); box-shadow:var(--sh-lens);
   transition:transform var(--t-move) var(--move), opacity var(--t-slow) var(--ease)}
+/* 렌즈 위에 손: 렌즈가 반쯤 내려앉고(sh-lens-half) 둘레의 판이 4 만큼 얕게 파인다 (::before 의 고리 - 렌즈 면은 가리지 않게 테만 남긴다).
+   렌즈의 자리는 띠(translate · transform)가 쥐고 있어 높이 옮김 없이 그늘만 */
+.lensbg{transition:transform var(--t-move) var(--move), opacity var(--t-slow) var(--ease), box-shadow 280ms var(--spring)}
+.lensbg.hov{box-shadow:var(--sh-lens-half); transition:transform var(--t-move) var(--move), opacity var(--t-slow) var(--ease), box-shadow 320ms var(--settle)}
+.lensbg::before{content:""; position:absolute; inset:-4px; z-index:-1; padding:4px; border-radius:calc(var(--r-lens) + 4px); pointer-events:none;
+  box-shadow:var(--sh-groove); opacity:0; transition:opacity 220ms var(--ease);
+  -webkit-mask:linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite:xor; mask-composite:exclude}
+.lensbg.hov::before{opacity:1}
 .drum .r.lens{align-items:flex-start; padding-top:calc(16px + 4px); background-color:transparent}
 .drum .r.lens .nm{min-height:28px}
 .drum .r.lens .nt{font-size:var(--fs-title); letter-spacing:var(--tr-title); line-height:28px; font-weight:var(--w-pri);
@@ -849,12 +878,17 @@ body.seaming{cursor:row-resize}
 .veil{position:fixed; inset:0; z-index:10; background-color:var(--veil);
   opacity:0; visibility:hidden; transition:opacity var(--t-fast) var(--ease-exit), visibility 0s linear var(--t-fast)}
 .veil.on{opacity:1; visibility:visible; transition:opacity var(--t-med) var(--ease)}
-.modal{position:fixed; z-index:11; inset:0; margin:auto; height:fit-content; width:440px; max-width:calc(100vw - 32px); max-height:88vh; overflow-y:auto;
+.modal{position:fixed; z-index:11; inset:0; margin:auto; height:fit-content; width:440px; max-width:calc(100% - 32px); max-height:88vh; overflow-y:auto;
   padding:24px var(--doc); border-radius:var(--r-panel); background:var(--gl-today), var(--today); box-shadow:var(--sh-float);
   opacity:0; visibility:hidden; transform:translateY(6px);
   transition:opacity var(--t-fast) var(--ease-exit), transform var(--t-fast) var(--ease-exit), visibility 0s linear var(--t-fast)}
 .modal.on{opacity:1; visibility:visible; transform:none; transition:opacity var(--t-med) var(--ease), transform var(--t-slow) var(--move)}
 .modal.narrow{width:400px}
+/* 준비 (2026-12-02): 여는 판(대화 · 시트 · 보기)은 두 장 동안 보이지 않게(.001) 그려 두었다가 움직이기 시작한다 - 처음 보이는 판을
+   그 장에 배치 · 래스터하면 움직임의 첫 장을 놓쳤다 (실제 창 측정: 새 항목 2 장, 달력 1 장). app.js 의 openM · setView */
+.modal.on.prep{opacity:.001; transform:translateY(6px); transition:none}
+.modal.sheet.on.prep{transform:translateY(24px)}
+.prep-v{opacity:.001 !important; animation:none !important}
 .modal h3{margin:0 0 16px; display:flex; align-items:baseline; gap:8px; font-size:var(--fs-lead); letter-spacing:var(--tr-lead); font-weight:var(--w-pri); color:var(--text)}
 .opt{font-style:normal; font-size:var(--fs-label); letter-spacing:var(--tr-label); font-weight:var(--w-sec); color:var(--text2)}
 .hint{margin:0; line-height:1.7; font-size:var(--fs-label); letter-spacing:var(--tr-label); color:var(--text2)}
@@ -967,7 +1001,7 @@ input.tf{cursor:pointer; font-variant-numeric:tabular-nums}
 .tp-f{margin-top:8px; font-size:var(--fs-label); letter-spacing:var(--tr-label); font-weight:var(--w-sec); color:var(--text2)}
 
 /* ---------- 새 항목 · 고치기 (app.js Form): 왼쪽은 이름 + 값의 세로 목록, 오른쪽은 지금 고른 줄의 도구 하나 ---------- */
-.modal.form{width:min(1000px, calc(100vw - 40px)); max-height:calc(100vh - 40px); display:flex; flex-direction:column; overflow:hidden}
+.modal.form{width:min(1000px, calc(100% - 40px)); max-height:calc(100vh - 40px); display:flex; flex-direction:column; overflow:hidden}
 .f-head h3{margin:0}
 .modal.form .btns{flex:0 0 auto; margin-top:24px}
 .modal.sheet.form{--cp-w:1040px; width:auto; height:auto; max-width:none; max-height:none}
@@ -1184,12 +1218,12 @@ input.tf{cursor:pointer; font-variant-numeric:tabular-nums}
 .kr b{font-weight:var(--w-sec); font-size:var(--fs-label); letter-spacing:var(--tr-label); color:var(--text)}
 
 /* ══════════ 켜질 때 (device.js 의 rise): 판들이 판면에서 차례로 솟는다 ══════════ */
-body.boot .band, body.boot .key, body.boot .dial .disc, body.boot .pane.L .card, body.boot .shelf, body.boot .pane.R .card,
+body.boot .band::after, body.boot .key, body.boot .dial .disc::after, body.boot .pane.L .card, body.boot .shelf, body.boot .pane.R .card,
 body.boot .v-cal, body.boot .v-all .pane, body.boot .v-set .pane, body.boot .lensbg{box-shadow:none !important}
-body.rise .band, body.rise .key, body.rise .dial .disc, body.rise .pane.L .card, body.rise .shelf, body.rise .pane.R .card,
+body.rise .band::after, body.rise .key, body.rise .dial .disc::after, body.rise .pane.L .card, body.rise .shelf, body.rise .pane.R .card,
 body.rise .v-cal, body.rise .v-all .pane, body.rise .v-set .pane{transition:box-shadow 1200ms cubic-bezier(.45,0,.2,1)}
-body.rise .band{transition-delay:0ms}
-body.rise .dial .disc{transition-delay:90ms}
+body.rise .band::after{transition-delay:0ms}
+body.rise .dial .disc::after{transition-delay:90ms}
 body.rise .key:nth-child(1){transition-delay:140ms} body.rise .key:nth-child(2){transition-delay:180ms}
 body.rise .key:nth-child(3){transition-delay:220ms} body.rise .key:nth-child(4){transition-delay:260ms}
 body.rise .shelf{transition-delay:120ms}
@@ -1221,6 +1255,22 @@ html.capture .field, html.capture .field.open{left:var(--doc); right:var(--doc)}
 html.capture .field.open .fbox{border-bottom:1px solid var(--accent)}
 html.capture .fpop{left:0 !important; right:0; border-radius:0; box-shadow:none; transform:none; transition:none}
 
+/* ══════════ 반쯤 누름 (2026-12-03, 시안판 '손의 무게' 10) ══════════
+   손(커서)이 올라가면 손끝의 무게가 얹혀 솟은 단추가 반쯤 내려간다 (sh-half = sh-key → sh-press 의 .42, 같은 일곱 겹이라 이어서 섞인다).
+   넘치지 않고 가라앉고(--settle), 손이 떠나면 제 용수철로 돌아온다. 누르면(:active) 그 자리에서 끝까지 - 누름 규칙이 늘 이긴다 (:not(:active)).
+   고른 화면의 단추(.on)는 이미 파여 있어 그대로 */
+.key:hover:not(.on):not(:active){box-shadow:var(--sh-half); transform:translateY(.45px);
+  transition:box-shadow 320ms var(--settle), transform 320ms var(--settle), color var(--t-fast) var(--ease)}
+/* 접기 단추의 자리는 transform 이 쥐고 있다 (접힌 채 위로 옮겨 감) - 그늘만 반쯤 */
+.fold:hover:not(:active){box-shadow:var(--sh-half); transition:transform 460ms var(--move), box-shadow 320ms var(--settle), color var(--t-fast) var(--ease)}
+.key:hover:not(.on):not(:active) svg{transform:translate(.3px, .4px) scale(.98); transition:transform 320ms var(--settle)}
+.band:hover:not(:active){transform:translateY(.3px); transition:transform 320ms var(--settle)}
+.band:hover:not(:active)::after{box-shadow:var(--sh-band-half); transition:box-shadow 320ms var(--settle)}
+.band:hover:not(:active) .clk, .band:hover:not(:active) .date{transform:translate(.2px, .3px); transition:transform 320ms var(--settle)}
+:is(.sq, .btn, .btns button, .x, .la button, .tp-h button, .f-acts button, .undo .u-btn, .strip .s-btn, .cp-cal .mtop button):hover:not(:active):not(:disabled){
+  box-shadow:var(--sh-half); transform:translateY(.4px);
+  transition:box-shadow 320ms var(--settle), transform 320ms var(--settle), color var(--t-fast) var(--ease), filter var(--t-fast) var(--ease)}
+
 /* ══════════ 누르는 것의 움직임 (모든 작은 단추) ══════════
    솟은 단과 눌린 단이 같은 일곱 겹 그림자라 사이가 이어서 그려진다. 누르면 70ms 에 판면까지 내려가 파이고 반 화소 낮아지며,
    떼면 0.26초 동안 조금 넘쳐 솟았다가 제자리에 선다 (용수철). 마우스 · 키보드 모두 */
@@ -1236,4 +1286,4 @@ html.capture .fpop{left:0 !important; right:0; border-radius:0; box-shadow:none;
 .wbtn:active::before{transform:scale(.92); box-shadow:inset 3px 3px 6px var(--lo), inset -2px -2px 5px var(--hi); transition:transform 70ms var(--press)}
 
 /* 켜지는 동안(2.4초)에 눌러도 누름은 늘 70ms 로 (솟는 움직임의 느린 곡선이 누름을 붙잡지 않게) */
-body.rise .key:active, body.rise .key.dn, body.rise .band:active{transition-duration:70ms !important; transition-delay:0ms !important}
+body.rise .key:active, body.rise .key.dn, body.rise .band:active, body.rise .band:active::after{transition-duration:70ms !important; transition-delay:0ms !important}

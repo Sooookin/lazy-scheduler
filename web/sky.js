@@ -59,7 +59,8 @@ function setLit(k, v){
   document.documentElement.style.setProperty(k, v);
 }
 
-let THEME = 'auto';
+/* 처음 빛: 서비스가 심어 준 설정 (data-theme) - 개요를 기다리지 않고 첫 그림부터 그 빛으로. 개요의 설정이 같으면 섞지 않는다 */
+let THEME = (t => t === 'light' || t === 'dark' ? t : 'auto')(document.documentElement.dataset.theme);
 const DARK_OS = matchMedia('(prefers-color-scheme: dark)');
 /* 지금 원하는 밤의 정도: 0 낮 · 1 밤. 갈무리 중 '밤' 화면은 밤으로 못 박는다 */
 const wantDark = () => (typeof SHOT_MIN !== 'undefined' && SHOT_MIN === 0) ? 1
@@ -132,7 +133,9 @@ function tellBg(){ const a = window.pywebview && window.pywebview.api; if(a && a
 window.addEventListener('pywebviewready', tellBg);
 /* 낮의 입자 그림을 미리 풀어 둔다 - 밤에는 쓰지 않아 받지도 않았다가, 처음 낮으로 바꾸는 순간 받고 풀어 한 번 크게 멈췄다 */
 ['tex/hanji.webp'].forEach(src => { const im = new Image(); im.src = src; if(im.decode) im.decode().catch(() => {}); });
-function lightNow(dk){ DK = dk; applyLight(dk); if(typeof PEG !== 'undefined') PEG.now(); tellBg(); }
+/* 구멍 판에 건넬 빛깔: applyLight 가 방금 쓴 값 (다시 읽으면 바꾼 색 때문에 그 자리에서 스타일 전체를 다시 셈한다) */
+const holeNow = () => ({d:_lit['--holed'], l:_lit['--holel'], f:_lit['--holeff'], a:_lit['--hole-a']});
+function lightNow(dk){ DK = dk; applyLight(dk); if(typeof PEG !== 'undefined') PEG.now(holeNow()); tellBg(); }
 function relight(){
   if(typeof paintDN === 'function') paintDN();
   const want = wantDark();
@@ -148,7 +151,9 @@ function relight(){
   /* 색은 LIGHT_STEP(30ms) 마다 한 번 바꾼다 - 화면 주사율과 상관없이 고른 걸음 (60Hz 는 두 장, 75 · 120Hz 는 세 · 네 장에 한 번).
      바꾸는 걸음은 화면 전체(판 그늘 · 글자)를 다시 그려 한 장 넘게 걸리므로, 걸음마다 바꾸면 실제 창에서 프레임이 들쭉날쭉 밀렸다
      (2026-12-01 측정). 그 사이 장들은 비어 있어 손잡이는 합성기에서 매 장 굴러가고, 구멍 판은 PEG.fadeTo 가 합성기에서 옅어진다 */
-  let last = -1e9;
+  /* 첫 색 걸음은 한 장 뒤에: 누른 장에는 스위치의 손잡이 · 하늘만 바꿔 곧바로 굴러가게 한다 (그 장에 화면 전체의 색까지 다시 셈하면
+     손잡이가 한 장 늦게 출발했다 - 실제 창 측정 2026-12-02). 시작의 걸음은 어차피 거의 0 이다 */
+  let last = performance.now();
   const step = t => {
     const u = Math.min(1, (t - t0) / dur);
     if(u >= 1){ _lightA = 0; _lightTo = null; lightNow(want); return; }
@@ -156,7 +161,7 @@ function relight(){
       last = t;
       DK = from + (want - from) * LIGHT_EASE(u);
       applyLight(DK);
-      if(typeof PEG !== 'undefined') PEG.now();
+      if(typeof PEG !== 'undefined') PEG.now(holeNow());
     }
     _lightA = requestAnimationFrame(step);
   };

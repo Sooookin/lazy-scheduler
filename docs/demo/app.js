@@ -16,6 +16,8 @@ var SHOT_NODOOR = /^#shot=/.test(location.hash);
    돌리는 것(Web Animations · 빛의 흐름)은 여기서 묻고 건너뛴다. 갈무리 중에도 멈춘다. */
 const RM = matchMedia('(prefers-reduced-motion: reduce)');
 const calm = () => RM.matches || SHOT_MIN != null;
+/* 보이는 폭: body 의 폭. 접은 채 앱 창에서는 웹 보기가 창 오른쪽 밖으로 더 뻗어 있어 innerWidth 가 그만큼 크다 */
+const viewW = () => document.body.clientWidth || innerWidth;
 /* 한 번 도는 CSS 움직임(cls)을 처음부터 다시 튼다. 끝나면 이름표를 뗀다 - 붙은 채로
    두면 다음에 같은 이름표를 붙여도 움직이지 않는다. */
 function replay(el, cls){
@@ -200,7 +202,7 @@ function tpPlace(slide){
   const dx = v ? v.getBoundingClientRect().left - b0.left : 56;
   const dy = v ? v.getBoundingClientRect().top - b0.top : 14;
   const top = 8;
-  let x = Math.min(Math.max(8, r.left - dx), innerWidth - w - 16);
+  let x = Math.min(Math.max(8, r.left - dx), viewW() - w - 16);
   let y = r.top + (r.height - 34) / 2 - dy;
   if(y + h > innerHeight - 8) y = innerHeight - h - 8;
   y = Math.max(top, y);
@@ -379,6 +381,7 @@ function setOffline(on){
    Win+Up 이나 제목줄 두 번 누르기로 최대화해도 resize 는 오므로 여기서 잡힌다. */
 function paintMax(m){
   document.body.classList.toggle('maxed', !!m);
+  if(!_folding) setClip(clipNow());
   const b = $('#w-max');
   b.innerHTML = m ? ICON.restore : ICON.max;
   b.title = m ? '창 화면으로' : '최대화';
@@ -492,7 +495,9 @@ function render(o){
   dateBand(o.today);
   relight();
   if(view === 'today') drawToday(); else dialPaint();
-  if(!render._risen){ render._risen = true; if(!CAPTURE && SHOT_MIN == null) rise(); }
+  /* 갈무리(#shot=)는 첫 그림 뒤에 SHOT_MIN 을 정하므로 주소로도 거른다 - 가상 시간으로 찍는 머리 없는 브라우저에서는 솟기의 rAF 가
+     돌지 않아 판들이 납작한(boot) 채로 찍혔다 */
+  if(!render._risen){ render._risen = true; if(!CAPTURE && SHOT_MIN == null && !/^#shot=/.test(location.hash || '')) rise(); }
   PEG.paint(render._risen === 1 ? 0 : 450); render._risen = 1;
   if(view === 'cal') drawCal();
   if(view === 'all') drawAll();
@@ -618,9 +623,13 @@ addEventListener('unhandledrejection', e => {
 
 /* ══════════ 창 (모달) ══════════
    자세히 종이(.sheet)는 머리 아래를 통째로 덮는다 - 가림막이 없다. 떠 있는 것(그날 전체 · 확인 · 새 버전)만 뒤를 옅게 가린다. */
+/* 두 장 뒤에 (그 사이 브라우저가 배치 · 래스터를 끝낸다) */
+const twoFrames = fn => requestAnimationFrame(() => requestAnimationFrame(fn));
 function openM(id){
   const el = $(id);
   if(!el.classList.contains('sheet')) $('#veil').classList.add('on');
+  /* 열린 상태(.on)는 곧바로 - 초점 · 단축키가 그대로 쓴다. 보이는 움직임만 두 장 뒤에 (.prep: 보이지 않게 그려 두기) */
+  if(!calm()){ el.classList.add('prep'); twoFrames(() => el.classList.remove('prep')); }
   el.classList.add('on');
   roHide(); slideClose(true);
   if(el.classList.contains('sheet')) PEG.paint(450);
@@ -631,7 +640,7 @@ function sheetKey(){ $('#k-add').classList.toggle('on', !!$('#m-add.on')); }
 function closeM(id){
   if(id === '#m-update') updSeen();
   if(id === '#m-day') slideClose(true);
-  $(id).classList.remove('on');
+  $(id).classList.remove('on', 'prep');
   if(!$$('.modal.on:not(.sheet)').length) $('#veil').classList.remove('on');
   PEG.paint(450);
   sheetKey();
@@ -639,9 +648,9 @@ function closeM(id){
 function closeAll(){
   if($('#m-update').classList.contains('on')) updSeen();
   $('#veil').classList.remove('on');
-  $$('.modal').forEach(m => m.classList.remove('on'));
+  $$('.modal').forEach(m => m.classList.remove('on', 'prep'));
 }
-const closeSheets = () => { $$('.modal.sheet.on').forEach(m => m.classList.remove('on')); sheetKey(); };
+const closeSheets = () => { $$('.modal.sheet.on').forEach(m => m.classList.remove('on', 'prep')); sheetKey(); };
 $('#veil').onclick = () => $$('.modal.on:not(.sheet)').forEach(m => closeM('#' + m.id));
 $$('[data-close]').forEach(b => b.onclick = e => closeM('#' + e.target.closest('.modal').id));
 document.addEventListener('keydown', e => {
@@ -875,7 +884,7 @@ function ctxMenu(x, y, rows, on){
   /* 먼저 보여 줘야 크기를 잴 수 있다. 화면 밖으로 나가면 커서 위쪽 · 왼쪽으로 뒤집는다 */
   el.classList.add('on');
   const w = el.offsetWidth, h = el.offsetHeight;
-  el.style.left = Math.max(6, Math.min(x, innerWidth - w - 6)) + 'px';
+  el.style.left = Math.max(6, Math.min(x, viewW() - w - 6)) + 'px';
   el.style.top = (y + h > innerHeight - 6 ? Math.max(6, y - h) : y) + 'px';
   const first = el.querySelector('button');
   if(first) first.focus();
@@ -2763,7 +2772,11 @@ function offIn(el, box){
 }
 function ruleTo(r){
   const box = r && r.closest(RULED);
-  const ok = !!box && !r.classList.contains('lens') && !r.classList.contains('fold') && !r.classList.contains('out') && !r.classList.contains('gone');
+  const live = !!box && !r.classList.contains('fold') && !r.classList.contains('out') && !r.classList.contains('gone');
+  const ok = live && !r.classList.contains('lens');
+  /* 렌즈 위에서는 우물 대신 렌즈가 반쯤 내려앉고 둘레가 파인다 (style.css 의 .lensbg.hov) */
+  const lb = $('#drum > .lensbg');
+  if(lb) lb.classList.toggle('hov', live && r.classList.contains('lens') && !DRUM_USER);
   if(RULE_BOX && RULE_BOX !== (ok ? box : null)){ const o = RULE_BOX.querySelector(':scope > .ruler'); if(o) o.classList.remove('on'); }
   RULE_BOX = ok ? box : null;
   if(!ok) return;
@@ -2771,13 +2784,14 @@ function ruleTo(r){
   if(!p) return;
   let ru = box.querySelector(':scope > .ruler');
   if(!ru){ ru = document.createElement('i'); ru.className = 'ruler'; box.prepend(ru); }
-  /* 손이 판 밖에서 들어오면 미끄러지지 않고 그 자리에 놓인다 */
+  /* 손이 판 밖에서 들어오면 미끄러지지 않고 그 자리에 놓인다 (자라나지도 않는다) */
   const jump = !ru.classList.contains('on') || calm();
+  const wide = box.id === 'up', pad = wide ? 0 : 8;    /* 앞날: 줄은 날짜 열 뒤에서 시작하지만, 우물은 판 안쪽 폭 전체에 */
+  const x = (wide ? 0 : p[0]) + pad, w = (wide ? box.clientWidth : r.offsetWidth) - pad * 2, h = Math.max(8, r.offsetHeight - 4);
   if(jump) ru.style.transition = 'none';
-  const wide = box.id === 'up';          /* 앞날: 줄은 날짜 열 뒤에서 시작하지만, 손의 자는 판 안쪽 폭 전체에 */
-  const x = wide ? 0 : p[0], w = wide ? box.clientWidth : r.offsetWidth;
-  ru.style.transform = 'translate(' + x + 'px,' + p[1] + 'px)'; ru.style.width = w + 'px'; ru.style.height = r.offsetHeight + 'px';
+  ru.style.width = w + 'px'; ru.style.height = h + 'px';
   if(jump){ void ru.offsetWidth; ru.style.transition = ''; }
+  (ru._g || (ru._g = Glide(ru))).to(x, p[1] + 2, jump);
   ru.classList.add('on');
 }
 document.addEventListener('mouseover', e => ruleTo(e.target.closest ? e.target.closest('.r') : null));
@@ -2953,7 +2967,7 @@ function ropOpen(b, i){
   /* 이미 떠 있던 판이 다른 값 밑으로 옮겨 가면 그 자리에서 다시 떠오른다 (순간 이동하지 않게) */
   if(el.classList.contains('on')){ el.style.transition = 'none'; el.classList.remove('on'); void el.offsetWidth; el.style.transition = ''; }
   el.classList.add('on');
-  el.style.left = Math.max(8, Math.min(r.left - 12, innerWidth - el.offsetWidth - 8)) + 'px';
+  el.style.left = Math.max(8, Math.min(r.left - 12, viewW() - el.offsetWidth - 8)) + 'px';
   /* 그 값 바로 밑에 (화면 아래 끝이면 위로) */
   el.style.top = (r.bottom + 6 + el.offsetHeight > innerHeight - 8 ? r.top - 6 - el.offsetHeight : r.bottom + 6) + 'px';
 }
@@ -3354,7 +3368,12 @@ function setView(v){
   if(v === 'cal'){ if(was === 'cal' && calCur) return $('#cal-now').click(); drawCal(); }
   if(v === 'all') drawAll();
   if(v === 'set'){ fillSettings(); refreshSync().catch(() => {}); }
-  if(was !== v) replay($('#v-' + v), 'view-in');
+  /* 새 보기는 두 장 동안 보이지 않게 그려 두었다가(배치 · 래스터) 들어온다 */
+  if(was !== v){
+    const ve = $('#v-' + v);
+    if(calm()) replay(ve, 'view-in');
+    else { ve.classList.add('prep-v'); twoFrames(() => { ve.classList.remove('prep-v'); if(view === v) replay(ve, 'view-in'); }); }
+  }
   PEG.paint(); PEG.paint(450);
 }
 $$('#keys [data-v]').forEach(b => { b.onclick = () => setView(b.dataset.v !== view ? b.dataset.v : b.dataset.v === 'set' ? PREV_V : 'today'); });
@@ -3810,26 +3829,33 @@ const FOLD_MS = 460, FOLD_LEAD = 110;
    사라지는 것(시계 칸 · 해시계 · 그림자)은 부드럽게 들어가는 곡선 - 펼 때 곡선을 그대로 뒤집으면 처음이 너무 느려 눈에는 단추가 먼저
    움직이는 것처럼 보였다. 그래서 해시계 120 · 시계 칸 180 으로 조금 당겼다. 옮겨 가는 것(단추 · 판 · 창)은 같은 --move (끝이 툭 멎지 않게) */
 const FOLD_SEQ = 430, MOVE_R = 'cubic-bezier(.45,0,.4,1)', SH_R = 'cubic-bezier(.5,0,.4,1)';    /* 펼 때 창이 먼저 나가는 시간 (실제 WebView2 창은 흉내보다 늦게 따라온다 - 70 이면 판이 가장자리에 0.8 까지 닿았다) */
-let _folding = false;
+/* 접은 채 앱 창(Windows)에서는 웹 보기가 창 오른쪽 밖으로 FOLD_CSS 만큼 더 뻗어 있다 (window.py 의 hook_child): 접고 펴는 동안
+   브라우저는 크기를 바꾸지 않고 창 테두리만 움직인다. 그래서 화면(body)을 --clip 만큼 좁혀 보이는 곳에만 놓는다.
+   (var · function 으로 둔다 - 창 단추의 paintMax 가 이 줄보다 먼저 불린다) */
+var FOLD_CSS = 160, _folding = false;
+var WV2 = !!(window.chrome && window.chrome.webview) && document.documentElement.dataset.os !== 'mac';
+function setClip(px){ document.documentElement.style.setProperty('--clip', px + 'px'); }
+function clipNow(){ return document.body.classList.contains('folded') && WV2 && !document.body.classList.contains('maxed') ? FOLD_CSS : 0; }
 function setFold(on, quiet){
   const B = document.body;
   if(!quiet && (B.classList.contains('folded') === on || _folding)) return;
   const a = window.pywebview && window.pywebview.api, fa = !!(a && a.fold);
   const anim = !quiet && !calm();
-  const nat = anim && fa && !B.classList.contains('maxed');           /* 창 자체가 움직인다 */
-  const main = $('#main'), peg = $('#peg'), keys = $$('#keys .key');
-  const G = [[$('#home')], [$('#dial'), $('#dial .disc')]];
-  /* 그림자는 지금 솟은 모양 그대로를 읽어 두었다가 판면(none)까지 거두거나, none 에서 다시 솟게 한다 */
-  const SH = G.map(g => g.filter(Boolean).map(e => [e, getComputedStyle(e).boxShadow]));
+  const nat = anim && fa && WV2 && !B.classList.contains('maxed');           /* 창 자체가 움직인다 */
+  const main = $('#main'), peg = $('#peg'), keys = $$('#keys .key'), wins = $('.wins');
+  const SHD = [[$('#home'), '::after'], [$('#dial .disc'), '::after']];        /* 그늘 층: 시계 칸 · 해시계 */
+  const BOX = [$('#home'), $('#dial')];
   const K0 = keys.map(k => k.getBoundingClientRect());
-  const go = () => {
+  /* bd: 움직임의 시작을 그만큼 미룬다. 무거운 일(접힘 클래스 → 화면 전체 스타일 다시 셈 · 배치, 단추 자리 재기)은 이 프레임에
+     하고 움직임은 다음 프레임부터 - 움직이는 첫 장이 무거운 장이면 한 장을 놓친다 (실제 창 측정, 2026-12-02) */
+  const go = (bd = 0) => {
     const L0 = nat ? main.getBoundingClientRect().left : 0;
     if(nat) main.style.transition = 'none';
     B.classList.toggle('folded', on);
     if(nat){
       const L1 = main.getBoundingClientRect().left;
       if(Math.abs(L0 - L1) > .5) main.animate([{transform:'translateX(' + (L0 - L1) + 'px)'}, {transform:'none'}],
-        {duration:FOLD_MS, delay:on ? FOLD_SEQ : 0, easing:MOVE, fill:'backwards'});
+        {duration:FOLD_MS, delay:bd + (on ? FOLD_SEQ : 0), easing:MOVE, fill:'backwards'});
       requestAnimationFrame(() => { main.style.transition = ''; });
     }
     ['#home', '#dial'].forEach(q => { const e = $(q); if(e) e.inert = on; });
@@ -3839,59 +3865,96 @@ function setFold(on, quiet){
     b.setAttribute('aria-label', b.title);
     if(!anim) return;
     /* 접기 단추와 (창이 없을 때) 판들의 left 도 판들과 같은 때에 */
-    if(on){
-      [b, b.querySelector('svg')].forEach(e => { if(e) e.style.transitionDelay = FOLD_SEQ + 'ms'; });
-      if(!nat) main.style.transitionDelay = FOLD_SEQ + 'ms';
-      setTimeout(() => { [b, b.querySelector('svg'), main].forEach(e => { if(e) e.style.transitionDelay = ''; }); }, FOLD_SEQ + 40);
+    {
+      const td = bd + (on ? FOLD_SEQ : 0);
+      [b, b.querySelector('svg')].forEach(e => { if(e) e.style.transitionDelay = td + 'ms'; });
+      if(!nat) main.style.transitionDelay = td + 'ms';
+      setTimeout(() => { [b, b.querySelector('svg'), main].forEach(e => { if(e) e.style.transitionDelay = ''; }); }, td + 40);
     }
     /* 단추 넷: 옛 자리에서 새 자리로 (펼 때는 설정부터, 접을 때는 거꾸로 + 부터 - 24ms 씩) */
     keys.forEach((k, i) => {
       const r = k.getBoundingClientRect(), dx = K0[i].left - r.left, dy = K0[i].top - r.top;
       if(Math.abs(dx) + Math.abs(dy) < .5) return;
+      /* 더하기(composite add): 장치 화소에 맞춘 제 translate(snapPx) 위에 얹어 옮긴다 - 끝에서 0 으로 갔다가 맞춘 자리로 반 화소 튀지 않게 */
       k.animate([{translate:dx + 'px ' + dy + 'px'}, {translate:'0px 0px'}],
-        {duration:FOLD_MS + 20, delay:(on ? 338 + i * 24 : (3 - i) * 24), easing:MOVE, fill:'backwards'});
+        {duration:FOLD_MS + 20, delay:bd + (on ? 338 + i * 24 : (3 - i) * 24), easing:MOVE, fill:'backwards', composite:'add'});
     });
-    /* 시계 칸 · 해시계: 펼 때는 단추가 비켜 준 뒤 시계 칸 → 해시계 차례로 솟고 그림자가 마지막에 자란다.
-       접을 때는 그 거꾸로 - 그림자를 먼저 거두고(해시계 → 시계 칸), 해시계 → 시계 칸 차례로 내려앉는다 */
+    /* 시계 칸 · 해시계: 펼 때는 단추가 비켜 준 뒤 시계 칸 → 해시계 차례로 솟고 그늘이 마지막에 자란다.
+       접을 때는 그 거꾸로 - 그늘을 먼저 거두고(해시계 → 시계 칸), 해시계 → 시계 칸 차례로 내려앉는다.
+       그늘은 제 층(::after)의 옅어짐, 몸은 옅어짐 · 옮김 - 모두 합성기 일 (예전에는 box-shadow 를 걸음마다 다시 그렸다) */
     const up = {opacity:1, transform:'none', visibility:'visible'}, down = {opacity:0, transform:'translateX(-14px) scale(.985)', visibility:'visible'};
-    G.forEach((g, gi) => {
-      const box = g[0];
+    BOX.forEach((box, gi) => {
       if(!box) return;
-      const dl = on ? 180 - gi * 60 : 90 + gi * 60, sdl = on ? 60 - gi * 60 : 210 + gi * 60;
-      box.getAnimations().forEach(x => x.cancel());
+      const dl = bd + (on ? 180 - gi * 60 : 90 + gi * 60), sdl = bd + (on ? 60 - gi * 60 : 210 + gi * 60);
+      box.getAnimations().forEach(x => { if(!x.effect || !x.effect.pseudoElement) x.cancel(); });
       box.animate(on ? [up, down] : [down, up], {duration:520, delay:dl, easing:on ? MOVE_R : MOVE, fill:'backwards'});
-      SH[gi].forEach(([e, sh]) => { if(!sh || sh === 'none') return;
-        e.animate(on ? [{boxShadow:sh}, {boxShadow:'none'}] : [{boxShadow:'none'}, {boxShadow:sh}],
-          {duration:620, delay:sdl, easing:on ? SH_R : 'cubic-bezier(.45,0,.2,1)', fill:'backwards'}); });
+      const [se, ps] = SHD[gi];
+      if(se) se.animate(on ? [{opacity:1}, {opacity:0}] : [{opacity:0}, {opacity:1}],
+        {duration:620, delay:sdl, easing:on ? SH_R : 'cubic-bezier(.45,0,.2,1)', fill:'backwards', pseudoElement:ps});
     });
   };
   lsSet('ls.fold', on ? '1' : '');
   if(!anim){
     go();
+    setClip(clipNow());
     if(fa) a.fold(on, true).catch(() => {});
     PEG.paint(quiet ? 0 : 120);
     return;
   }
   _folding = true;
+  B.classList.add('prefold');
   if(nat){ main.style.width = main.getBoundingClientRect().width + 'px'; main.style.right = 'auto'; }
   /* 구멍 판: 판 위의 것이 옮겨 가는 동안 구멍은 바닥에 그대로 있다 - 크기를 못 박아(창이 줄어도 늘어나 찌그러지지 않게)
      다시 그리기를 붙들어 두고, 다 옮겨 간 뒤 새 자리의 구멍으로 고르게 넘어간다 */
   peg.style.width = peg.getBoundingClientRect().width + 'px';
   PEG.hold(true);
+  /* 창 단추(─ □ ✕)는 창 테두리에 붙은 것이라 테두리가 움직이는 동안 잠깐 옅어졌다 새 모서리에서 돌아온다 */
+  const winsOut = () => { if(nat && wins) wins.animate([{opacity:1}, {opacity:0}], {duration:60, easing:'cubic-bezier(.4,0,1,1)', fill:'forwards'}); };
   let p = null;
   /* 접기: 창 가장자리는 판들이 옮겨 가기 시작할 때(FOLD_SEQ) 부른다 - ui.fold_to 가 30ms 늦게 같은 곡선으로 따라온다 */
-  if(on){ go(); if(fa) p = new Promise(res => setTimeout(() => a.fold(true, false).then(res, () => res(false)), nat ? FOLD_SEQ : 0)); }
-  else { if(fa) p = a.fold(false, false); if(nat) setTimeout(go, FOLD_LEAD); else go(); }
-  const wait = [new Promise(r => setTimeout(r, FOLD_MS + 40 + (on ? FOLD_SEQ : nat ? FOLD_LEAD : 0)))];
+  const LEAD = 32;                     /* 무거운 일을 한 프레임 앞에 */
+  if(on){
+    go(LEAD);
+    if(nat) setTimeout(winsOut, LEAD + FOLD_SEQ - 60);
+    if(fa) p = new Promise(res => setTimeout(() => a.fold(true, false).then(res, () => res(false)), nat ? LEAD + FOLD_SEQ : 0));
+  } else {
+    if(fa) p = a.fold(false, false);
+    if(nat){
+      winsOut();
+      /* 창 단추가 옅어진 뒤(60ms) body 를 웹 보기 전체로 (접은 채 창 밖에 그려 두었던 띠 - 창이 넓어지며 드러낸다) 하고 접힘 클래스도
+         그 프레임에 바꾼다 - 둘 다 무거운 일이라 아무것도 움직이지 않는 프레임에, 판 · 단추는 FOLD_LEAD(110)에 움직이기 시작 */
+      setTimeout(() => { setClip(0); go(FOLD_LEAD - 64); document.body.offsetWidth; }, 64);
+    } else go(LEAD);
+  }
+  const wait = [new Promise(r => setTimeout(r, FOLD_MS + 40 + (on ? LEAD + FOLD_SEQ : nat ? FOLD_LEAD : LEAD)))];
   if(p) wait.push(Promise.race([p.catch(() => false), new Promise(r => setTimeout(r, 1500))]));
-  Promise.all(wait).then(() => {
+  /* 끝: 무거운 일을 프레임마다 하나씩 - 움직임이 다 멎은 뒤라 보이지 않지만, 한 장에 몰리면 구멍 판 · 창 단추가 늦게 시작했다 */
+  const frame = () => new Promise(r => requestAnimationFrame(() => setTimeout(r, 0)));     /* 다음 장이 그려진 뒤 */
+  Promise.all(wait).then(async () => {
+    setClip(clipNow());                 /* (1) 접은 채면 body 를 보이는 곳으로 (창 밖의 띠는 보이지 않는다) · 판을 풀어 준다 */
     main.style.width = main.style.right = '';
+    document.body.offsetWidth;          /*     배치를 지금 끝낸다 - 다음 장의 일에 얹히지 않게 */
+    await frame();
+    /* (2) 새 자리의 구멍으로 고르게 - 솟는 시계 칸 · 해시계 · 단추가 제자리에 선 뒤에 잰다. 펼 때 판들은 610ms 에 멎지만 시계 칸 ·
+       해시계는 780ms 까지 옮겨 오는 중이라, 그때 재면 비킨 만큼 어긋난 자리에서 구멍을 빼고 넣어 다음 다시 그리기 때까지 구멍 열 개쯤이
+       비어 있었다 (2026-12-02 측정). 그 구멍들은 아직 판 밑이라 기다려도 보이는 것은 같다 */
+    const moving = BOX.concat(keys, [$('#fold')]).flatMap(e => e ? e.getAnimations().filter(x => !(x.effect && x.effect.pseudoElement)) : []);
+    if(moving.length) await Promise.race([Promise.all(moving.map(x => x.finished.catch(() => {}))), new Promise(r => setTimeout(r, 700))]);
     PEG.hold(false);
     PEG.fade(420, 'cubic-bezier(.4,0,.2,1)', null, () => { peg.style.width = ''; });
+    await frame();
+    if(nat && wins){ wins.getAnimations().forEach(x => x.cancel()); wins.animate([{opacity:0}, {opacity:1}], {duration:220, easing:'cubic-bezier(0,0,.2,1)'}); }
     _folding = false;
     snapSoon(260);                    /* 단추 넷이 새 자리에 다 앉은 뒤 장치 화소에 맞춘다 */
+    setTimeout(() => { if(!_folding) B.classList.remove('prefold'); }, 400);
   });
 }
+/* 누르는 순간(pointerdown · 키보드) 움직일 것들을 미리 제 층에 올린다 - 놓아서 접히기 시작할 때 첫 장에 그릴 것이 없게 */
+{ const fb = $('#fold');
+  const pre = () => document.body.classList.add('prefold');
+  fb.addEventListener('pointerdown', pre);
+  fb.addEventListener('keydown', e => { if(e.key === 'Enter' || e.key === ' ') pre(); });
+  fb.addEventListener('pointerleave', () => setTimeout(() => { if(!_folding) document.body.classList.remove('prefold'); }, 700)); }
 $('#fold').addEventListener('click', () => setFold(!document.body.classList.contains('folded')));
 
 /* ══════════ 장치 화소에 맞추기 (2026-12-01) ══════════
@@ -3903,13 +3966,19 @@ function snapPx(){
   let busy = false;
   document.querySelectorAll('#daynight, #fold, #home, #keys .key').forEach(e => {
     if(e.getAnimations().some(x => x.playState === 'running')){ busy = true; return; }   /* 움직이는 중이면 조금 뒤에 다시 */
+    /* 접힌 채 숨은 시계 칸은 재지 않는다 - 내려앉은(옮기고 줄인) 꼴로 재면 펴고 난 뒤 반 화소 비킨 자리에 섰다 */
+    if(e.id === 'home' && document.body.classList.contains('folded')) return;
     const r = e.getBoundingClientRect(), px = e._sx || 0, py = e._sy || 0;
     if(!r.width) return;
     const x = r.left - px, y = r.top - py;
     const sx = (Math.round(x * k) - x * k) / k, sy = (Math.round(y * k) - y * k) / k;
     if(Math.abs(sx - px) < .002 && Math.abs(sy - py) < .002) return;
+    const was = e.style.translate, v = Math.abs(sx) + Math.abs(sy) < .002 ? '' : sx.toFixed(3) + 'px ' + sy.toFixed(3) + 'px';
+    const again = e._sx !== undefined;
     e._sx = sx; e._sy = sy;
-    e.style.translate = Math.abs(sx) + Math.abs(sy) < .002 ? '' : sx.toFixed(3) + 'px ' + sy.toFixed(3) + 'px';
+    e.style.translate = v;
+    /* 다시 맞출 때(접고 편 뒤 · 창 크기 · 배율)는 1 장치 화소 안을 0.2초에 미끄러진다 - 툭 튀어 가장자리가 떨리지 않게 */
+    if(again && !calm()) e.animate([{translate:was || '0px 0px'}, {translate:v || '0px 0px'}], {duration:200, easing:'cubic-bezier(.4,0,.2,1)'});
   });
   if(busy) snapSoon(400);
 }
@@ -3921,7 +3990,7 @@ snapSoon(300);
 /* 처음 접힘: 앱 창에서는 서비스가 심어 준 data-fold (창의 window.json - 창의 폭과 화면의 접힘이 한 곳에서 나온다),
    그 값이 없는 곳(브라우저로 연 파일)에서만 localStorage */
 { const f = document.documentElement.dataset.fold;
-  if(f === '1' || (f !== '0' && lsGet('ls.fold') === '1')) setFold(true, true); }
+  if(f === '1' || (f !== '0' && lsGet('ls.fold') === '1')) setFold(true, true); else setClip(0); }
 /* 창(ui.py)과 맞춘다 - 창이 기억한 폭과 이 화면의 접힘이 어긋났으면(창을 새로 띄웠거나 다른 쪽을 지웠다) 화면을 따른다 */
 window.addEventListener('pywebviewready', () => {
   const a = window.pywebview && window.pywebview.api;

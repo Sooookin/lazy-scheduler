@@ -49,6 +49,16 @@ def test_index_carries_token_for_the_page(server):
     status, body = call(server, "GET", "/", token=False)
     assert status == 200
     assert paths.ipc_token().encode() in body and b"__TM_TOKEN__" not in body
+    assert b"__TM_" not in body                  # 심을 자리를 하나도 남기지 않는다 (os · fold · theme)
+
+
+def test_index_carries_the_theme_for_the_first_paint(server):
+    """화면이 개요를 받기 전 첫 그림부터 못 박아 둔 빛으로 (예전: '자동'으로 그렸다가 개요가 오면 0.56초 섞었다)."""
+    assert b'data-theme="auto"' in call(server, "GET", "/", token=False)[1]
+    assert call(server, "POST", "/api/settings", {"theme": "dark"})[0] == 200
+    assert b'data-theme="dark"' in call(server, "GET", "/", token=False)[1]
+    assert call(server, "POST", "/api/settings", {"theme": "light"})[0] == 200
+    assert b'data-theme="light"' in call(server, "GET", "/", token=False)[1]
 
 
 def test_api_requires_token(server):

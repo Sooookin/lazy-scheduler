@@ -111,17 +111,18 @@ const PEG = (() => {
     x.fillStyle = t.f; x.beginPath(); x.arc(o, o, R - f * .5, 0, 6.2832); x.fill();
     return c;
   }
-  function paint(tn){
-    raf = 0;
+  /* 자리와 칠을 나눈다 (2026-12-02): 구멍 자리(어느 구멍을 둘지)는 판이 옮겨 갔을 때만 다시 잰다 (paint). 밤낮의 색 걸음(now)은
+     잰 자리에 새 빛깔로만 다시 찍는다 - 예전에는 걸음(30ms)마다 판 열다섯 개의 자리를 재고(방금 바꾼 색 때문에 그 자리에서 스타일을
+     통째로 다시 셈) 창 크기의 캔버스를 새로 만들었다. 빛깔은 sky.js 가 방금 정한 값을 그대로 건넨다 */
+  let geo = null;
+  function measure(){
+    geo = null;
     cv = cv || document.getElementById('peg');
     if(!cv || document.documentElement.classList.contains('capture')) return;
     const R = cv.getBoundingClientRect();
     if(!R.width) return;
     const z = R.width / (cv.offsetWidth || R.width);           /* 창 배율 (ui.py 의 zoom) */
     const k = (devicePixelRatio || 1);
-    cv.width = Math.round(R.width * k); cv.height = Math.round(R.height * k);
-    const x = cv.getContext('2d');
-    x.clearRect(0, 0, cv.width, cv.height);
     const W = R.width / z, H = R.height / z, s = k * z;          /* 배치 좌표(배율 전) → 장치 화소 */
     const B = [], C = [];
     KEEP.forEach(([q, mg]) => document.querySelectorAll(q).forEach(e => {
@@ -130,24 +131,36 @@ const PEG = (() => {
     }));
     const d = document.querySelector('body:not(.folded) #dial .disc');
     if(d){ const r = d.getBoundingClientRect(); if(r.width) C.push([(r.left + r.width / 2 - R.left) / z, (r.top + r.height / 2 - R.top) / z, r.width / z / 2 + 8]); }
-    const t = tn || {d:devCss('--holed'), l:devCss('--holel'), f:devCss('--holeff')};
-    const sp = sprite(s, t), S = sp.width;
     const nx = Math.floor((W - HX) / HP) + 1, ny = Math.floor((H - HY) / HP) + 1, ok = new Uint8Array(nx * ny);
     for(let j = 0; j < ny; j++) for(let i = 0; i < nx; i++){
       const gx = HX + i * HP, gy = HY + j * HP;
       let in_ = Math.min(gx, gy, W - gx, H - gy) >= 6;
-      for(let n = 0; n < B.length && in_; n++){ const b = B[n]; if(gx > b[0] && gx < b[2] && gy > b[1] && gy < b[3]) in_ = false; }
+      /* 1 화소 너그럽게: 여백 끝에 딱 걸린 구멍 줄(시계 칸과 단추 사이 y 128 등)이 장치 화소 맞춤(snapPx)의 몇 분의 일 화소에
+         따라 통째로 생겼다 없어졌다 했다 */
+      for(let n = 0; n < B.length && in_; n++){ const b = B[n]; if(gx > b[0] + 1 && gx < b[2] - 1 && gy > b[1] + 1 && gy < b[3] - 1) in_ = false; }
       for(let n = 0; n < C.length && in_; n++){ const c = C[n]; if(Math.hypot(gx - c[0], gy - c[1]) < c[2]) in_ = false; }
       ok[j * nx + i] = in_ ? 1 : 0;
     }
     const q = (i, j) => i >= 0 && j >= 0 && i < nx && j < ny && ok[j * nx + i];
-    x.globalAlpha = +(tn ? tn.a : devCss('--hole-a')) || .42;
+    const pts = [];
     for(let j = 0; j < ny; j++) for(let i = 0; i < nx; i++){
       if(!q(i, j) || !(q(i-1,j) || q(i+1,j) || q(i,j-1) || q(i,j+1) || q(i-1,j-1) || q(i+1,j-1) || q(i-1,j+1) || q(i+1,j+1))) continue;
-      x.drawImage(sp, Math.round((HX + i * HP) * s - S / 2), Math.round((HY + j * HP) * s - S / 2));
+      pts.push((HX + i * HP) * s, (HY + j * HP) * s);
     }
+    geo = {w:Math.round(R.width * k), h:Math.round(R.height * k), s, pts};
+  }
+  function draw(tn){
+    if(!geo) return;
+    const t = tn || {d:devCss('--holed'), l:devCss('--holel'), f:devCss('--holeff'), a:devCss('--hole-a')};
+    if(cv.width !== geo.w || cv.height !== geo.h){ cv.width = geo.w; cv.height = geo.h; }    /* 같은 크기면 캔버스를 새로 만들지 않는다 */
+    const x = cv.getContext('2d');
+    x.clearRect(0, 0, cv.width, cv.height);
+    const sp = sprite(geo.s, t), S = sp.width, p = geo.pts;
+    x.globalAlpha = +t.a || .42;
+    for(let n = 0; n < p.length; n += 2) x.drawImage(sp, Math.round(p[n] - S / 2), Math.round(p[n + 1] - S / 2));
     x.globalAlpha = 1;
   }
+  function paint(tn){ raf = 0; measure(); draw(tn); }
   /* 다시 그리기는 언제나 옛 구멍에서 새 구멍으로 고르게 겹쳐 흘린다 (fade) - 판이 열리고 닫혀 구멍 자리가 바뀌어도 툭 생기거나
      사라지지 않는다 (2026-12-01 사용자: '모든 게 이어지고 부드럽게'). 처음 한 번만 곧바로 그린다.
      지금 그리거나 (rAF 하나), 판이 다 옮겨 간 뒤 (ms) 한 번. 계기판을 접는 동안은 붙들어 둔다 (hold) */
@@ -187,7 +200,8 @@ const PEG = (() => {
     cv.animate([{opacity:0}, {opacity:1}], o);
     old.animate([{opacity:1}, {opacity:0}], Object.assign({fill:'forwards'}, o)).onfinish = () => { old.hidden = true; old.width = old.height = 0; };
   }
-  return {paint:soon, now:paint, fade, fadeTo:(tn, ms, easing) => fade(ms, easing, tn), hold:on => { hold = on; }};
+  /* now(tn): 밤낮의 색 걸음 - 잰 자리 그대로 빛깔만 (자리를 잰 적이 없으면 한 번 잰다) */
+  return {paint:soon, now:tn => { if(!geo) measure(); draw(tn); }, fade, fadeTo:(tn, ms, easing) => fade(ms, easing, tn), hold:on => { hold = on; }};
 })();
 
 /* ══════════ 해시계 ══════════
@@ -466,6 +480,44 @@ function Belt(box, opt){
     /* 곧바로 (처음 그릴 때 · 움직임을 꺼 두었을 때) */
     jump:v => { cancelAnimationFrame(raf); raf = 0; vel = 0; off = tgt = clamp(v); place(); rolling(false); },
     get off(){ return off; }, get tgt(){ return tgt; }, get max(){ return maxOff; }, get room(){ return H - RB - RT; }, get rt(){ return RT; }};
+}
+
+/* ══════════ 용수철로 미끄러지는 것 (2026-12-03, 손의 우물) ══════════
+   감쇠 용수철(k · 감쇠비 z)의 궤적을 해석적으로 미리 셈해 WAAPI 키프레임(8ms 간격)으로 넘긴다 - 합성기가 매 장 그리므로
+   주 스레드가 바빠도(줄을 새로 짓는 장) 미끄러짐이 멈추지 않는다. 목표가 바뀌면 지금 재생 중인 궤적의 자리 · 속도에서 새 궤적을
+   시작한다 (속도가 이어져 꺾이지 않는다). 자리는 transform: translate 하나 */
+function Glide(el, k = 300, z = .62){
+  const w0 = Math.sqrt(k), a = z * w0, wd = w0 * Math.sqrt(1 - z * z);
+  let T = null, anim = null;
+  const tr = (x, y) => 'translate(' + x.toFixed(2) + 'px,' + y.toFixed(2) + 'px)';
+  /* t 초 뒤의 [x, y, vx, vy] */
+  const at = (t) => {
+    const e = Math.exp(-a * t), c = Math.cos(wd * t), s = Math.sin(wd * t);
+    const f = (A, v) => { const B = (v + a * A) / wd; return [e * (A * c + B * s), e * ((B * wd - a * A) * c - (A * wd + a * B) * s)]; };
+    const [dx, vx] = f(T.x0 - T.tx, T.vx), [dy, vy] = f(T.y0 - T.ty, T.vy);
+    return [T.tx + dx, T.ty + dy, vx, vy];
+  };
+  function to(x, y, jump){
+    if(!jump && T && T.tx === x && T.ty === y) return;
+    let x0 = x, y0 = y, vx = 0, vy = 0;
+    if(!jump && T){
+      const t = anim && anim.playState !== 'finished' ? (anim.currentTime || 0) / 1000 : Infinity;
+      if(t === Infinity){ x0 = T.tx; y0 = T.ty; } else [x0, y0, vx, vy] = at(t);
+    }
+    if(anim){ anim.cancel(); anim = null; }
+    T = {x0, y0, vx, vy, tx:x, ty:y};
+    el.style.transform = tr(x, y);                /* 바탕은 늘 목표 - 움직임이 끝나면 그 자리에 선다 */
+    const amp = Math.hypot(x0 - x, y0 - y) + Math.hypot(vx, vy) / w0;
+    if(jump || amp < .06 || (typeof calm === 'function' && calm())) return;
+    const dur = Math.min(1.6, Math.log(amp / .04) / a), n = Math.max(2, Math.ceil(dur / .008));
+    const kf = [];
+    for(let i = 0; i <= n; i++){ const p = at(dur * i / n); kf.push({transform:tr(p[0], p[1]), offset:i / n}); }
+    kf[n].transform = tr(x, y);
+    anim = el.animate(kf, {duration:dur * 1000, easing:'linear'});
+    const mine = anim;
+    anim.onfinish = () => { if(anim === mine) anim = null; };
+  }
+  return {to};
 }
 
 /* ══════════ 켜질 때 ══════════

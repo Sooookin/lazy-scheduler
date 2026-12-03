@@ -100,6 +100,7 @@ _zoom = [1.0]
 # 다음에 켤 때 처음부터 좁은 창으로 뜬다 (이 PC 에만: window.json). 화면에서는 왼쪽 열 240 이 띠 80 이 된다.
 FOLD_CSS = 240 - 80
 _fold = [0]
+_morphing = [False]
 _FOLD_FILE = paths.WINDOW_FILE
 
 
@@ -150,6 +151,15 @@ def fold_to(on, quiet=False):
     펴기 - 가장자리가 곧바로 --move 400ms 로 나가고, 판들은 110ms 뒤에 (app.js 의 FOLD_LEAD) 따라 나온다."""
     if on == bool(_fold[0]):
         return False
+    _morphing[0] = True                # 움직이는 동안 배율을 다시 셈하지 않는다 (웹 보기 폭은 그대로라 배율도 그대로여야 한다)
+    try:
+        return _fold_move(on, quiet)
+    finally:
+        _morphing[0] = False
+        apply_zoom()
+
+
+def _fold_move(on, quiet):
     if on:
         size = window.client_size()          # 지금 걸린 배율이 아니라 이 창에 걸릴 배율로 (켜자마자는 아직 1.0 일 수 있다)
         z = round(zoom_for(size[0], size[1]), 3) if size else _zoom[0]
@@ -161,7 +171,6 @@ def fold_to(on, quiet=False):
         moved = window.fold(d, quiet=quiet, ease=MOVE, delay=0.0, dur=0.40)
         _fold[0] = 0                   # 다 넓힌 뒤에 - 넓어지는 동안 배율이 줄었다 늘지 않게
     _fold_save()
-    apply_zoom()
     return moved
 
 
@@ -177,6 +186,8 @@ def apply_zoom(w=None, h=None, force=False):
         if not size:
             return
         w, h = size
+    if _morphing[0] and not force:
+        return
     z = round(zoom_for(w + _fold[0], h), 3)
     if not force and abs(z - _zoom[0]) < 0.004:
         return
@@ -428,6 +439,10 @@ def main():
     # 페이지를 새로 읽어도 배율은 창에 남지만, 처음 한 번은 읽은 뒤에 맞춘다.
     _WINDOW[0].events.resized += lambda width, height: apply_zoom(width, height)
     _WINDOW[0].events.loaded += lambda: apply_zoom(force=True)
+    # 웹 보기를 창이 직접 놓는다 (접은 채면 창 오른쪽 밖으로 접은 폭만큼 더 - window.hook_child). macOS 는 할 일이 없다
+    if hasattr(window, "hook_child"):
+        _WINDOW[0].events.loaded += lambda: window.hook_child()
+        _WINDOW[0].events.shown += lambda: window.hook_child()
     if "--capture" in sys.argv:
         # 창 프로세스가 없을 때 전역 단축키를 눌렀다 - 큰 창은 숨긴 채로 두고 문장 칸만
         def _first_capture():

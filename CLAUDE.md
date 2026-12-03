@@ -185,12 +185,23 @@ compositing at 60fps); slow ambient motion is stepped from JS timers that stop w
   No View Transitions: while one runs the whole page is an unclickable picture, so the cursor over the switch just pressed turned
   into an arrow (the user noticed). `lightNow` also tells the window its background (`set_bg`) so a widening window never flashes.
   Right of the switch, a round fold key (`.fold`, 32) folds the column and the WINDOW itself (2026-12-01): `setFold` in app.js +
-  `ui.fold_to` / `window.fold`. Band and dial sink (shadows withdrawn, opacity, -14px), the four keys FLIP into a vertical row at the
-  top of an 80 strip (`body.folded .keyrow`), the fold key moves above the switch; `.main` keeps its width (pinned inline) and slides
+  `ui.fold_to` / `window.fold`. Band and dial sink (their shadows live on `::after` layers and fade by opacity; the body fades and
+  moves -14px), the four keys FLIP into a vertical row at the top of an 80 strip (`body.folded .keyrow`; `composite:'add'` so they
+  land on their `snapPx` offset), the fold key moves above the switch; `.main` keeps its width (pinned inline) and slides
   160 left (its `left` jumps and a WAAPI `transform` carries it - animating `left` re-laid-out the whole bay every frame) while the
   window's RIGHT edge follows on the same `--move` curve 30 ms later, so only bare board is ever cut (moving the
   left edge makes WebView2 shake the whole picture for a frame). Unfolding: the edge goes first, the panels follow `FOLD_LEAD` 110 ms
-  later (70 let the panel touch the edge in the real window). Measured in the real WebView2 window: margin never under 15 px. The
+  later (70 let the panel touch the edge in the real window). The moving edge never resizes WebView2 (2026-12-02: a resize per step
+  = swap-chain resize + full relayout per frame, and SetWindowPos stalled 14-28 ms on the window thread): `platforms/win/window.py`
+  pins the WebView child at the WIDE size (Dock None + SetBounds, `_morph` / `_layout_child`), the visible edge is a window region
+  (`SetWindowRgn`) stepped once per vsync (`DwmFlush`, `timeBeginPeriod(1)`; `_morph_region`, `_morph_resize` only as a fallback),
+  and the real window resizes once - at the start of an unfold, at the end of a fold. While folded the WebView stays `FOLD_CSS` wider
+  than the window (`hook_child`), so the page pins `body` to the visible part (`body{position:fixed; right:var(--clip)}`, `clipNow`);
+  the window buttons (`.wins`) fade out and back in at the new corner. Heavy work never shares a frame with motion: the class flip
+  and its relayout run a frame before anything moves (`LEAD` 32, the unfold's 64 ms beat), `prefold` (on pointerdown) promotes what
+  will move, and the end is staged a frame apart (clip + unpin, then the hole crossfade once the clock cell, sundial and keys have
+  settled). Measured in the real window with human-like clicks: no frame missed while anything moves, edge steps 13.3 ms apart,
+  margin never under 15 px. The
   holes stay where they are on the board while the panels slide over them (`PEG.hold`, the canvas pinned at its width), then cross
   to the new layout's holes (`PEG.fade`, old picture on `#peg-old`, symmetric). Every layout repaint (`PEG.paint`) is such a soft
   crossfade, never a pop. Maximized or in a browser the window stays and `.main` widens instead.
@@ -241,8 +252,27 @@ compositing at 60fps); slow ambient motion is stepped from JS timers that stop w
   memory target drops to Low (`window._memory`, renderer 105 → ~5-30 MB) and returns to Normal just before it is shown.
   Pixel grid: at 0.92 × 125% = 1.15 device px per CSS px controls landed on half pixels and their edges smeared over two rows;
   `snapPx` (app.js) nudges the switch, fold key, clock cell and four keys with a fraction-of-a-pixel `translate` so their top-left
-  sits on a device pixel (re-run on resize, zoom, fold; skipped while they move). Judge anti-aliasing against a 4× supersampled
+  sits on a device pixel (re-run on resize, zoom, fold; skipped while they move; a re-snap glides 200 ms instead of jumping half a
+  pixel, and the hidden clock cell is not measured while folded). Judge anti-aliasing against a 4× supersampled
   render of the same screen (headless at DPR 4.6, box-downsampled), not by eye on the live window.
+- Transitions (2026-12-02, the user: every transition perfectly smooth, physically paced; caching/precomputation welcome, memory may
+  grow). Rule: prepare, then animate - the frame that builds something must not be a frame in which it moves. Sheets and dialogs
+  (`openM`) and views (`setView`) are laid out and painted invisibly for two frames (`.prep` at opacity .001 / `.prep-v`,
+  `twoFrames`) before their compositor transition starts (`.on` is set at once, so focus and shortcuts don't wait). The service
+  injects the theme setting into index.html (`data-theme`, `app.theme()`) and sky.js starts from it: the page used to paint 'auto'
+  first and blend to the pinned light on the first overview, ~50 colour transitions on every launch. Day/night: the first colour
+  step waits a frame (the click frame only starts the knob); each step redraws the holes at cached positions with the tones sky.js
+  just set (`PEG.now(holeNow())`; `PEG` keeps `measure` - positions, on layout changes - apart from `draw` - tones, no canvas
+  re-allocation). A colour step still restyles the whole page (~10-15 ms), which is why the knob is compositor-only. The keep-clear
+  test of the holes has a 1 px tolerance (a row lying exactly on a margin, y 128 between the clock cell and the keys, flipped with
+  `snapPx` fractions). Pressables still animate `box-shadow` on the main thread: with a human click the 70 ms press is over before
+  the click's heavy work, so the release only starts a frame late; moving their shadows to opacity layers was judged not worth
+  the loss of the shadow's spring overshoot. Measure smoothness in the real window over CDP (scratch harness, not in the repo):
+  trace, then count vsyncs where Chrome wanted a frame (`PipelineReporter` with an animation running, or dropped) but no
+  `Display::DrawAndSwap` happened - gaps after everything stopped are idle, not jank; click like a hand (move, press, 90 ms,
+  release - CDP's back-to-back press/release fires the click mid-press); CDP `Input` coordinates are CSS px (not × the 0.92 zoom).
+  `tools/shots.py` never runs the rise (`#shot=` in the URL): under the headless virtual-time budget its frames never come and
+  every shot was taken flat.
 - Motion: one curve `--move` cubic-bezier(.22,1,.36,1); everything by transform/opacity/shadow. Pressables (keys, the clock
   cell, buttons, segments) use `--sh-key`/`--sh-press` (`--sh-band`/`--sh-band-dn`): the raised and pressed shadows have
   the SAME seven layers (3 outer · 2 rims · 2 inset) so box-shadow interpolates instead of jumping. Press = 70ms `--press`
@@ -251,6 +281,14 @@ compositing at 60fps); slow ambient motion is stepped from JS timers that stop w
   panels rise once from flat (`rise()`: band, keys, tray, Upcoming, Today, then the lens). Drum rows still move by
   2D `translate` (`drawDrum`, `HOLD` before the list moves), `patchKids` FLIPs kept rows; the clock rolls each changed
   digit strip and slides the optical gaps with it (`CLOCK`). Nothing runs while idle.
+- Hand weight (2026-12-03, design canvas https://claude.ai/artifact/EY6vM71KnGu2hHr3jitwsE, the user picked '10 추천 조합'; its floating
+  cursor was tried and rolled back 2026-12-04 at the user's request - the OS cursor stays). Hovering a raised pressable half-presses it
+  (`--sh-half`, .42 of the way to `--sh-press`, same seven layers; clock cell `--sh-band-half`; `--settle` in, its spring out;
+  `:not(:active)` so the press always wins; the fold key gets the shadow only - its `transform` holds its folded position). Under the
+  hovered row the board sinks into a well (`.ruler`, `--sh-groove` / `--groove-f`) that glides row to row on a damped spring (`Glide` in
+  device.js: k 300, ζ .62, solved analytically and handed to WAAPI as 8 ms keyframes so the compositor plays it; a retarget starts from
+  the current position and velocity). Over the lens: no well, the lens half-sinks (`--sh-lens-half`) and a 4 px socket ring appears
+  (`.lensbg.hov::before`, masked to the ring). The first lens hover on a fresh install hitches once while the GPU compiles the mask shader.
 - Window: opens at 1100×620 at zoom 0.92 (`ui.ZOOM_MAX`, the whole UI one step smaller; inside = 1196×674 CSS px) (`ui.DEFAULT_W/H`; native background = `tokens.LIGHT["base"]`); growing shows more,
   shrinking below `BASE` 960×592 zooms out (`ui.zoom_for`). `ui._zoom` starts at 1.0 (WebView2's own start) and every page load
   forces it: until 2026-12-01 it started at 0.92, so 0.92 was never actually applied at the default size.
