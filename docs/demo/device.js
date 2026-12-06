@@ -364,8 +364,8 @@ const SUNDIAL = (() => {
    opt: content (내용 상자) | end() (내용의 끝) · leaves · stops (선택자) | stopsFn() (멈출 자리들) · pos(el) (줄의 자리, 없으면 배치)
         rt · rb (굴대 반지름) · noDrag · onMove(user) (user = 휠 · 끌기로 움직였다) */
 function Belt(box, opt){
-  const RT0 = opt.rt || 8, RB0 = opt.rb || 48, TM = 1.22, CM = Math.cos(TM), SM = Math.sin(TM);
-  let H = 0, RT = RT0, RB = RB0, its = [], stops = [0], maxOff = 0, off = 0, vel = 0, tgt = 0, raf = 0, last = 0, snapT = 0, drag = null;
+  const RT0 = opt.rt || 8, RB0 = opt.rb || 48, TM = 1.22, CM = Math.cos(TM), SM = Math.sin(TM), FINE = 1.5;
+  let H = 0, RT = RT0, RB = RB0, its = [], stops = [0], maxOff = 0, off = 0, vel = 0, tgt = 0, raf = 0, last = 0, snapT = 0, drag = null, raw = 0, pad = null, wk = 14, traj = null;
   /* 굴대 사영: 접선 → 원호(θm 까지) → 그 기울기로 틈 밑으로 곧게 (값과 기울기가 이어진다) */
   const f = y => {
     if(RB && y > H - RB){ const z = (y - (H - RB)) / RB; return z <= TM ? H - RB + RB * Math.sin(z) : H - RB + RB * (SM + (z - TM) * CM); }
@@ -389,16 +389,23 @@ function Belt(box, opt){
     stops.push(maxOff);
     stops = stops.map(v => Math.min(maxOff, Math.max(0, v))).filter((v, i, a) => a.indexOf(v) === i).sort((a, b) => a - b);
     off = Math.min(off, maxOff); tgt = Math.min(tgt, maxOff);
-    place(!raf);
+    place();
   }
-  /* 줄의 윗변은 굴리는 동안에도 늘 장치 픽셀 위에 선다. 반 픽셀에 걸친 줄은 합성기가 글자를 이웃 픽셀과 섞어 그려
-     (쌍선형 표본) 굴리는 내내 글자가 번져 보였다 - 2026-11-30. 정수 픽셀로만 옮기면 글자는 쉴 때와 같은 선명함으로 움직인다 */
-  function place(){
+  /* 줄의 윗변은 빨리 구르는 동안 늘 장치 픽셀 위에 선다. 반 픽셀에 걸친 줄은 합성기가 글자를 이웃 픽셀과 섞어 그려
+     (쌍선형 표본) 굴리는 내내 글자가 번져 보였다 - 2026-11-30. 정수 픽셀로만 옮기면 글자는 쉴 때와 같은 선명함으로 움직인다.
+     2026-12-07 (사용자: 굴림 끝의 미세조정이 버벅인다): 그런데 느려진 끝(한 장에 1 화소 밑)에서는 정수로 자르면 줄이 1 화소씩
+     13 · 27 · 40 · 107ms 처럼 고르지 않게 뚝뚝 걸었다 (실제 창 측정 - 0.3 ~ 0.45 초). 그래서 한 장 걸음이 FINE 화소 밑이면
+     잘라 내지 않고 그대로(합성기가 반 화소를 고르게 섞는다), 남은 거리가 줄수록 멈출 자리의 정수 화소 쪽으로 조금씩 당겨
+     (w → 1) 멈추는 장에 정수 자리에 닿는다 - 끝에 반 화소 튀는 일도 없다. fine: tick 이 그 장의 걸음으로 정한다 */
+  function place(fine){
     const q = devicePixelRatio || 1;
+    const w = fine ? 1 - Math.min(1, Math.abs(tgt - off) * q / 3) : 1;
     for(const it of its){
       const t = it.y - off, b = t + it.h, pt = f(t), pb = f(b), sc = it.h ? (pb - pt) / it.h : 1;
       /* 줄은 제 자리(배치 · 오늘 판은 transform)에 이미 있다 - translate 는 굴림과 굴대의 사영만 */
-      const dy = Math.round(pt * q) / q - it.y;
+      let dy;
+      if(fine){ const ft = f(it.y - tgt); dy = pt + (Math.round(ft * q) / q - ft) * w - it.y; }
+      else dy = Math.round(pt * q) / q - it.y;
       it.e._by = dy;
       it.e.style.translate = Math.abs(dy) < .005 ? '' : '0 ' + dy.toFixed(3) + 'px';
       it.e.style.scale = sc > .999 ? '' : '1 ' + Math.max(.001, sc).toFixed(4);
@@ -407,11 +414,22 @@ function Belt(box, opt){
   }
   function tick(ts){
     const dt = last ? Math.min(.034, (ts - last) / 1000) : .016; last = ts;
-    if(!drag){
-      const w = 14, a = w * w * (tgt - off) - 2 * w * vel; vel += a * dt; off += vel * dt;
-      if(Math.abs(tgt - off) < .06 && Math.abs(vel) < 1.5){ off = tgt; vel = 0; raf = 0; last = 0; place(); rolling(false); return; }
+    let fine = false;
+    if(traj && !drag){
+      /* 관성의 끝: 붙던 순간의 속도에서 멈출 자리에 속도 0 으로 닿는 감속 (x = D(1 - (1 - s)³), 처음 속도 3D/T) */
+      const q = devicePixelRatio || 1, s = Math.max(0, Math.min(1, (ts - traj.t0) / traj.T));
+      off = traj.o0 + traj.D * (1 - Math.pow(1 - s, 3)); vel = 3 * traj.D / traj.T * 1000 * (1 - s) * (1 - s);
+      if(s >= 1){ traj = null; off = tgt; vel = 0; raf = 0; last = 0; place(); rolling(false); return; }
+      place(Math.abs(vel) * dt * q < FINE); raf = requestAnimationFrame(tick); return;
     }
-    place(); raf = requestAnimationFrame(tick);
+    if(!drag){
+      const q = devicePixelRatio || 1;
+      const w = wk, a = w * w * (tgt - off) - 2 * w * vel; vel += a * dt; off += vel * dt;
+      /* 멈춤: 남은 거리 · 속도가 눈에 안 보일 만큼 (장치 화소 .15 · 초당 6 - 한 장에 .08 화소 밑) - 그 전까지 반 화소 걸음으로 고르게 다가간다 */
+      if(Math.abs(tgt - off) * q < .15 && Math.abs(vel) * q < 6){ off = tgt; vel = 0; raf = 0; last = 0; place(); rolling(false); return; }
+      fine = Math.abs(vel) * dt * q < FINE;
+    }
+    place(fine); raf = requestAnimationFrame(tick);
   }
   /* 굴러가는 동안 줄은 손을 받지 않는다 (.rolling - style.css). 가만히 있는 손 밑으로 줄이 지나가면 지나가는 줄마다 떠올라
      (시각 열이 빠지고 끝 칸이 번져 나오고 손의 자가 쫓아가) 글자가 겹쳐 번져 보였다. 띠가 멈추면 다시 받는다 */
@@ -425,12 +443,20 @@ function Belt(box, opt){
     else if(!raf){ last = 0; rolling(true); raf = requestAnimationFrame(tick); }
     if(opt.onMove) opt.onMove(!!user);
   }
+  /* 손이 움직인 굴림은 첫 장부터 나간다 (2026-12-07 사용자: 굴림이 뻑뻑하다 - 쉬던 용수철은 처음 네 장에 1 ~ 3 화소만 나가
+     손보다 60ms 늦게 따라왔다). 목표 쪽 속도를 w × 남은 거리로 올려 주면 임계 감쇠 용수철의 궤적이 곧 지수 감속(ease-out)이다:
+     첫 장이 가장 빠르고 고르게 줄며 넘치지 않는다. 이미 그보다 빠르면 그대로 (속도가 끊기지 않게) */
+  function kick(w){
+    wk = w;
+    const v = w * (tgt - off);
+    if(Math.sign(vel) !== Math.sign(v) || Math.abs(vel) < Math.abs(v)) vel = v;
+  }
   const clamp = v => Math.max(0, Math.min(maxOff, v));
   const nearest = v => stops.reduce((b, s) => Math.abs(s - v) < Math.abs(b - v) ? s : b, stops[0]);
   function step(dir, user){
     const cur = tgt;
     const n = dir > 0 ? stops.find(s => s > cur + 1) : [...stops].reverse().find(s => s < cur - 1);
-    if(n != null){ tgt = n; go(user); }
+    if(n != null){ traj = null; tgt = n; if(user) kick(14); else wk = 14; go(user); }
   }
   box.addEventListener('wheel', e => {
     if(e.ctrlKey || !e.deltaY) return;
@@ -438,8 +464,32 @@ function Belt(box, opt){
     if(!maxOff) return;
     const d = e.deltaMode ? e.deltaY * 32 : e.deltaY;
     if(e.deltaMode || Math.abs(d) >= 40){ step(d > 0 ? 1 : -1, true); return; }
-    tgt = clamp(tgt + d); go(true);
-    clearTimeout(snapT); snapT = setTimeout(() => { tgt = nearest(tgt); go(true); }, 160);
+    /* 트랙패드: 손을 따라가다 (raw) 가까운 멈출 자리에 붙는다. 예전에는 마지막 입력 160ms 뒤에 붙어서, 관성이 다 멎고 잠깐
+       선 줄이 다시 한 번 움직였다 (2026-12-07 사용자: 스크롤을 마친 뒤 미세조정이 버벅인다).
+       관성(같은 쪽으로 줄어드는 입력)이 보이면 줄어듦의 비 r 로 남은 합(d / (1 - r))을 셈해 닿을 곳을 보고, 그 너머 가는 쪽의
+       가장 가까운 멈출 자리를 목표로 잡는다 - 그때의 속도 v 를 그대로 이어받아 그 자리에 속도 0 으로 닿는 감속 곡선 (traj,
+       x = D(1 - (1 - s)³), T = 3D / v)을 따라간다. 용수철의 w 를 v / D 로 맞추려 했으나 범위에 잘린 끝에서 속도가 튀었다
+       (18 → 6, 8 → 24 화소/장). 속도가 이어지고 거꾸로 돌아가지 않는다. 그 뒤의 관성 입력은 이미 셈에 들었으니 흘려보낸다.
+       손을 따라가는 동안은 빠른 임계 감쇠 용수철(40 - 늦음 50ms)로. 입력마다 속도를 올려 주면(kick) 입력과 장이 어긋날 때
+       걸음이 톱니가 되었다 - 두 단 용수철은 입력의 계단을 고른 속도로 편다 */
+    const now_ = e.timeStamp, pv = pad, fresh = !pv || now_ - pv.t > 220;
+    const dec = !fresh && Math.sign(d) === Math.sign(pv.d) && Math.abs(d) < Math.abs(pv.d) * .995;
+    pad = {d, t:now_, n:dec ? pv.n + 1 : 0, lock:dec && pv.lock};
+    clearTimeout(snapT); snapT = setTimeout(() => { const lk = pad && pad.lock; pad = null; if(!lk){ tgt = nearest(tgt); wk = 14; go(true); } }, 160);
+    if(pad.lock) return;
+    if(fresh || (pv && pv.lock)) raw = fresh ? tgt : off;
+    if(pad.n >= 3){
+      const r = Math.min(.92, Math.abs(d / pv.d)), land = clamp(raw + d / (1 - r));
+      const ahead = stops.filter(v => d > 0 ? v > off + .5 : v < off - .5);
+      const stop = ahead.length ? ahead.reduce((b, v) => Math.abs(v - land) < Math.abs(b - land) ? v : b, ahead[0]) : clamp(land);
+      const D = stop - off;
+      if(Math.abs(D) > .5 && Math.sign(vel) === Math.sign(D) && Math.abs(vel) > 60){
+        pad.lock = true; tgt = stop;
+        traj = {t0:performance.now(), o0:off, D, T:Math.min(1200, Math.max(120, 3 * D / vel * 1000))};
+        go(true); return;
+      }
+    }
+    traj = null; raw = clamp(raw + d); tgt = raw; wk = 40; go(true);
   }, {passive:false});
   /* 끌기: 줄을 누르고 바로 움직이면 띠를 끈다 (줄 누르기 · 끌어다 옮기기는 app.js 가 따로 - 6px 넘게 세로로 움직일 때만 띠) */
   box.addEventListener('pointerdown', e => {
@@ -453,13 +503,13 @@ function Belt(box, opt){
     const now_ = performance.now(), dy = (e.clientY - drag.ly) / sc;
     drag.v = .8 * (-dy / Math.max(.008, (now_ - drag.t) / 1000)) + .2 * drag.v; drag.t = now_; drag.ly = e.clientY;
     const raw = drag.o - (e.clientY - drag.y) / sc;
-    off = raw < 0 ? raw / 3 : raw > maxOff ? maxOff + (raw - maxOff) / 3 : raw; tgt = off; vel = 0; go(true);
+    traj = null; off = raw < 0 ? raw / 3 : raw > maxOff ? maxOff + (raw - maxOff) / 3 : raw; tgt = off; vel = 0; go(true);
   });
   const end = () => {
     if(!drag) return;
     const was = drag.on, v = drag.v; drag = null;
     if(!was) return;
-    vel = v; tgt = nearest(clamp(off + v * .18)); go(true);
+    vel = v; wk = 14; tgt = nearest(clamp(off + v * .18)); go(true);
     /* 끈 뒤의 놓기가 줄 누르기로 읽히지 않게 */
     box.addEventListener('click', ev => { ev.stopPropagation(); ev.preventDefault(); }, {capture:true, once:true});
   };
@@ -472,13 +522,14 @@ function Belt(box, opt){
   /* 줄 하나가 굴대 밖(온전히 보이는 곳)에 서게 (키보드로 옮긴 초점 · 새로 넣은 일) */
   function reveal(el){
     const y = posIn(el); if(y == null) return;
-    if(y - off < RT){ tgt = clamp(y - RT); go(true); }
-    else if(y + el.offsetHeight - off > H - RB){ tgt = clamp(y + el.offsetHeight - (H - RB)); go(true); }
+    traj = null;
+    if(y - off < RT){ tgt = clamp(y - RT); wk = 14; go(true); }
+    else if(y + el.offsetHeight - off > H - RB){ tgt = clamp(y + el.offsetHeight - (H - RB)); wk = 14; go(true); }
   }
   return {measure, step, reveal,
-    to:v => { tgt = clamp(v); go(false); },
+    to:v => { traj = null; tgt = clamp(v); wk = 14; go(false); },
     /* 곧바로 (처음 그릴 때 · 움직임을 꺼 두었을 때) */
-    jump:v => { cancelAnimationFrame(raf); raf = 0; vel = 0; off = tgt = clamp(v); place(); rolling(false); },
+    jump:v => { cancelAnimationFrame(raf); raf = 0; vel = 0; traj = null; off = tgt = clamp(v); place(); rolling(false); },
     get off(){ return off; }, get tgt(){ return tgt; }, get max(){ return maxOff; }, get room(){ return H - RB - RT; }, get rt(){ return RT; }};
 }
 

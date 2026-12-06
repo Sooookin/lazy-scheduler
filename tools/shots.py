@@ -21,7 +21,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 OUT = os.path.join(ROOT, "design", "shots")
 PORT = 8798
-W, H = 1196, 674                                # 처음 뜨는 창 1100 × 620 을 배율 0.92 로 본 화면 안 (ui.DEFAULT_W/H · ZOOM_MAX)
+W, H = 1304, 674                                # 처음 뜨는 창 1200 × 620 을 배율 0.92 로 본 화면 안 (ui.DEFAULT_W/H · ZOOM_MAX)
 
 # 찍을 화면. 이름은 app.js 의 shotHook 과 같아야 한다.
 SHOTS = [
@@ -31,6 +31,7 @@ SHOTS = [
     ("night",    "오늘 · 밤"),
     ("morning",  "아침 문"),
     ("evening",  "저녁 문"),
+    ("fold",     "계기판 접음"),
     ("cal",      "달력"),
     ("day",      "그날 전체"),
     ("all",      "전체 항목"),

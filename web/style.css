@@ -91,8 +91,8 @@
   --dp-mshade-0:rgba(90,92,80,.22); --dp-mshade-1:rgba(0,0,0,0.368);
   --dp-mlight-0:rgba(255,254,249,.85); --dp-mlight-1:rgba(255,252,240,.12);
   --dp-dnrim-0:rgba(60,80,64,.3); --dp-dnrim-1:rgba(14,22,17,.5);
-  --dp-sh-sky-0:inset 2px 2px 4px rgba(70,92,74,.28),inset -1.25px -1.25px 2.5px rgba(255,254,249,.8); --dp-sh-sky-1:inset 2px 2px 4px rgba(0,0,0,.456),inset -1.25px -1.25px 2.5px rgba(255,254,249,.06);
-  --dp-sh-sun-0:0 0 0 3.75px rgba(255,251,240,.5),0 0 15px 3.75px rgba(255,248,225,.85),1.25px 2.5px 3.75px rgba(90,92,80,.22); --dp-sh-sun-1:0 0 0 0px rgba(255,251,240,0),0 0 12px 2.25px rgba(255,248,225,.45),1.25px 2.5px 3.75px rgba(0,0,0,.3);
+  --dp-sh-sky-0:inset 1.5px 1.5px 3px rgba(70,92,74,.28),inset -1px -1px 2px rgba(255,254,249,.8); --dp-sh-sky-1:inset 1.5px 1.5px 3px rgba(0,0,0,.456),inset -1px -1px 2px rgba(255,254,249,.06);
+  --dp-sh-sun-0:0 0 0 2.6px rgba(255,251,240,.5),0 0 10.5px 2.6px rgba(255,248,225,.85),.9px 1.75px 2.6px rgba(90,92,80,.22); --dp-sh-sun-1:0 0 0 0px rgba(255,251,240,0),0 0 8.4px 1.6px rgba(255,248,225,.45),.9px 1.75px 2.6px rgba(0,0,0,.3);
   --dp-moon-0:radial-gradient(120% 95% at 14% -8%,rgba(255,250,235,0),rgba(255,250,235,0) 70%); --dp-moon-1:radial-gradient(120% 95% at 14% -8%,rgba(255,250,235,.13),rgba(255,250,235,0) 70%);
   --dp-glow-0:0 0 6px rgba(255,248,225,0); --dp-glow-1:0 0 6px rgba(255,248,225,.2);
   --dp-holeff-0:rgba(70,72,62,.05); --dp-holeff-1:rgba(0,0,0,.08);
@@ -262,7 +262,7 @@ kbd{display:inline-flex; align-items:center; justify-content:center; min-width:2
 /* 단추 넷 (44 × 44, 판에서 솟은 같은 재료): + · 달력 · 전체 · 설정. 고른 화면의 단추는 눌린 채로 (파여) 있다 -
    한 번 더 누르면 오늘로 돌아온다. 그림은 20, 새기지 않은 맑은 선 1.4 (2026-11-30 사용자: 새김은 뭉개 보였다) · 넷 모두 옥빛 */
 .keyrow{position:absolute; left:0; top:88px; width:100%; height:44px; display:flex; justify-content:space-between; align-items:center}
-.key{width:44px; height:44px; padding:0; border:0; cursor:pointer; display:grid; place-items:center; border-radius:var(--r-key); outline:0;
+.key{width:var(--key-sz, 44px); height:var(--key-sz, 44px); padding:0; border:0; cursor:pointer; display:grid; place-items:center; border-radius:var(--r-key); outline:0;
   background-color:var(--bg); box-shadow:var(--sh-key); color:var(--enga);
   transition:box-shadow 280ms var(--spring), transform 320ms var(--spring), color var(--t-fast) var(--ease)}
 .key{background-image:var(--grain); background-size:var(--gsz) var(--gsz)}
@@ -277,8 +277,9 @@ kbd{display:inline-flex; align-items:center; justify-content:center; min-width:2
 .key:active svg, .key.dn svg{transform:translate(.6px, .8px) scale(.94); transition:transform 70ms var(--press)}
 .key:focus-visible{box-shadow:var(--sh-key), 0 0 0 2px var(--accent)}
 /* 해시계 (240): 단추 밑에서 바닥까지 남은 자리의 한가운데 */
-.dial{position:absolute; left:0; width:240px; height:240px; top:calc(132px + (100% - 132px - 56px - 240px) / 2)}
-/* 낮 · 밤 스위치 (2026-11-30, 캔버스 B '하늘 창' · 사용자 확정): 해시계 밑 왼쪽 끝, 80 × 40 - 밑변은 오른쪽 판들의 밑변과 같다.
+.dial{position:absolute; left:0; width:240px; height:240px; top:calc(132px + (100% - 132px - 48px - 240px) / 2)}
+/* 낮 · 밤 스위치 (2026-11-30, 캔버스 B '하늘 창' · 사용자 확정): 해시계 밑 왼쪽 끝, 56 × 28 - 밑변은 오른쪽 판들의 밑변과 같다.
+   2026-12-06 (사용자: 너무 커서 접은 띠도 넓다) 80 × 40 의 모든 값을 0.7 배로 (손잡이 22 · 안쪽 3 · 길 28) - 접은 띠가 80 → 56.
    홈이 작은 하늘이다: 낮은 옅은 옥빛 하늘에 빛나는 해, 밤은 105ms 장면의 옥빛 하늘에 별 셋과 달 (달 = 미색 손잡이 위로 그늘 원이 반쯤 덮인 것).
    2026-12-01 (사용자: '아트보드처럼 high quality'): 64 × 32 는 실제 창(배율 0.92 × 125%)에서 장치 화소 74 개라 아트보드(3배)의 결이
    나오지 않아 1.25 배(80 × 40, 모든 값이 온 화소)로 키웠다. 움직임은 모두 합성기 일 - 손잡이는 옮김(transform)만, 해 · 달의 얼굴과
@@ -289,7 +290,7 @@ kbd{display:inline-flex; align-items:center; justify-content:center; min-width:2
 /* 같은 둥근 가장자리를 두 층이 겹쳐 그리면 가장자리 화소가 층마다 따로 반투명해져 아래층이 테로 비친다 (실제 창 1.15 배에서 들쭉날쭉한
    옅은 · 짙은 테). 그래서 바탕(.dn)은 홈의 테만 칠하고, 낮 하늘(::after)과 밤 하늘(::before)은 0.6 안쪽에 - 둘 다 제 안쪽 그늘을 지닌다.
    가장자리 화소는 늘 테 한 층의 것 */
-.dn{position:absolute; left:0; bottom:0; width:80px; height:40px; padding:0; border:0; border-radius:999px; overflow:hidden; cursor:pointer; outline:0;
+.dn{position:absolute; left:0; bottom:0; width:var(--dn-w, 56px); height:var(--dn-h, 28px); padding:0; border:0; border-radius:999px; overflow:hidden; cursor:pointer; outline:0;
   isolation:isolate; background-color:var(--dp-dnrim-0); transition:background-color 420ms var(--move)}
 .dn.on{background-color:var(--dp-dnrim-1)}
 .dn::before, .dn::after{content:""; position:absolute; inset:.6px; z-index:-1; border-radius:inherit; transition:opacity 420ms var(--move)}
@@ -300,45 +301,45 @@ kbd{display:inline-flex; align-items:center; justify-content:center; min-width:2
 .dn:focus-visible{box-shadow:0 0 0 2px var(--accent)}
 .dn i{display:block; position:absolute; font-style:normal}
 .dn .st{border-radius:50%; background-color:var(--lit-star-n); opacity:0; transition:opacity 260ms var(--ease)}
-.dn .st:nth-child(1){left:14px; top:10px; width:3px; height:3px}
-.dn .st:nth-child(2){left:25px; top:25px; width:2px; height:2px}
-.dn .st:nth-child(3){left:34px; top:12px; width:2px; height:2px}
-.dn .kb{left:5px; top:5px; width:30px; height:30px; border-radius:999px; transition:transform 420ms var(--move), width 140ms var(--move)}
+.dn .st:nth-child(1){left:calc(10px * var(--dn-s, 1)); top:calc(7px * var(--dn-s, 1)); width:calc(2.2px * var(--dn-s, 1)); height:calc(2.2px * var(--dn-s, 1))}
+.dn .st:nth-child(2){left:calc(17.5px * var(--dn-s, 1)); top:calc(17.5px * var(--dn-s, 1)); width:calc(1.5px * var(--dn-s, 1)); height:calc(1.5px * var(--dn-s, 1))}
+.dn .st:nth-child(3){left:calc(24px * var(--dn-s, 1)); top:calc(8.5px * var(--dn-s, 1)); width:calc(1.5px * var(--dn-s, 1)); height:calc(1.5px * var(--dn-s, 1))}
+.dn .kb{left:var(--dn-i, 3px); top:var(--dn-i, 3px); width:var(--dn-k, 22px); height:var(--dn-k, 22px); border-radius:999px; transition:transform 420ms var(--move), width 140ms var(--move)}
 .dn .kb > i{inset:0; border-radius:inherit}
 .dn .kd{background-color:var(--lit-sun); box-shadow:var(--dp-sh-sun-0); transition:opacity 420ms var(--move)}
 .dn .kn{background-color:var(--lit-sun-n); box-shadow:var(--dp-sh-sun-1); opacity:0; transition:opacity 420ms var(--move)}
 /* 달 그늘을 자르는 원은 얼굴보다 0.5 안쪽 - 얼굴과 같은 원으로 자르면 가장자리 화소에서 그늘과 얼굴이 따로 반투명해져 미색 테가 비쳤다.
    이제 그늘 쪽 가장자리는 얼굴 한 층의 것 (가는 달의 테두리처럼) */
 .dn .kb > .km{inset:.5px; overflow:hidden}
-.dn .sh{left:0; top:0; width:29px; height:29px; border-radius:50%; background-color:var(--lit-mshd);
-  opacity:0; transform:translate(22px, -20px) scale(.5); transition:transform 420ms var(--move), opacity 260ms var(--ease)}
-.dn.on .kb{transform:translateX(40px)}
+.dn .sh{left:0; top:0; width:calc(var(--dn-k, 22px) - 1px); height:calc(var(--dn-k, 22px) - 1px); border-radius:50%; background-color:var(--lit-mshd);
+  opacity:0; transform:translate(calc(16px * var(--dn-s, 1)), calc(-14.5px * var(--dn-s, 1))) scale(.5); transition:transform 420ms var(--move), opacity 260ms var(--ease)}
+.dn.on .kb{transform:translateX(var(--dn-t, 28px))}
 .dn.on .kd{opacity:0}
 .dn.on .kn{opacity:1}
 /* 밤의 달 = 105ms 장면: 그늘 원이 반투명(.62)으로 오른쪽 위를 조금만 덮어 은은하게 빛나는 달 (별은 옅게) */
-.dn.on .sh{opacity:.62; transform:translate(13px, -11.5px)}
+.dn.on .sh{opacity:.62; transform:translate(calc(9.4px * var(--dn-s, 1)), calc(-8.3px * var(--dn-s, 1)))}
 .dn.on .st{opacity:.55}
-.dn:active .kb{width:37px; transition:transform 420ms var(--move), width 70ms var(--press)}
-.dn.on:active .kb{transform:translateX(33px)}
+.dn:active .kb{width:calc(var(--dn-k, 22px) + 5px * var(--dn-s, 1)); transition:transform 420ms var(--move), width 70ms var(--press)}
+.dn.on:active .kb{transform:translateX(calc(var(--dn-t, 28px) - 5px * var(--dn-s, 1)))}
 body.capture .dn, body.capture .fold{display:none}
 /* 시계 칸 · 해시계는 제 새김 그늘(tx-l · tx-m · fx-s)만 - 위에서 물려받는 달빛 번짐을 거기 얹지 않는다 */
 .band, .dial{text-shadow:none}
 
 /* ══════════ 계기판 접기 (2026-11-30 · 12-01 사용자) ══════════
    해시계 밑 오른쪽 끝의 둥근 단추 (32, 단추와 같은 재료 · 옥빛 꺾쇠). 누르면 창 자체가 좁아진다 (ui.py 의 fold_to):
-   시계 칸 · 해시계는 그림자를 거두며 판 뒤로 내려앉고, 단추 넷은 제자리에서 미끄러져 띠(80)의 세로 한 줄로 모이고,
+   시계 칸 · 해시계는 그림자를 거두며 판 뒤로 내려앉고, 단추 넷은 제자리에서 미끄러져 띠(56)의 세로 한 줄로 모이고,
    오른쪽 판들은 폭 그대로 왼쪽으로 옮겨 간다 - 창의 오른쪽 가장자리가 같은 곡선으로 조금 늦게 따라와 빈 바닥만 잘라 낸다.
    접기 단추는 낮 · 밤 스위치 위로 옮겨 와 꺾쇠가 돌아선다. 남는 것: 위에 단추 넷, 밑에 접기 단추와 스위치.
-   펴면 창이 먼저 넓어지고 거꾸로. 최대화 중이거나 창이 없으면(브라우저) 창 크기는 그대로 오른쪽 판들이 넓어진다 (--sidew 240 → 80).
+   펴면 창이 먼저 넓어지고 거꾸로. 최대화 중이거나 창이 없으면(브라우저) 창 크기는 그대로 오른쪽 판들이 넓어진다 (--sidew 240 → 56).
    움직임의 차례는 app.js 의 setFold (여기에 transition 을 두면 시계 칸 · 단추의 누름 움직임을 덮어쓴다) */
-body.folded{--sidew:80px}
+body.folded{--sidew:56px}
 /* 접기 단추를 누르는 순간(pointerdown) 움직일 것들을 미리 제 층에 올린다 - 움직임의 첫 장에 새로 그릴 것이 없게 (app.js 의 setFold) */
 body.prefold .main, body.prefold .side > .band, body.prefold .side > .dial, body.prefold #keys .key, body.prefold .fold, body.prefold .wins{will-change:transform, opacity}
 body.prefold .band::after, body.prefold .dial .disc::after{will-change:opacity}
 body.folded .side{pointer-events:none}
 .side .dn, .side .fold, body.folded .side > .keyrow{pointer-events:auto}
-body.folded .side > .keyrow{left:18px; top:0; width:44px; height:212px; flex-direction:column}
-.fold{position:absolute; right:0; bottom:0; width:32px; height:32px; padding:0; border:0; border-radius:999px; cursor:pointer; outline:0; display:grid; place-items:center;
+body.folded .side > .keyrow{left:6px; top:0; width:44px; height:212px; flex-direction:column}
+.fold{position:absolute; right:0; bottom:0; width:var(--fold-sz, 32px); height:var(--fold-sz, 32px); padding:0; border:0; border-radius:999px; cursor:pointer; outline:0; display:grid; place-items:center;
   background:var(--grain) 0 0/var(--gsz) var(--gsz), var(--bg); box-shadow:var(--sh-key); color:var(--enga);
   transition:transform 460ms var(--move), box-shadow 280ms var(--spring), color var(--t-fast) var(--ease)}
 .fold svg{width:16px; height:16px; fill:none; stroke:currentColor; stroke-width:1.4; stroke-linecap:round; stroke-linejoin:round;
@@ -346,7 +347,7 @@ body.folded .side > .keyrow{left:18px; top:0; width:44px; height:212px; flex-dir
 .fold:hover{color:var(--teal)}
 .fold:active{box-shadow:var(--sh-press); transition:transform 460ms var(--move), box-shadow 70ms var(--press)}
 .fold:focus-visible{box-shadow:var(--sh-key), 0 0 0 2px var(--accent)}
-body.folded .fold{transform:translate(-184px, -52px)}
+body.folded .fold{transform:translate(-196px, -40px)}
 body.folded .fold svg{transform:rotate(180deg)}
 /* 내려앉은 둘 (끝 상태) */
 body.folded .side > .band, body.folded .side > .dial{opacity:0; transform:translateX(-14px) scale(.985); visibility:hidden}
@@ -732,7 +733,11 @@ body.seaming{cursor:row-resize}
   font-size:var(--fs-label); letter-spacing:var(--tr-label); font-weight:var(--w-pri); color:var(--text)}
 .cc.off .cn, .cc.past .cn{color:var(--text2)}
 .cc.out .cn{color:var(--faint)}
-.cc.now .cn{background:linear-gradient(135deg, var(--plate), var(--plate3)); box-shadow:var(--sh-key); color:var(--engl)}
+/* 오늘 (2026-12-06 사용자: 숫자 밑의 솟은 단이 칸 가장자리에 닿고 예쁘지 않다): 단을 걷고, 칸 전체를 옅은 옥빛으로 물들이고
+   위에 옥빛 2 선 (알림 카드의 윗선과 같은 말) - 숫자는 다른 날과 같은 자리에 옥빛 글자로. 가장자리에 닿을 것이 없다 */
+.cc.now{background-color:color-mix(in srgb, var(--accent) 14%, transparent); box-shadow:inset 0 2px 0 var(--accent)}
+.cc.now:hover{background-color:color-mix(in srgb, var(--accent) 20%, transparent)}
+.cc.now .cn{color:var(--teal)}
 .cc .hn{min-width:0; overflow:hidden; text-overflow:ellipsis; font-size:var(--fs-label); letter-spacing:var(--tr-label); color:var(--late)}
 .ce{display:flex; align-items:center; gap:8px; min-width:0; height:16px; white-space:nowrap;
   font-size:var(--fs-label); letter-spacing:var(--tr-label); line-height:16px; color:var(--text)}

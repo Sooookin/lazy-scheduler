@@ -2349,7 +2349,7 @@ function drawDrum(m, anyN){
   const place = (el, y, h, z) => { el._y = y; el.style.transform = 'translate(0,' + y + 'px)'; el.style.transformOrigin = '0 ' + y + 'px'; el.style.height = h + 'px'; el.style.zIndex = z; };
   const keep = new Map();
   [...box.querySelectorAll('.r:not(.gone), .gp:not(.gone)')].forEach(el => keep.set(el.dataset.k, el));
-  const seen = new Set(), fresh = [], later = [];
+  const seen = new Set(), fresh = [], later = [], morphs = [];
   R.L.forEach(e => {
     let el, k;
     if(e.gap){ el = gapEl(e); k = 'g@' + e.b; }
@@ -2372,14 +2372,11 @@ function drawDrum(m, anyN){
       /* 같은 줄이면 자리만 옮긴다 (CSS 가 미끄러지게 한다) */
       old._it = el._it; place(old, y, e.h, z); if(e.lens) lensFill(old);
     } else if(old){
-      /* 같은 일인데 꼴이 바뀌었다 (렌즈 → 끝낸 줄 등): 옛 줄은 제자리에서 흐려지고, 새 줄은 옛 자리에서 떠올라 제 자리로 미끄러진다 -
-         통째로 갈아 끼우면 그 순간 움직임이 끊긴다 */
-      place(el, old._y != null ? old._y : y, e.h, z);
-      el.classList.add('in'); el.style.transition = 'none';
+      /* 같은 일인데 꼴이 바뀌었다 (렌즈 → 끝낸 줄, 줄 → 렌즈): 새 줄을 제 자리에 놓고 동그라미 · 이름 · 시각이 옛 자리 · 크기 · 빛깔에서
+         옮겨 온다 (morphRows). 2026-12-05 까지는 옛 줄이 흐려지는 동안 새 줄이 같은 자리에서 떠올라 16 과 13 의 글자가 두 벌로 겹쳐 보였다 */
+      place(el, y, e.h, z); el.style.transition = 'none';
       old.after(el);
-      old.classList.add('gone'); old.dataset.k = '';
-      setTimeout(() => old.remove(), 320);
-      later.push([el, y, e.h, z]);
+      morphs.push([old, el]);
     } else { place(el, y, e.h, z); el.classList.add('in'); box.appendChild(el); fresh.push(el); }
     if(e.lens && keep.get(k) !== el) lensFill(el);
     seen.add(k);
@@ -2396,6 +2393,7 @@ function drawDrum(m, anyN){
   if(!lb){ lb = document.createElement('i'); lb.className = 'lensbg'; box.prepend(lb); if(lz) lb.style.transform = 'translate(0,' + ly + 'px)'; }
   if(lz){ lb.style.transform = 'translate(0,' + ly + 'px)'; lb.style.transformOrigin = '0 ' + ly + 'px'; lb._y = ly; }
   lb.style.opacity = lz ? '' : '0';
+  if(morphs.length) morphRows(morphs);
   /* 새로 든 줄은 한 번에 스타일을 확정한 뒤(강제 배치 한 번) 흐림을 걷는다 - 다음 장면을 기다리면 처음 자리를 건너뛸 수 있다 */
   if(fresh.length || later.length){
     void box.offsetWidth;
@@ -2411,6 +2409,66 @@ function drawDrum(m, anyN){
   B.measure();
   if(!drawDrum._init || calm()){ drawDrum._init = true; B.jump(DRUM_USER ? B.tgt : top0); }
   else if(!DRUM_USER) B.to(top0);
+}
+/* 꼴이 바뀐 줄 (렌즈 ↔ 줄): 겹쳐 흘리지 않는다. 같은 것은 한 벌만 - 동그라미 · 이름 · 시각 · 반복 표시가 옛 자리 · 크기 · 빛깔에서
+   새 자리로 옮겨 온다 (FLIP: 글자는 글리프 상자끼리 맞춰 크기까지, 렌즈 판의 미끄러짐과 같은 곡선 · 길이). 한쪽에만 있는 것은 차례로 -
+   옛것(남은 때 · 막대 · 렌즈 단추)이 먼저 사라지고(.gone 0.26초) 새것은 그 뒤에 들어온다. 먼저 모두 재고(배치 한 번) 그 다음에 쓴다 */
+const MORPH_MS = 420;
+const MORPH_PARTS = [['.dot', false], ['.rp', false], ['.nt', true], ['.tm > span:last-child', true, '.tm']];
+function glyphBox(el){
+  if(!el || !el.textContent.trim()) return null;
+  const r = document.createRange(); r.selectNodeContents(el);
+  const b = r.getBoundingClientRect();
+  return b.width && b.height ? b : null;
+}
+let _pt = null;
+addEventListener('pointermove', e => { _pt = [e.clientX, e.clientY]; }, {passive:true, capture:true});
+function morphRows(list){
+  if(calm()){ list.forEach(([o]) => o.remove()); list.forEach(([, n]) => { n.style.transition = ''; }); return; }
+  const plans = list.map(([o, n]) => {
+    const parts = [], hide = [];
+    /* 손이 새 줄 위에 있으면 곧 시각 자리에 '고치기'가 굴러 든다 (손 밑의 요소가 바뀐 것을 브라우저는 한 장 뒤에 안다) -
+       시각까지 옮겨 오면 둘이 겹친다. 그 줄은 시각을 옮기지 않는다 */
+    const R = n.getBoundingClientRect();
+    const under = n.classList.contains('slid') || (_pt && _pt[0] >= R.left && _pt[0] <= R.right && _pt[1] >= R.top && _pt[1] <= R.bottom);
+    if(under){
+      const ot = o.querySelector('.tm'), nt = n.querySelector('.tm');
+      if(ot) hide.push(ot);                       /* 옛 시각은 곧바로 감추고 */
+      if(nt) parts.push({fade:nt});               /* 새 시각은 '고치기'가 굴러 들 때까지 비워 둔다 */
+    }
+    MORPH_PARTS.forEach(([sel, text, mover]) => {
+      if(mover === '.tm' && under) return;
+      const a = o.querySelector(sel), b = n.querySelector(sel);
+      if(!a || !b) return;
+      const ra = text ? glyphBox(a) : a.getBoundingClientRect(), rb = text ? glyphBox(b) : b.getBoundingClientRect();
+      if(!ra || !rb || !ra.width || !rb.width) return;
+      const m = mover ? n.querySelector(mover) : b, N = m.getBoundingClientRect();
+      const s = text ? ra.height / rb.height : 1;
+      const cs = text ? getComputedStyle(a) : null;
+      parts.push({m, b, s, dx:ra.left - N.left - s * (rb.left - N.left), dy:ra.top - N.top - s * (rb.top - N.top),
+        from:cs && {offset:0, color:cs.color, textShadow:cs.textShadow, webkitTextStrokeWidth:cs.webkitTextStrokeWidth}});
+      hide.push(mover ? o.querySelector(mover) : a);
+    });
+    return {o, n, parts, hide};
+  });
+  plans.forEach(({o, n, parts, hide}) => {
+    n.style.transition = '';
+    parts.forEach(p => {
+      if(p.fade){ p.fade.animate([{opacity:0}, {opacity:0}], {duration:180}); return; }
+      p.m.animate([{transform:'translate(' + p.dx.toFixed(2) + 'px,' + p.dy.toFixed(2) + 'px) scale(' + p.s.toFixed(4) + ')', transformOrigin:'0 0'},
+                   {transform:'none', transformOrigin:'0 0'}], {duration:MORPH_MS, easing:MOVE});
+      if(p.from) p.b.animate([p.from], {duration:MORPH_MS, easing:MOVE});
+    });
+    /* 새 줄에만 있는 것: 옛것이 다 사라진 뒤(0.08초 → 0.2초부터)에 들어온다 - 같은 렌즈 자리에서 두 막대 · 두 '남은 때'가 겹치지 않게 */
+    [...n.children].filter(c => !c.matches('.dot, .nm, .tm')).forEach(c =>
+      c.animate([{opacity:0}, {opacity:0, offset:.4}, {opacity:1}], {duration:MORPH_MS + 120, easing:'cubic-bezier(.2,.8,.2,1)'}));
+    /* 옛 줄: 옮겨 간 것은 곧바로 감추고, 옛 줄에만 있던 것(남은 때 · 막대 · 렌즈 단추)은 0.08초에 걷는다 - 새 렌즈 판이 그 밑으로 미끄러져 오기 전에 */
+    hide.forEach(h => { h.style.visibility = 'hidden'; });
+    [...o.children].filter(c => !hide.includes(c) && c.style.visibility !== 'hidden').forEach(c =>
+      c.animate([{opacity:1}, {opacity:0}], {duration:80, easing:'cubic-bezier(0,0,.2,1)', fill:'forwards'}));
+    o.classList.add('gone'); o.dataset.k = '';
+    setTimeout(() => o.remove(), 320);
+  });
 }
 const drumBelt = () => drawDrum._B || (drawDrum._B = Belt($('#drum'), {
   leaves:':scope > .r:not(.gone), :scope > .gp:not(.gone), :scope > .lensbg', pos:el => el._y == null ? null : el._y,
@@ -3832,7 +3890,7 @@ const FOLD_SEQ = 430, MOVE_R = 'cubic-bezier(.45,0,.4,1)', SH_R = 'cubic-bezier(
 /* 접은 채 앱 창(Windows)에서는 웹 보기가 창 오른쪽 밖으로 FOLD_CSS 만큼 더 뻗어 있다 (window.py 의 hook_child): 접고 펴는 동안
    브라우저는 크기를 바꾸지 않고 창 테두리만 움직인다. 그래서 화면(body)을 --clip 만큼 좁혀 보이는 곳에만 놓는다.
    (var · function 으로 둔다 - 창 단추의 paintMax 가 이 줄보다 먼저 불린다) */
-var FOLD_CSS = 160, _folding = false;
+var FOLD_CSS = 184, _folding = false;
 var WV2 = !!(window.chrome && window.chrome.webview) && document.documentElement.dataset.os !== 'mac';
 function setClip(px){ document.documentElement.style.setProperty('--clip', px + 'px'); }
 function clipNow(){ return document.body.classList.contains('folded') && WV2 && !document.body.classList.contains('maxed') ? FOLD_CSS : 0; }
@@ -3960,9 +4018,24 @@ $('#fold').addEventListener('click', () => setFold(!document.body.classList.cont
 /* ══════════ 장치 화소에 맞추기 (2026-12-01) ══════════
    창 배율 0.92 × 화면 125% = 장치 화소 1.15 배라 단추들이 18.4 같은 반 화소 자리에 놓여 곧은 변도 두 줄에 번지고 곡선도 무르게 보였다.
    손이 닿는 둥근 것들(낮밤 스위치 · 접기 단추 · 시계 칸 · 단추 넷)의 왼쪽 위를 가장 가까운 장치 화소로 옮긴다 (translate 몇 분의 일 화소).
-   스위치 80 × 40 은 1.15 배에서 92 × 46 - 온 화소라 네 변이 모두 또렷하다. 배치가 바뀔 때(창 크기 · 배율 · 접기) 다시 잰다 */
+   스위치 56 × 28 은 1.15 배에서 64.4 × 32.2 - 왼쪽 위를 맞추면 오른쪽 · 밑 변은 0.2 화소만 번진다. 배치가 바뀔 때(창 크기 · 배율 · 접기) 다시 잰다 */
+/* 크기도 장치 화소의 정수로 (2026-12-07 사용자: 스위치를 56 × 28 로 줄이자 둘레가 다시 깨져 보였다 - 64.4 × 32.2 장치 화소라
+   오른쪽 · 밑 변과 둥근 끝이 화소에 반쯤 걸려 한쪽만 무르게 번졌다). 스위치는 높이 H · 안쪽 i 를 장치 화소로 정하고 나머지를
+   거기서 낸다 (손잡이 H - 2i, 길이 2H, 손잡이 길 = H) - 손잡이 · 홈 · 길이 모두 온 화소. 접기 단추 · 단추 넷은 지름 · 변만 */
+let _szK = 0;
+function sizePx(k){
+  if(k === _szK) return;
+  _szK = k;
+  const H = Math.round(28 * k), i = Math.max(2, Math.round(3 * k)), K = H - 2 * i, R = document.documentElement.style;
+  const px = v => (v / k).toFixed(4) + 'px';
+  R.setProperty('--dn-w', px(2 * H)); R.setProperty('--dn-h', px(H)); R.setProperty('--dn-i', px(i));
+  R.setProperty('--dn-k', px(K)); R.setProperty('--dn-t', px(H)); R.setProperty('--dn-s', (K / k / 22).toFixed(4));
+  R.setProperty('--fold-sz', px(Math.round(32 * k))); R.setProperty('--key-sz', px(Math.round(44 * k)));
+}
+sizePx(devicePixelRatio || 1);          /* 첫 그림부터 (배율이 바뀌면 resize → snapPx 가 다시) */
 function snapPx(){
   const k = devicePixelRatio || 1;
+  sizePx(k);
   let busy = false;
   document.querySelectorAll('#daynight, #fold, #home, #keys .key').forEach(e => {
     if(e.getAnimations().some(x => x.playState === 'running')){ busy = true; return; }   /* 움직이는 중이면 조금 뒤에 다시 */
@@ -4102,6 +4175,7 @@ function shotHook(){
     home:       () => {},
     night:      () => relight(),
     cal:        () => setView('cal'),
+    fold:       () => setFold(true, true),
     all:        () => setView('all'),
     settings:   () => setView('set'),
     type:       () => { openAdd('deadline', {}); const n = $('#a-title'); n.value = '분기 운용보고서 초안 다음주 화요일 3시'; n.dispatchEvent(new Event('input')); },

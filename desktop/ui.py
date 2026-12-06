@@ -85,7 +85,8 @@ BASE_W, BASE_H = 960, 592
 # 줄 단위로 맞아떨어지는 760 (56 + 8 + 40 + 36 × 18 + 8). 가로는 이름이 덜 잘리게 960 에서 한 판에 80 씩.
 # 1366×768 노트북에서는 작업 영역에 맞춰 줄어든다 (window.place_once).
 # 2026-11 해시계 판: 1120 × 760 → 1200 × 700 → 1160 × 660 → 1100 × 620 (배율 0.92 - 화면 안은 1196 × 674 논리 px). 왼쪽 열(시계 칸 · 단추 · 해시계)의 위아래 빈 곳을 줄이고, 오늘 · 앞날을 넓힌다.
-DEFAULT_W, DEFAULT_H = 1100, 620
+# 2026-12-06 → 1200 × 620 (화면 안 1304 × 674): 달력 칸에 일 이름이 덜 잘리게 (사용자)
+DEFAULT_W, DEFAULT_H = 1200, 620
 MIN_W, MIN_H = 720, 480
 # 2026-11 해시계 판: 기본 배율 0.92 (사용자 - 글자 · 판이 함께 조금 더 작고 단정하게). 창을 키워도 0.92 그대로,
 # 기준(BASE)보다 줄이면 0.75 까지 함께 줄어든다
@@ -97,8 +98,9 @@ _zoom = [1.0]
 
 # ── 계기판 접기 (2026-12-01 사용자: 접으면 창 자체가 준다) ──
 # 접은 만큼(논리 px)을 기억해 둔다 - 배율은 그만큼 넓은 창으로 셈하고 (접어도 글자 크기가 그대로),
-# 다음에 켤 때 처음부터 좁은 창으로 뜬다 (이 PC 에만: window.json). 화면에서는 왼쪽 열 240 이 띠 80 이 된다.
-FOLD_CSS = 240 - 80
+# 다음에 켤 때 처음부터 좁은 창으로 뜬다 (이 PC 에만: window.json). 화면에서는 왼쪽 열 240 이 띠 56 이 된다
+# (2026-12-06 낮밤 스위치를 56 × 28 로 줄여 띠도 80 → 56). app.js 의 FOLD_CSS 와 짝.
+FOLD_CSS = 240 - 56
 _fold = [0]
 _morphing = [False]
 _FOLD_FILE = paths.WINDOW_FILE
@@ -131,7 +133,12 @@ MOVE = _bezier(.22, 1, .36, 1)          # style.css 의 --move
 def _fold_load():
     try:
         with open(_FOLD_FILE, encoding="utf-8") as f:
-            d = int(json.load(f).get("fold", 0))
+            j = json.load(f)
+        d = int(j.get("fold", 0))
+        # 띠 폭이 바뀐 판에서 적은 값이면 지금 폭으로 옮긴다 (css 가 없으면 띠 80 시절 = 160)
+        css = int(j.get("css", 160)) or FOLD_CSS
+        if css != FOLD_CSS:
+            d = int(round(d * FOLD_CSS / float(css)))
         return d if 0 < d < 600 else 0
     except Exception:
         return 0
@@ -140,7 +147,7 @@ def _fold_load():
 def _fold_save():
     try:
         with open(_FOLD_FILE, "w", encoding="utf-8") as f:
-            json.dump({"fold": _fold[0]}, f)
+            json.dump({"fold": _fold[0], "css": FOLD_CSS}, f)
     except Exception:
         pass
 

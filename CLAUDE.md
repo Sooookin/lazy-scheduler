@@ -158,14 +158,15 @@ compositing at 60fps); slow ambient motion is stepped from JS timers that stop w
   `--sh-win` (inner shading only), no gloss. The frame is a real transparent `border:6px` on `.band::before`, never an inset box:
   at zoom 0.92 x a fractional DPR an inset box snaps its two edges separately and one side ends up a device pixel thicker; the digits are a deep warm-grey engraving, `--tx-l`),
   four keys 44 (+ · 달력 · 전체 · 설정 - plain jade strokes 1.4, not engraved (2026-11-30); the settings glyph is a toggle switch; the current view's key stays pressed in;
-  pressing it again returns to today), the sundial centred in the rest above the day/night switch (`.dn`, 80×40 at the bottom-left of
+  pressing it again returns to today), the sundial centred in the rest above the day/night switch (`.dn`, 56×28 at the bottom-left of
   the column, bottom = the panels' bottom; canvas B '하늘 창' the user picked: the groove is a little sky - pale jade by day with a glowing
   sun knob, deep jade at night with three stars and a crescent made by a sky-coloured disc sliding over the knob; sky/sun colours are
   LIGHT pairs `sky1/sky2/sun/star` so sky.js blends them with everything else; clicking pins 낮 or 밤 (`paintDN`, called from
   `relight`); settings no longer has a screen-mode row (2026-12-02) - a stored `theme: auto` still follows Windows until the switch is pressed). The switch animates from its own `.on` state with raw day/night values
   (`--lit-*`, `--dp-*-0/1`), never the blended ones; its values and motion are the artboard's exactly (knob, shade disc, sky 420 ms
   `--move`, stars 260 ms), scaled ×1.25 to 80×40 (2026-12-01: at 64×32 it was 74 device px in the real window and looked coarse next
-  to the 3× artboard). Everything in it is compositor work: the knob only translates, the sun and moon faces with their glows are two
+  to the 3× artboard), then every value ×0.7 to 56×28 (2026-12-06, the user: too big, and it kept the folded strip wide; knob 22,
+  inset 3, travel 28; `sh-sky`/`sh-sun` scaled with it). Everything in it is compositor work: the knob only translates, the sun and moon faces with their glows are two
   stacked discs (`.kd` / `.kn`) crossfading, the night sky and its inset shadow are one `::before` fading in (the inset used to sit
   under the night layer, so the groove looked flat at night); box-shadow/background transitions stuttered while the page blended.
   Never stack two layers on the same antialiased edge (each edge pixel goes half-transparent per layer and the lower one shows as a
@@ -186,7 +187,8 @@ compositing at 60fps); slow ambient motion is stepped from JS timers that stop w
   into an arrow (the user noticed). `lightNow` also tells the window its background (`set_bg`) so a widening window never flashes.
   Right of the switch, a round fold key (`.fold`, 32) folds the column and the WINDOW itself (2026-12-01): `setFold` in app.js +
   `ui.fold_to` / `window.fold`. Band and dial sink (their shadows live on `::after` layers and fade by opacity; the body fades and
-  moves -14px), the four keys FLIP into a vertical row at the top of an 80 strip (`body.folded .keyrow`; `composite:'add'` so they
+  moves -14px), the four keys FLIP into a vertical row at the top of a 56 strip (`body.folded .keyrow`, `--sidew`; `ui.FOLD_CSS` = `app.js` FOLD_CSS = 184, window.json
+  stores `css` with the fold so an old record is rescaled; `composite:'add'` so they
   land on their `snapPx` offset), the fold key moves above the switch; `.main` keeps its width (pinned inline) and slides
   160 left (its `left` jumps and a WAAPI `transform` carries it - animating `left` re-laid-out the whole bay every frame) while the
   window's RIGHT edge follows on the same `--move` curve 30 ms later, so only bare board is ever cut (moving the
@@ -233,10 +235,18 @@ compositing at 60fps); slow ambient motion is stepped from JS timers that stop w
   scrolled, back to `drawDrum._home` 1.5 s after it leaves) and Anytime (`anyBelt`, 8/24) are the same belt: no rebuild per wheel
   step (that rebuild made a hovered row cross-fade into a double image). Rollers and slits exist only when the content overflows;
   a ResizeObserver re-measures when the box height changes; a critically damped spring drives it; one wheel step = the
-  next day head, trackpad follows then snaps, drag on gaps flings. Leaves move with the individual `translate`/`scale`
+  next day head, trackpad follows then snaps, drag on gaps flings. 2026-12-07 (the user: scrolling felt stiff and the settle
+  after it stuttered; measured per frame in the real window): a wheel step `kick`s the spring to w × distance so it starts at full
+  speed and eases out exponentially (a resting spring moved 1-3 px in its first four frames); the trackpad follows on a fast spring
+  (w 40) and, once its input decays (momentum), the belt computes where it would land (d / (1 - r)), picks the nearest stop ahead
+  and glides there on `traj` (x = D(1 - (1 - s)³), T = 3D / v, continuing the current speed) - no second move 160 ms after the
+  momentum ends; the slow tail is not rounded to device pixels (rounded, rows crept 1 px at 13-107 ms intervals) but eases
+  toward the final whole-pixel position (`place(fine)`, below `FINE` 1.5 px per frame). Measure with `upBelt().off` per frame,
+  not a row's translate (rows squash on the rollers). Leaves move with the individual `translate`/`scale`
   properties so `patchKids`' FLIP (`transform`) composes; `offIn` adds the belt offset (`_by`). Days in a week are split by
   a 3px groove (`.dd`), weeks by a wider groove (`.wk`), month names in teal above.
-  Calendar, 전체, settings and the Form sheet live in the same bay as raised panels; inputs and segmented choices are
+  Calendar, 전체, settings and the Form sheet live in the same bay as raised panels (the calendar's today cell: a pale jade wash
+  with a 2px jade top line and a teal numeral - no raised plate, which touched the cell edge in the narrow Sunday column, 2026-12-06); inputs and segmented choices are
   shallow wells (`--sh-well`) with the chosen segment as a raised key; primary buttons are teal keys.
 - Fold order (2026-12-02, the user loved the unfold - clock cell and sundial sinking in, then the column folding - and asked for
   folding to be its exact reverse): folding mirrors the unfold timeline in time (`FOLD_SEQ` 430): shadows withdraw first (sundial 0,
@@ -253,7 +263,10 @@ compositing at 60fps); slow ambient motion is stepped from JS timers that stop w
   Pixel grid: at 0.92 × 125% = 1.15 device px per CSS px controls landed on half pixels and their edges smeared over two rows;
   `snapPx` (app.js) nudges the switch, fold key, clock cell and four keys with a fraction-of-a-pixel `translate` so their top-left
   sits on a device pixel (re-run on resize, zoom, fold; skipped while they move; a re-snap glides 200 ms instead of jumping half a
-  pixel, and the hidden clock cell is not measured while folded). Judge anti-aliasing against a 4× supersampled
+  pixel, and the hidden clock cell is not measured while folded). Their SIZES are whole device pixels too (`sizePx`, 2026-12-07:
+  the 56×28 switch was 64.4×32.2 device px and its right/bottom curves looked broken): the switch is derived from H = round(28k)
+  and inset i = round(3k) (knob H - 2i, width 2H, travel H; stars, shade disc and press stretch scale by `--dn-s`), the fold key
+  and the four keys round 32 / 44 to whole device px (`--fold-sz`, `--key-sz`). Judge anti-aliasing against a 4× supersampled
   render of the same screen (headless at DPR 4.6, box-downsampled), not by eye on the live window.
 - Transitions (2026-12-02, the user: every transition perfectly smooth, physically paced; caching/precomputation welcome, memory may
   grow). Rule: prepare, then animate - the frame that builds something must not be a frame in which it moves. Sheets and dialogs
@@ -280,7 +293,11 @@ compositing at 60fps); slow ambient motion is stepped from JS timers that stop w
   (cubic-bezier(.3,1.45,.5,1)) rising a hair past rest and settling (~360ms). The current view's key stays down. On the first render the
   panels rise once from flat (`rise()`: band, keys, tray, Upcoming, Today, then the lens). Drum rows still move by
   2D `translate` (`drawDrum`, `HOLD` before the list moves), `patchKids` FLIPs kept rows; the clock rolls each changed
-  digit strip and slides the optical gaps with it (`CLOCK`). Nothing runs while idle.
+  digit strip and slides the optical gaps with it (`CLOCK`). Nothing runs while idle. A row that changes shape (lens ↔ row when a task is
+  finished) is never cross-faded - two sizes of the same text overlapped (the user, 2026-12-05): `morphRows` puts the new row in place
+  and FLIPs the dot, name and time from the old glyph boxes (size and colour too, `MORPH_MS` 420 on `--move`, the lens plate's curve);
+  parts only the old lens had go in 80 ms, parts only the new one has come in after; if the pointer is over the new row, its time is
+  not carried (the hover roll brings '고치기' there).
 - Hand weight (2026-12-03, design canvas https://claude.ai/artifact/EY6vM71KnGu2hHr3jitwsE, the user picked '10 추천 조합'; its floating
   cursor was tried and rolled back 2026-12-04 at the user's request - the OS cursor stays). Hovering a raised pressable half-presses it
   (`--sh-half`, .42 of the way to `--sh-press`, same seven layers; clock cell `--sh-band-half`; `--settle` in, its spring out;
@@ -289,7 +306,8 @@ compositing at 60fps); slow ambient motion is stepped from JS timers that stop w
   device.js: k 300, ζ .62, solved analytically and handed to WAAPI as 8 ms keyframes so the compositor plays it; a retarget starts from
   the current position and velocity). Over the lens: no well, the lens half-sinks (`--sh-lens-half`) and a 4 px socket ring appears
   (`.lensbg.hov::before`, masked to the ring). The first lens hover on a fresh install hitches once while the GPU compiles the mask shader.
-- Window: opens at 1100×620 at zoom 0.92 (`ui.ZOOM_MAX`, the whole UI one step smaller; inside = 1196×674 CSS px) (`ui.DEFAULT_W/H`; native background = `tokens.LIGHT["base"]`); growing shows more,
+- Window: opens at 1200×620 at zoom 0.92 (`ui.ZOOM_MAX`, the whole UI one step smaller; inside = 1304×674 CSS px; widened from 1100
+  on 2026-12-06 so calendar cells show more of each name) (`ui.DEFAULT_W/H`; native background = `tokens.LIGHT["base"]`); growing shows more,
   shrinking below `BASE` 960×592 zooms out (`ui.zoom_for`). `ui._zoom` starts at 1.0 (WebView2's own start) and every page load
   forces it: until 2026-12-01 it started at 0.92, so 0.92 was never actually applied at the default size.
 - The phone has not moved to XX yet: `Theme.kt` copies `tokens.LIGHT_PHONE` / `TYPE_PHONE` / `COLOR` (the 2026-10
